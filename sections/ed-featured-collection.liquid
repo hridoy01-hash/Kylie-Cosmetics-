@@ -213,22 +213,40 @@
         if (this.next) this.next.disabled = x >= max - 2;
         this.updateDots(x, max);
       }
+      /* One dot per real scroll stop (each card start, clamped to the end) */
+      snapPoints(max) {
+        const base = this.track.getBoundingClientRect().left - this.track.scrollLeft;
+        const pts = [];
+        Array.from(this.track.children).forEach((slide) => {
+          const p = Math.min(max, Math.max(0, Math.round(slide.getBoundingClientRect().left - base)));
+          if (!pts.length || p - pts[pts.length - 1] > 4) pts.push(p);
+        });
+        if (pts.length && max - pts[pts.length - 1] > 4) pts.push(max);
+        return pts;
+      }
       updateDots(x, max) {
         if (!this.dots) return;
-        const step = this.slideWidth();
-        const pages = max > 2 && step > 0 ? Math.round(max / step) + 1 : 0;
-        if (this.dots.childElementCount !== pages) {
+        const pts = max > 2 ? this.snapPoints(max) : [];
+        const sig = pts.join(',');
+        if (this.dotSig !== sig) {
+          this.dotSig = sig;
+          this.points = pts;
           this.dots.innerHTML = '';
-          for (let i = 0; i < pages; i++) {
+          pts.forEach((p, i) => {
             const dot = document.createElement('button');
             dot.type = 'button';
             dot.className = 'ed-fc__dot';
             dot.tabIndex = -1;
-            dot.addEventListener('click', () => this.track.scrollTo({ left: Math.min(max, i * step), behavior: 'smooth' }));
+            dot.addEventListener('click', () => {
+              this.track.scrollTo({ left: this.points[i], behavior: 'smooth' });
+            });
             this.dots.appendChild(dot);
-          }
+          });
         }
-        const active = x >= max - 2 ? pages - 1 : Math.round(x / step);
+        if (!pts.length) return;
+        let active = 0;
+        let best = Infinity;
+        pts.forEach((p, i) => { const d = Math.abs(p - x); if (d < best) { best = d; active = i; } });
         Array.from(this.dots.children).forEach((d, i) => d.classList.toggle('is-active', i === active));
       }
     });
