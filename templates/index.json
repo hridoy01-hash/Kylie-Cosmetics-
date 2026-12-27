@@ -364,6 +364,7 @@
         "tile_1": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/958297199_18589025422072786_5864802924597604707_n.jpg",
             "alt": "",
             "size": "2x2",
             "product": "",
@@ -374,6 +375,7 @@
         "tile_2": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/946735003_18587815882072786_3148589426817034672_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -384,6 +386,7 @@
         "tile_3": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/952328579_18590348059072786_177444789841246366_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -394,6 +397,7 @@
         "tile_4": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/958141790_18590069446072786_6031521010786545812_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -404,6 +408,7 @@
         "tile_5": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/950558126_18586910041072786_6776562587331512204_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -414,6 +419,7 @@
         "tile_6": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/956339917_18587257471072786_4070118816580039665_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -424,6 +430,7 @@
         "tile_7": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/945692499_18588093928072786_2144544617622700821_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -434,6 +441,7 @@
         "tile_8": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/950558154_18590647420072786_7698361810376728361_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -444,6 +452,7 @@
         "tile_9": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/958142044_18589828891072786_5336702726734106751_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -454,6 +463,7 @@
         "tile_10": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/952328579_18590348059072786_177444789841246366_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -464,6 +474,7 @@
         "tile_11": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/950558126_18586910041072786_6776562587331512204_n.jpg",
             "alt": "",
             "size": "2x2",
             "product": "",
@@ -474,6 +485,7 @@
         "tile_12": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/958141790_18590069446072786_6031521010786545812_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -484,6 +496,7 @@
         "tile_13": {
           "type": "tile",
           "settings": {
+            "image": "shopify://shop_images/950558154_18590647420072786_7698361810376728361_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -494,26 +507,7 @@
         "tile_14": {
           "type": "tile",
           "settings": {
-            "alt": "",
-            "size": "1x1",
-            "product": "",
-            "link": "",
-            "new_tab": false
-          }
-        },
-        "tile_15": {
-          "type": "tile",
-          "settings": {
-            "alt": "",
-            "size": "1x1",
-            "product": "",
-            "link": "",
-            "new_tab": false
-          }
-        },
-        "tile_16": {
-          "type": "tile",
-          "settings": {
+            "image": "shopify://shop_images/958297199_18589025422072786_5864802924597604707_n.jpg",
             "alt": "",
             "size": "1x1",
             "product": "",
@@ -547,8 +541,6 @@
         "tile_12",
         "tile_13",
         "tile_14",
-        "tile_15",
-        "tile_16",
         "tile_17"
       ],
       "settings": {
