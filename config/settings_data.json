@@ -1,5 +1,30 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
-  "current": "Default",
+  "current": {
+    "color_background": "#F8F1F3",
+    "color_text": "#333333",
+    "color_accent": "#A0616C",
+    "color_border": "#E7DFE1",
+    "color_sale": "#F4694A",
+    "type_heading_font": "oswald_n6",
+    "type_body_font": "jost_n4",
+    "body_font_size": 15,
+    "page_width": 1480,
+    "page_gutter": 20,
+    "card_radius": 6,
+    "cart_drawer_open_on_add": true,
+    "free_shipping_enable": true,
+    "free_shipping_threshold": 115,
+    "content_for_index": []
+  },
   "presets": {
     "Default": {
       "color_background": "#F8F1F3",
