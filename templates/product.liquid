@@ -53,6 +53,26 @@
   </div>
 </div>
 
+<script>
+  (function () {
+    var form = document.querySelector('.ed-pdp__form');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      if (!document.querySelector('ed-cart-drawer') || !window.EdTheme) return;
+      var btn = e.submitter;
+      if (btn && btn.name !== '' && btn.name !== 'add' && !btn.classList.contains('ed-pdp__atc')) return;
+      e.preventDefault();
+      var atc = form.querySelector('.ed-pdp__atc');
+      var label = atc.textContent;
+      atc.disabled = true;
+      atc.textContent = EdTheme.strings.adding;
+      EdTheme.addToCart(form.querySelector('[name="id"]').value, form.querySelector('[name="quantity"]').value)
+        .catch(function (err) { window.alert(err.message); })
+        .finally(function () { atc.disabled = false; atc.textContent = label; });
+    });
+  })();
+</script>
+
 <style>
   .ed-pdp { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; padding-top: 50px; padding-bottom: 80px; }
   .ed-pdp__gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

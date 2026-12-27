@@ -124,7 +124,7 @@
         <button type="button" class="ed-header__icon" data-ed-search-toggle aria-expanded="false" aria-controls="EdSearch-{{ section.id }}" aria-label="{{ 'accessibility.search' | t }}">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7"/><path d="m15.6 15.6 5.6 5.6"/></svg>
         </button>
-        <a href="{{ routes.cart_url }}" class="ed-header__icon ed-header__cart" aria-label="{{ 'accessibility.cart' | t }}">
+        <a href="{{ routes.cart_url }}" class="ed-header__icon ed-header__cart" data-ed-cart-open aria-label="{{ 'accessibility.cart' | t }}">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8.2 8.3V6.6a3.8 3.8 0 0 1 7.6 0v1.7"/><path d="M4.6 8.3h14.8l-.9 11.2a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4.6 8.3Z"/></svg>
           <span class="ed-header__count" data-ed-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
         </a>
@@ -835,7 +835,7 @@
     { "type": "range", "id": "mega_link_size", "label": "Link size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 15 },
     { "type": "range", "id": "mega_column_width", "label": "Column width", "min": 120, "max": 300, "step": 5, "unit": "px", "default": 175 },
     { "type": "range", "id": "mega_gap", "label": "Column gap", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 20 },
-    { "type": "range", "id": "mega_width", "label": "Content width", "min": 800, "max": 1900, "step": 5, "unit": "px", "default": 1615 },
+    { "type": "range", "id": "mega_width", "label": "Content width", "min": 1000, "max": 1900, "step": 15, "unit": "px", "default": 1615 },
     { "type": "range", "id": "mega_padding", "label": "Vertical padding", "min": 10, "max": 100, "step": 1, "unit": "px", "default": 40 },
     { "type": "range", "id": "mega_overlay", "label": "Page overlay opacity", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 0 }
   ],
@@ -859,7 +859,7 @@
         { "type": "url", "id": "promo_link", "label": "Promo link" },
         { "type": "color", "id": "promo_text_color", "label": "Promo heading color", "default": "#FFFFFF" },
         { "type": "range", "id": "promo_text_size", "label": "Promo heading size", "min": 14, "max": 60, "step": 1, "unit": "px", "default": 31 },
-        { "type": "range", "id": "promo_width", "label": "Promo width", "min": 200, "max": 700, "step": 5, "unit": "px", "default": 447 }
+        { "type": "range", "id": "promo_width", "label": "Promo width", "min": 202, "max": 702, "step": 5, "unit": "px", "default": 447 }
       ]
     }
   ]

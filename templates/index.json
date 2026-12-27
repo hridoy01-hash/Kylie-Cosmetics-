@@ -24,7 +24,6 @@
     "featured_sale": {
       "type": "ed-featured-collection",
       "settings": {
-        "collection": "all",
         "products_limit": 12,
         "title_mode": "variant",
         "per_view": 4,
@@ -100,7 +99,6 @@
     "featured_fragrance": {
       "type": "ed-featured-collection",
       "settings": {
-        "collection": "all",
         "products_limit": 12,
         "title_mode": "variant",
         "label_sizes": "sizes",

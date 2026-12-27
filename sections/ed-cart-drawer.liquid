@@ -1,0 +1,696 @@
+{%- comment -%}
+  ED Cart drawer — slide-in cart with animated free shipping bar, line items,
+  free samples picker, "complete your ritual" upsell, subtotal and checkout.
+  Re-rendered through the Section Rendering API after every cart change.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign threshold = settings.free_shipping_threshold | default: 0 | times: 100 | round
+  assign show_ship = false
+  if settings.free_shipping_enable and threshold > 0
+    assign show_ship = true
+  endif
+
+  assign remaining = threshold | minus: cart.total_price
+  if remaining < 0
+    assign remaining = 0
+  endif
+  assign percent = 100
+  if threshold > 0
+    assign percent = cart.total_price | times: 100.0 | divided_by: threshold | round
+    if percent > 100
+      assign percent = 100
+    endif
+  endif
+  assign remaining_money = remaining | money_without_trailing_zeros
+  assign ship_text = s.ship_message | replace: '[amount]', remaining_money
+
+  assign cart_product_ids = ','
+  for item in cart.items
+    assign cart_product_ids = cart_product_ids | append: item.product_id | append: ','
+  endfor
+
+  assign sample_ids = ','
+  assign samples_in_cart = 0
+  if s.samples_collection != blank
+    for p in s.samples_collection.products limit: 50
+      assign sample_ids = sample_ids | append: p.id | append: ','
+    endfor
+    for item in cart.items
+      assign needle = ',' | append: item.product_id | append: ','
+      if sample_ids contains needle
+        assign samples_in_cart = samples_in_cart | plus: item.quantity
+      endif
+    endfor
+  endif
+-%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-cd {
+    --cd-w: {{ s.drawer_width }}px;
+    --cd-bg: {{ s.bg_color }};
+    --cd-text: {{ s.text_color }};
+    --cd-muted: {{ s.muted_color }};
+    --cd-border: {{ s.border_color }};
+    --cd-accent: {{ s.accent_color }};
+    --cd-bar-bg: {{ s.bar_bg }};
+    --cd-bar-fill: {{ s.bar_fill }};
+    --cd-bar-done: {{ s.bar_success }};
+    --cd-btn-bg: {{ s.button_bg }};
+    --cd-btn-text: {{ s.button_text }};
+    --cd-overlay: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --cd-title-size: {{ s.item_title_size }}px;
+    --cd-text-size: {{ s.text_size }}px;
+    --cd-pad: {{ s.padding }}px;
+    --cd-transform: {% if s.uppercase %}uppercase{% else %}none{% endif %};
+  }
+{% endstyle %}
+
+<ed-cart-drawer
+  class="ed-cd"
+  data-section-id="{{ section.id }}"
+  data-ed-cart-section
+  data-threshold="{{ threshold }}"
+  data-open-on-add="{{ settings.cart_drawer_open_on_add }}"
+  aria-hidden="true"
+>
+  <div class="ed-cd__overlay" data-ed-cd-close></div>
+
+  <aside class="ed-cd__panel" role="dialog" aria-modal="true" aria-label="{{ s.title | escape }}" tabindex="-1">
+    <div class="ed-cd__inner" data-ed-cd-inner data-count="{{ cart.item_count }}">
+      {%- comment -%} HEADER: free shipping bar + close {%- endcomment -%}
+      <div class="ed-cd__head">
+        <div class="ed-cd__head-main">
+          {%- if show_ship -%}
+            <div
+              class="ed-cd__ship{% if remaining == 0 and cart.item_count > 0 %} is-done{% endif %}"
+              data-ed-cd-ship
+              data-total="{{ cart.total_price }}"
+              data-msg="{{ s.ship_message | escape }}"
+              data-msg-done="{{ s.ship_success | escape }}"
+              data-msg-empty="{{ s.ship_empty | escape }}"
+            >
+              <p class="ed-cd__ship-msg" data-ed-cd-ship-msg aria-live="polite">
+                {%- if cart.item_count == 0 -%}
+                  {{ s.ship_empty | replace: '[amount]', remaining_money }}
+                {%- elsif remaining == 0 -%}
+                  {{ s.ship_success }}
+                {%- else -%}
+                  {{ ship_text }}
+                {%- endif -%}
+              </p>
+              <div class="ed-cd__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}">
+                <span class="ed-cd__bar-fill" data-ed-cd-bar style="width: {{ percent }}%;"></span>
+              </div>
+            </div>
+          {%- else -%}
+            <p class="ed-cd__title">{{ s.title }} ({{ cart.item_count }})</p>
+          {%- endif -%}
+        </div>
+        <button type="button" class="ed-cd__close" data-ed-cd-close aria-label="{{ 'accessibility.close' | t }}">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m3 3 18 18M21 3 3 21"/></svg>
+        </button>
+      </div>
+
+      <div class="ed-cd__body">
+        {%- if cart.item_count > 0 -%}
+          {%- comment -%} LINE ITEMS {%- endcomment -%}
+          <ul class="ed-cd__items" role="list">
+            {%- for item in cart.items -%}
+              <li class="ed-cd__item" data-key="{{ item.key }}">
+                <a href="{{ item.url }}" class="ed-cd__item-img">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: item.product.title, width: 100, height: 100 }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder' }}
+                  {%- endif -%}
+                </a>
+                <div class="ed-cd__item-body">
+                  <div class="ed-cd__item-top">
+                    <a href="{{ item.url }}" class="ed-cd__item-title">{{ item.product.title }}</a>
+                    <button type="button" class="ed-cd__remove" data-ed-cd-qty="0" data-key="{{ item.key }}" aria-label="{{ 'cart.remove' | t }} {{ item.product.title | escape }}">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m1 1 12 12M13 1 1 13"/></svg>
+                    </button>
+                  </div>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="ed-cd__item-variant">{{ item.variant.title }}</p>
+                  {%- endunless -%}
+                  {%- for prop in item.properties -%}
+                    {%- assign prop_first = prop.first | slice: 0 -%}
+                    {%- if prop.last != blank and prop_first != '_' -%}
+                      <p class="ed-cd__item-variant">{{ prop.first }}: {{ prop.last }}</p>
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- for allocation in item.line_level_discount_allocations -%}
+                    <p class="ed-cd__item-discount">{{ allocation.discount_application.title }} (-{{ allocation.amount | money_without_trailing_zeros }})</p>
+                  {%- endfor -%}
+
+                  <div class="ed-cd__item-bottom">
+                    <div class="ed-cd__qty">
+                      <button type="button" class="ed-cd__qty-btn" data-ed-cd-qty="{{ item.quantity | minus: 1 }}" data-key="{{ item.key }}" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</button>
+                      <span class="ed-cd__qty-val" aria-label="{{ 'accessibility.quantity' | t }}">{{ item.quantity }}</span>
+                      <button type="button" class="ed-cd__qty-btn" data-ed-cd-qty="{{ item.quantity | plus: 1 }}" data-key="{{ item.key }}" aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
+                    </div>
+                    <p class="ed-cd__item-price">
+                      {%- if item.original_line_price > item.final_line_price -%}
+                        <s>{{ item.original_line_price | money_without_trailing_zeros }}</s>
+                      {%- endif -%}
+                      <span>{%- if item.final_line_price == 0 -%}{{ s.free_label }}{%- else -%}{{ item.final_line_price | money_without_trailing_zeros }}{%- endif -%}</span>
+                    </p>
+                  </div>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          {%- comment -%} FREE SAMPLES {%- endcomment -%}
+          {%- if s.samples_collection != blank and s.samples_collection.products_count > 0 -%}
+            <details class="ed-cd__acc" data-acc="samples" {% if s.samples_open %}open{% endif %}>
+              <summary class="ed-cd__acc-head">
+                <span>{{ s.samples_title }}</span>
+                <svg class="ed-cd__chev" width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg>
+              </summary>
+              <div class="ed-cd__rail-wrap" data-ed-cd-rail>
+                <ul class="ed-cd__rail" role="list" data-ed-cd-rail-track>
+                  {%- for product in s.samples_collection.products limit: 12 -%}
+                    {%- liquid
+                      assign v = product.selected_or_first_available_variant
+                      assign needle = ',' | append: product.id | append: ','
+                      assign in_cart = false
+                      if cart_product_ids contains needle
+                        assign in_cart = true
+                      endif
+                    -%}
+                    <li class="ed-cd__mini">
+                      <div class="ed-cd__mini-img">
+                        {%- if product.featured_media -%}
+                          {{ product.featured_media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: product.title, width: 80, height: 80 }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder' }}
+                        {%- endif -%}
+                      </div>
+                      <p class="ed-cd__mini-title">{{ product.title }}</p>
+                      {%- if in_cart -%}
+                        <span class="ed-cd__mini-btn is-added">{{ s.added_label }}</span>
+                      {%- elsif v.available == false -%}
+                        <span class="ed-cd__mini-btn is-disabled">{{ 'products.sold_out' | t }}</span>
+                      {%- elsif samples_in_cart >= s.samples_max -%}
+                        <span class="ed-cd__mini-btn is-disabled" title="{{ s.samples_limit_message | escape }}">{{ s.add_label }}</span>
+                      {%- else -%}
+                        <button type="button" class="ed-cd__mini-btn" data-ed-cd-add="{{ v.id }}">{{ s.add_label }}</button>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+                <button type="button" class="ed-cd__rail-next" data-ed-cd-rail-next aria-label="{{ 'accessibility.next' | t }}">
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 5.5 5.5L1 12"/></svg>
+                </button>
+              </div>
+              {%- if samples_in_cart >= s.samples_max and s.samples_limit_message != blank -%}
+                <p class="ed-cd__acc-note">{{ s.samples_limit_message }}</p>
+              {%- endif -%}
+            </details>
+          {%- endif -%}
+
+          {%- comment -%} COMPLETE YOUR RITUAL {%- endcomment -%}
+          {%- if s.upsell_collection != blank and s.upsell_collection.products_count > 0 -%}
+            <details class="ed-cd__acc" data-acc="upsell" {% if s.upsell_open %}open{% endif %}>
+              <summary class="ed-cd__acc-head">
+                <span>{{ s.upsell_title }}</span>
+                <svg class="ed-cd__chev" width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg>
+              </summary>
+              <div class="ed-cd__rail-wrap" data-ed-cd-rail>
+                <ul class="ed-cd__rail" role="list" data-ed-cd-rail-track>
+                  {%- assign shown = 0 -%}
+                  {%- for product in s.upsell_collection.products limit: 20 -%}
+                    {%- liquid
+                      assign needle = ',' | append: product.id | append: ','
+                      assign skip = false
+                      if cart_product_ids contains needle or product.available == false or shown >= 8
+                        assign skip = true
+                      endif
+                      unless skip
+                        assign shown = shown | plus: 1
+                      endunless
+                      assign v = product.selected_or_first_available_variant
+                    -%}
+                    {%- unless skip -%}
+                    <li class="ed-cd__mini">
+                      <a href="{{ product.url }}" class="ed-cd__mini-img">
+                        {%- if product.featured_media -%}
+                          {{ product.featured_media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: product.title, width: 80, height: 80 }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder' }}
+                        {%- endif -%}
+                      </a>
+                      <p class="ed-cd__mini-title">{{ product.title }}</p>
+                      <p class="ed-cd__mini-price">{{ v.price | money_without_trailing_zeros }}</p>
+                      <button type="button" class="ed-cd__mini-btn" data-ed-cd-add="{{ v.id }}">{{ s.add_label }}</button>
+                    </li>
+                    {%- endunless -%}
+                  {%- endfor -%}
+                </ul>
+                <button type="button" class="ed-cd__rail-next" data-ed-cd-rail-next aria-label="{{ 'accessibility.next' | t }}">
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 5.5 5.5L1 12"/></svg>
+                </button>
+              </div>
+            </details>
+          {%- endif -%}
+        {%- else -%}
+          <div class="ed-cd__empty">
+            <p class="ed-cd__empty-text">{{ s.empty_text }}</p>
+            <a href="{{ s.empty_link | default: routes.all_products_collection_url }}" class="ed-cd__checkout ed-cd__checkout--inline">{{ s.empty_button }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} FOOTER {%- endcomment -%}
+      {%- if cart.item_count > 0 -%}
+        <form action="{{ routes.cart_url }}" method="post" class="ed-cd__foot" novalidate>
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="ed-cd__row ed-cd__row--discount">
+              <span>{{ discount.title }}</span>
+              <span>-{{ discount.total_allocated_amount | money_without_trailing_zeros }}</span>
+            </div>
+          {%- endfor -%}
+          <div class="ed-cd__row">
+            <span>{{ s.subtotal_label }}</span>
+            <span data-ed-cd-subtotal>{{ cart.total_price | money_without_trailing_zeros }}</span>
+          </div>
+          <button type="submit" name="checkout" class="ed-cd__checkout">{{ s.checkout_label }}</button>
+          {%- if s.show_view_cart -%}
+            <a href="{{ routes.cart_url }}" class="ed-cd__view-cart">{{ s.view_cart_label }}</a>
+          {%- endif -%}
+          {%- if s.note != blank -%}
+            <div class="ed-cd__note ed-rte">{{ s.note }}</div>
+          {%- endif -%}
+        </form>
+      {%- endif -%}
+    </div>
+  </aside>
+</ed-cart-drawer>
+
+{% stylesheet %}
+  .ed-cd { position: fixed; inset: 0; z-index: 80; visibility: hidden; pointer-events: none; }
+  .ed-cd.is-open { visibility: visible; pointer-events: auto; }
+  .ed-cd__overlay { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .35s ease; }
+  .ed-cd.is-open .ed-cd__overlay { opacity: var(--cd-overlay); }
+  .ed-cd__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(var(--cd-w), 92vw);
+    background: var(--cd-bg);
+    color: var(--cd-text);
+    font-size: var(--cd-text-size);
+    transform: translateX(100%);
+    transition: transform .42s cubic-bezier(.22, .8, .24, 1);
+    outline: 0;
+  }
+  .ed-cd.is-open .ed-cd__panel { transform: none; }
+  .ed-cd__inner { display: flex; flex-direction: column; height: 100%; transition: opacity .2s ease; }
+  .ed-cd.is-loading .ed-cd__inner { opacity: .55; pointer-events: none; }
+
+  /* Header + free shipping bar */
+  .ed-cd__head { display: flex; align-items: flex-start; gap: 16px; padding: 22px var(--cd-pad) 0; }
+  .ed-cd__head-main { flex: 1; min-width: 0; padding-top: 30px; }
+  .ed-cd__close { flex: 0 0 auto; display: inline-flex; margin-top: 2px; color: var(--cd-text); transition: transform .25s ease; }
+  .ed-cd__close:hover { transform: rotate(90deg); }
+  .ed-cd__title { font-size: 14px; font-weight: 600; text-transform: var(--cd-transform); letter-spacing: .02em; }
+  .ed-cd__ship-msg { font-size: 13px; font-weight: 500; letter-spacing: .02em; text-transform: var(--cd-transform); }
+  .ed-cd__ship-msg strong { font-weight: 700; }
+  .ed-cd__bar { position: relative; height: 3px; margin-top: 14px; background: var(--cd-bar-bg); overflow: hidden; }
+  .ed-cd__bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: var(--cd-bar-fill);
+    transition: width .9s cubic-bezier(.22, .8, .24, 1), background-color .4s ease;
+    overflow: hidden;
+  }
+  .ed-cd__bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: translateX(-100%);
+    animation: ed-cd-shimmer 2.2s ease-in-out infinite;
+  }
+  @keyframes ed-cd-shimmer { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+  .ed-cd__ship.is-done .ed-cd__bar-fill { background: var(--cd-bar-done); }
+  .ed-cd__ship.is-celebrate .ed-cd__ship-msg { animation: ed-cd-pop .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .ed-cd__ship.is-celebrate .ed-cd__bar { animation: ed-cd-glow 1.2s ease; }
+  @keyframes ed-cd-pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  @keyframes ed-cd-glow { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-bar-done) 25%, transparent); } }
+
+  /* Body */
+  .ed-cd__body { flex: 1; overflow-y: auto; padding: 0 var(--cd-pad); overscroll-behavior: contain; }
+  .ed-cd__items { border-bottom: 1px solid var(--cd-border); }
+  .ed-cd__item { display: flex; gap: 22px; padding: 38px 0 42px; }
+  .ed-cd__item + .ed-cd__item { border-top: 1px solid var(--cd-border); }
+  .ed-cd__item-img { flex: 0 0 90px; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; }
+  .ed-cd__item-img img, .ed-cd__item-img svg { width: 100%; height: 100%; object-fit: contain; }
+  .ed-cd__item-body { flex: 1; min-width: 0; }
+  .ed-cd__item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .ed-cd__item-title { font-size: var(--cd-title-size); font-weight: 700; line-height: 1.2; letter-spacing: .01em; text-transform: var(--cd-transform); }
+  .ed-cd__remove { flex: 0 0 auto; display: inline-flex; padding: 2px; color: var(--cd-muted); transition: color .2s ease; }
+  .ed-cd__remove:hover { color: var(--cd-text); }
+  .ed-cd__item-variant { margin-top: 2px; font-size: 12px; color: var(--cd-muted); }
+  .ed-cd__item-discount { margin-top: 2px; font-size: 12px; color: var(--cd-accent); }
+  .ed-cd__item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 28px; }
+  .ed-cd__qty { display: inline-flex; align-items: center; height: 32px; border: 1px solid var(--cd-text); }
+  .ed-cd__qty-btn { width: 20px; height: 100%; font-size: 14px; line-height: 1; color: var(--cd-text); }
+  .ed-cd__qty-btn:first-child { padding-left: 4px; }
+  .ed-cd__qty-btn:last-child { padding-right: 4px; }
+  .ed-cd__qty-val { min-width: 14px; text-align: center; font-size: 14px; }
+  .ed-cd__item-price { display: flex; align-items: baseline; gap: 6px; font-size: 15px; font-weight: 700; }
+  .ed-cd__item-price s { font-size: 12px; font-weight: 400; color: var(--cd-muted); }
+
+  /* Accordions (samples / upsell) */
+  .ed-cd__acc { border-bottom: 1px solid var(--cd-border); }
+  .ed-cd__acc:first-of-type { margin-top: 60px; border-top: 0; }
+  .ed-cd__acc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: var(--cd-transform);
+    cursor: pointer;
+    list-style: none;
+  }
+  .ed-cd__acc-head::-webkit-details-marker { display: none; }
+  .ed-cd__chev { transition: transform .3s ease; transform: rotate(0); }
+  .ed-cd__acc[open] .ed-cd__chev { transform: rotate(180deg); }
+  .ed-cd__acc[open] > .ed-cd__acc-head { border-bottom: 1px solid var(--cd-border); }
+  .ed-cd__acc-note { padding: 0 0 14px; font-size: 12px; color: var(--cd-muted); text-align: center; }
+  .ed-cd__rail-wrap { position: relative; padding: 28px 0 20px; }
+  .ed-cd__rail { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .ed-cd__rail::-webkit-scrollbar { display: none; }
+  .ed-cd__mini { flex: 0 0 calc((100% - 12px) / 3); scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .ed-cd__mini-img { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; }
+  .ed-cd__mini-img img, .ed-cd__mini-img svg { width: 100%; height: 100%; object-fit: contain; }
+  .ed-cd__mini-title { margin-top: 14px; font-size: 13px; line-height: 1.35; }
+  .ed-cd__mini-price { margin-top: 2px; font-size: 12px; color: var(--cd-muted); }
+  .ed-cd__mini-btn {
+    margin-top: auto;
+    padding: 14px 0 2px;
+    border-bottom: 2px solid var(--cd-accent);
+    color: var(--cd-accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.1;
+    text-transform: var(--cd-transform);
+    transition: opacity .2s ease;
+  }
+  .ed-cd__mini-btn:hover { opacity: .75; }
+  .ed-cd__mini-btn.is-added { color: var(--cd-text); border-color: var(--cd-text); }
+  .ed-cd__mini-btn.is-disabled { opacity: .35; cursor: not-allowed; }
+  .ed-cd__rail-next {
+    position: absolute;
+    right: -14px;
+    top: 74px;
+    display: inline-flex;
+    padding: 4px;
+    color: var(--cd-text);
+  }
+  .ed-cd__rail-next[hidden] { display: none; }
+
+  /* Empty */
+  .ed-cd__empty { padding: 70px 0; text-align: center; }
+  .ed-cd__empty-text { margin-bottom: 20px; font-size: 14px; }
+
+  /* Footer */
+  .ed-cd__foot { padding: 22px var(--cd-pad) 24px; border-top: 6px solid var(--cd-accent); background: var(--cd-bg); }
+  .ed-cd__row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; font-size: 13px; text-transform: var(--cd-transform); letter-spacing: .02em; }
+  .ed-cd__row--discount { margin-bottom: 8px; color: var(--cd-accent); }
+  .ed-cd__checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 38px;
+    background: var(--cd-btn-bg);
+    color: var(--cd-btn-text);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: var(--cd-transform);
+    transition: opacity .2s ease;
+  }
+  .ed-cd__checkout:hover { opacity: .9; }
+  .ed-cd__checkout--inline { display: inline-flex; width: auto; padding: 0 34px; }
+  .ed-cd__view-cart { display: block; margin-top: 10px; font-size: 12px; text-align: center; text-decoration: underline; }
+  .ed-cd__note { margin-top: 12px; font-size: 13px; }
+  @media (max-width: 749px) {
+    .ed-cd__panel { width: min(var(--cd-w), 86vw); }
+    .ed-cd__item { gap: 16px; padding: 28px 0 30px; }
+    .ed-cd__item-img { flex-basis: 80px; width: 80px; height: 80px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('ed-cart-drawer')) {
+    customElements.define('ed-cart-drawer', class EdCartDrawer extends HTMLElement {
+      connectedCallback() {
+        this.sectionId = this.dataset.sectionId;
+        this.panel = this.querySelector('.ed-cd__panel');
+
+        this.addEventListener('click', (e) => this.onClick(e));
+        this.onDocClick = (e) => {
+          const trigger = e.target.closest('[data-ed-cart-open]');
+          if (!trigger) return;
+          e.preventDefault();
+          this.open(trigger);
+        };
+        this.onKey = (e) => { if (e.key === 'Escape' && this.isOpen) this.close(); };
+        this.onAdded = (e) => {
+          const sections = e.detail && e.detail.sections;
+          if (sections && sections[this.sectionId]) this.render(sections[this.sectionId]);
+          else this.refresh();
+          if (this.dataset.openOnAdd !== 'false') this.open();
+        };
+        document.addEventListener('click', this.onDocClick);
+        document.addEventListener('keydown', this.onKey);
+        document.addEventListener('ed:cart:added', this.onAdded);
+
+        this.initRails();
+        this.localizeShipping();
+      }
+
+      disconnectedCallback() {
+        document.removeEventListener('click', this.onDocClick);
+        document.removeEventListener('keydown', this.onKey);
+        document.removeEventListener('ed:cart:added', this.onAdded);
+      }
+
+      get isOpen() { return this.classList.contains('is-open'); }
+
+      open(trigger) {
+        this.lastFocus = trigger || document.activeElement;
+        this.classList.add('is-open');
+        this.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
+        setTimeout(() => this.panel.focus(), 60);
+        this.initRails();
+      }
+
+      close() {
+        this.classList.remove('is-open');
+        this.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = '';
+        if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+      }
+
+      onClick(e) {
+        if (e.target.closest('[data-ed-cd-close]')) { e.preventDefault(); this.close(); return; }
+
+        const qty = e.target.closest('[data-ed-cd-qty]');
+        if (qty) { this.change(qty.dataset.key, Number(qty.dataset.edCdQty)); return; }
+
+        const add = e.target.closest('[data-ed-cd-add]');
+        if (add) {
+          this.classList.add('is-loading');
+          EdTheme.addToCart(add.dataset.edCdAdd, 1)
+            .catch((err) => window.alert(err.message))
+            .finally(() => this.classList.remove('is-loading'));
+          return;
+        }
+
+        const next = e.target.closest('[data-ed-cd-rail-next]');
+        if (next) {
+          const track = next.closest('[data-ed-cd-rail]').querySelector('[data-ed-cd-rail-track]');
+          const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+          track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + track.clientWidth, behavior: 'smooth' });
+        }
+      }
+
+      change(key, quantity) {
+        this.classList.add('is-loading');
+        fetch(EdTheme.routes.cartChange + '.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ id: key, quantity: Math.max(0, quantity), sections: [this.sectionId], sections_url: window.location.pathname })
+        })
+          .then((r) => r.json().then((data) => { if (!r.ok) throw new Error(data.description || data.message); return data; }))
+          .then((data) => {
+            if (data.sections && data.sections[this.sectionId]) this.render(data.sections[this.sectionId]);
+            EdTheme.updateCartCount();
+          })
+          .catch((err) => window.alert(err.message || EdTheme.strings.error))
+          .finally(() => this.classList.remove('is-loading'));
+      }
+
+      refresh() {
+        return fetch(window.location.pathname + '?sections=' + encodeURIComponent(this.sectionId))
+          .then((r) => r.json())
+          .then((data) => { if (data[this.sectionId]) this.render(data[this.sectionId]); });
+      }
+
+      render(html) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const fresh = doc.querySelector('[data-ed-cd-inner]');
+        const current = this.querySelector('[data-ed-cd-inner]');
+        if (!fresh || !current) return;
+
+        /* keep accordion open state + scroll position */
+        const openState = {};
+        current.querySelectorAll('[data-acc]').forEach((d) => { openState[d.dataset.acc] = d.open; });
+        fresh.querySelectorAll('[data-acc]').forEach((d) => { if (d.dataset.acc in openState) d.open = openState[d.dataset.acc]; });
+        const body = current.querySelector('.ed-cd__body');
+        const scroll = body ? body.scrollTop : 0;
+
+        /* animate the free shipping bar from its previous width */
+        const oldBar = current.querySelector('[data-ed-cd-bar]');
+        const oldWidth = oldBar ? oldBar.style.width : '0%';
+        const wasDone = !!current.querySelector('.ed-cd__ship.is-done');
+
+        current.replaceWith(fresh);
+        const newBody = fresh.querySelector('.ed-cd__body');
+        if (newBody) newBody.scrollTop = scroll;
+
+        this.localizeShipping(oldWidth, wasDone);
+        this.initRails();
+      }
+
+      /* Converts the threshold to the visitor's currency and animates the bar */
+      localizeShipping(fromWidth, wasDone) {
+        const ship = this.querySelector('[data-ed-cd-ship]');
+        if (!ship) return;
+        const bar = ship.querySelector('[data-ed-cd-bar]');
+        const msg = ship.querySelector('[data-ed-cd-ship-msg]');
+        const rate = (window.Shopify && Shopify.currency && Number(Shopify.currency.rate)) || 1;
+        const threshold = Math.round(Number(this.dataset.threshold) * rate);
+        const total = Number(ship.dataset.total) || 0;
+        const count = Number(this.querySelector('[data-ed-cd-inner]').dataset.count) || 0;
+        const remaining = Math.max(0, threshold - total);
+        const pct = threshold > 0 ? Math.min(100, Math.round((total / threshold) * 100)) : 100;
+        const money = EdTheme.formatMoney(remaining);
+
+        if (count === 0) msg.innerHTML = ship.dataset.msgEmpty.replace('[amount]', money);
+        else if (remaining === 0) msg.innerHTML = ship.dataset.msgDone;
+        else msg.innerHTML = ship.dataset.msg.replace('[amount]', money);
+
+        const done = count > 0 && remaining === 0;
+        ship.classList.toggle('is-done', done);
+        ship.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', pct);
+
+        if (fromWidth !== undefined) {
+          bar.style.transition = 'none';
+          bar.style.width = fromWidth;
+          void bar.offsetWidth;
+          bar.style.transition = '';
+        }
+        requestAnimationFrame(() => { bar.style.width = pct + '%'; });
+
+        if (done && wasDone === false) {
+          ship.classList.remove('is-celebrate');
+          void ship.offsetWidth;
+          ship.classList.add('is-celebrate');
+        }
+      }
+
+      initRails() {
+        this.querySelectorAll('[data-ed-cd-rail]').forEach((rail) => {
+          const track = rail.querySelector('[data-ed-cd-rail-track]');
+          const next = rail.querySelector('[data-ed-cd-rail-next]');
+          if (!track || !next) return;
+          requestAnimationFrame(() => { next.hidden = track.scrollWidth <= track.clientWidth + 2; });
+        });
+      }
+    });
+  }
+
+  document.addEventListener('shopify:section:select', (e) => {
+    const drawer = e.target.querySelector && e.target.querySelector('ed-cart-drawer');
+    if (drawer) drawer.open();
+  });
+  document.addEventListener('shopify:section:deselect', (e) => {
+    const drawer = e.target.querySelector && e.target.querySelector('ed-cart-drawer');
+    if (drawer) drawer.close();
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "ED Cart drawer",
+  "tag": "div",
+  "class": "ed-cart-drawer-section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "paragraph", "content": "The free shipping threshold is set in Theme settings > Cart & free shipping." },
+    { "type": "header", "content": "Free shipping messages" },
+    { "type": "inline_richtext", "id": "ship_message", "label": "Progress message", "default": "[amount] away from <strong>free shipping</strong>", "info": "[amount] is replaced with the amount left." },
+    { "type": "inline_richtext", "id": "ship_success", "label": "Unlocked message", "default": "you've unlocked <strong>free shipping!</strong>" },
+    { "type": "inline_richtext", "id": "ship_empty", "label": "Empty cart message", "default": "spend [amount] for <strong>free shipping</strong>" },
+    { "type": "header", "content": "Free samples" },
+    { "type": "collection", "id": "samples_collection", "label": "Samples collection", "info": "Use $0 products, or price them and create a discount." },
+    { "type": "text", "id": "samples_title", "label": "Title", "default": "select two free samples" },
+    { "type": "range", "id": "samples_max", "label": "Max samples per order", "min": 1, "max": 6, "step": 1, "default": 2 },
+    { "type": "text", "id": "samples_limit_message", "label": "Limit reached message", "default": "you've selected your free samples" },
+    { "type": "checkbox", "id": "samples_open", "label": "Open by default", "default": true },
+    { "type": "header", "content": "Upsell" },
+    { "type": "collection", "id": "upsell_collection", "label": "Upsell collection" },
+    { "type": "text", "id": "upsell_title", "label": "Title", "default": "complete your ritual" },
+    { "type": "checkbox", "id": "upsell_open", "label": "Open by default", "default": false },
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "title", "label": "Drawer title (when bar is off)", "default": "your bag" },
+    { "type": "text", "id": "add_label", "label": "Add button", "default": "add to bag" },
+    { "type": "text", "id": "added_label", "label": "Added label", "default": "added" },
+    { "type": "text", "id": "free_label", "label": "Free price label", "default": "free" },
+    { "type": "text", "id": "subtotal_label", "label": "Subtotal label", "default": "subtotal" },
+    { "type": "text", "id": "checkout_label", "label": "Checkout button", "default": "checkout" },
+    { "type": "checkbox", "id": "show_view_cart", "label": "Show view cart link", "default": false },
+    { "type": "text", "id": "view_cart_label", "label": "View cart label", "default": "view bag" },
+    { "type": "richtext", "id": "note", "label": "Note under checkout" },
+    { "type": "text", "id": "empty_text", "label": "Empty cart text", "default": "your bag is empty" },
+    { "type": "text", "id": "empty_button", "label": "Empty cart button", "default": "shop now" },
+    { "type": "url", "id": "empty_link", "label": "Empty cart button link" },
+    { "type": "header", "content": "Style" },
+    { "type": "checkbox", "id": "uppercase", "label": "Uppercase labels", "default": true },
+    { "type": "range", "id": "drawer_width", "label": "Drawer width", "min": 320, "max": 620, "step": 5, "unit": "px", "default": 440 },
+    { "type": "range", "id": "padding", "label": "Side padding", "min": 10, "max": 50, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "item_title_size", "label": "Product title size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 11, "max": 18, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#111111" },
+    { "type": "color", "id": "muted_color", "label": "Muted text", "default": "#666666" },
+    { "type": "color", "id": "border_color", "label": "Dividers", "default": "#DDDDDD" },
+    { "type": "color", "id": "accent_color", "label": "Accent (add buttons, footer line)", "default": "#E10600" },
+    { "type": "color", "id": "bar_bg", "label": "Progress bar track", "default": "#DDDDDD" },
+    { "type": "color", "id": "bar_fill", "label": "Progress bar fill", "default": "#111111" },
+    { "type": "color", "id": "bar_success", "label": "Progress bar unlocked", "default": "#1E9E55" },
+    { "type": "color", "id": "button_bg", "label": "Checkout button", "default": "#E10600" },
+    { "type": "color", "id": "button_text", "label": "Checkout button text", "default": "#FFFFFF" }
+  ]
+}
+{% endschema %}

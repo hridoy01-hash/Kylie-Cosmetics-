@@ -34,6 +34,15 @@
     ]
   },
   {
+    "name": "Cart & free shipping",
+    "settings": [
+      { "type": "checkbox", "id": "cart_drawer_open_on_add", "label": "Open cart drawer when a product is added", "default": true },
+      { "type": "header", "content": "Free shipping progress bar" },
+      { "type": "checkbox", "id": "free_shipping_enable", "label": "Show free shipping progress bar", "default": true },
+      { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold", "default": 75, "info": "Amount in your store's default currency (e.g. 75 = $75). Create the matching free shipping discount in Shopify admin > Discounts. The bar converts automatically for other currencies." }
+    ]
+  },
+  {
     "name": "Favicon",
     "settings": [
       { "type": "image_picker", "id": "favicon", "label": "Favicon image", "info": "32 x 32px .png recommended" }

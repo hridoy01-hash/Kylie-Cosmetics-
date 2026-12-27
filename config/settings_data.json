@@ -12,7 +12,10 @@
       "body_font_size": 15,
       "page_width": 1480,
       "page_gutter": 20,
-      "card_radius": 6
+      "card_radius": 6,
+      "cart_drawer_open_on_add": true,
+      "free_shipping_enable": true,
+      "free_shipping_threshold": 75
     }
   }
 }

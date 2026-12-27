@@ -17,14 +17,17 @@
         "announcement_2": {
           "type": "announcement",
           "settings": {
-            "text": "free shipping on orders over $40",
+            "text": "free shipping on orders over $75",
             "separator": "💗",
             "link_label": "learn more",
             "link": "shopify://collections/all"
           }
         }
       },
-      "block_order": ["announcement_1", "announcement_2"],
+      "block_order": [
+        "announcement_1",
+        "announcement_2"
+      ],
       "settings": {
         "autoplay": true,
         "autoplay_speed": 5,
@@ -41,10 +44,15 @@
       "blocks": {
         "mega_cosmetics": {
           "type": "mega",
-          "settings": { "menu_item": "cosmetics", "promo_heading": "Makeup\nGift Sets" }
+          "settings": {
+            "menu_item": "cosmetics",
+            "promo_heading": "Makeup\nGift Sets"
+          }
         }
       },
-      "block_order": ["mega_cosmetics"],
+      "block_order": [
+        "mega_cosmetics"
+      ],
       "settings": {
         "menu": "main-menu",
         "tagline": "Beauty Studio",
@@ -52,7 +60,15 @@
         "transparent_home": true,
         "sticky": true
       }
+    },
+    "cart_drawer": {
+      "type": "ed-cart-drawer",
+      "settings": {}
     }
   },
-  "order": ["announcement", "header"]
+  "order": [
+    "announcement",
+    "header",
+    "cart_drawer"
+  ]
 }

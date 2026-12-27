@@ -162,15 +162,23 @@
           });
       };
 
+      EdTheme.cartSectionIds = function () {
+        return Array.from(document.querySelectorAll('[data-ed-cart-section]')).map(function (el) { return el.dataset.sectionId; });
+      };
+
       EdTheme.addToCart = function (variantId, quantity) {
         return fetch(EdTheme.routes.cartAdd + '.js', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ items: [{ id: Number(variantId), quantity: Number(quantity) || 1 }] })
+          body: JSON.stringify({
+            items: [{ id: Number(variantId), quantity: Number(quantity) || 1 }],
+            sections: EdTheme.cartSectionIds(),
+            sections_url: window.location.pathname
+          })
         }).then(function (r) {
           return r.json().then(function (data) {
             if (!r.ok) throw new Error(data.description || data.message || EdTheme.strings.error);
-            document.dispatchEvent(new CustomEvent('ed:cart:added', { detail: { items: data.items } }));
+            document.dispatchEvent(new CustomEvent('ed:cart:added', { detail: { items: data.items, sections: data.sections } }));
             return EdTheme.updateCartCount().then(function () { return data; });
           });
         });
