@@ -11,6 +11,7 @@
   - image_ratio: {String} CSS aspect ratio value, e.g. "1 / 1"
   - lazy: {Boolean}
   Heart (favorites) and review source come from Theme settings > Product card.
+  Behaviour (swatches, quantity, add to cart) lives in assets/ed-product-card.js.
 {%- endcomment -%}
 
 {%- liquid
@@ -444,91 +445,3 @@
     .ed-card__price { font-size: 14px; flex-direction: column; align-items: flex-end; gap: 0; }
   }
 {% endstylesheet %}
-
-{% javascript %}
-  if (!customElements.get('ed-product-card')) {
-    customElements.define('ed-product-card', class EdProductCard extends HTMLElement {
-      connectedCallback() {
-        if (window.EdTheme && EdTheme.wishlist) EdTheme.wishlist.sync(this);
-        const json = this.querySelector('[data-ed-card-json]');
-        this.variants = json ? JSON.parse(json.textContent) : [];
-        this.form = this.querySelector('[data-ed-card-form]');
-        if (!this.form) return;
-
-        this.qtyInput = this.form.querySelector('[data-ed-qty-input]');
-        this.variantInput = this.form.querySelector('[data-ed-card-variant]');
-        this.atc = this.form.querySelector('[data-ed-card-atc]');
-
-        this.form.querySelectorAll('[data-ed-qty]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const next = Math.max(1, (parseInt(this.qtyInput.value, 10) || 1) + Number(btn.dataset.edQty));
-            this.qtyInput.value = next;
-          });
-        });
-
-        this.querySelectorAll('.ed-card__swatch').forEach((sw) => {
-          sw.addEventListener('click', () => this.selectVariant(Number(sw.dataset.variantId), sw));
-        });
-
-        this.form.addEventListener('submit', (e) => this.onSubmit(e));
-      }
-
-      money(cents) { return window.EdTheme ? EdTheme.formatMoney(cents) : (cents / 100).toFixed(2); }
-
-      selectVariant(id, swatch) {
-        const v = this.variants.find((x) => x.id === id);
-        if (!v) return;
-        this.current = v;
-        this.variantInput.value = v.id;
-
-        this.querySelectorAll('.ed-card__swatch').forEach((s) => {
-          const on = s === swatch;
-          s.classList.toggle('is-active', on);
-          s.setAttribute('aria-checked', on ? 'true' : 'false');
-        });
-
-        this.querySelectorAll('[data-ed-card-title]').forEach((el) => { el.textContent = v.label; });
-
-        const priceHtml = '<span class="ed-card__price-now">' + this.money(v.price) + '</span>' +
-          (v.compare > v.price ? '<s class="ed-card__price-was">' + this.money(v.compare) + '</s>' : '');
-        this.querySelectorAll('[data-ed-card-price]').forEach((el) => { el.innerHTML = priceHtml; });
-
-        if (v.image) {
-          const img = this.querySelector('.ed-card__img');
-          if (img) { img.removeAttribute('srcset'); img.src = v.image; }
-        }
-        this.querySelectorAll('[data-ed-card-link]').forEach((a) => { a.href = v.url; });
-        this.renderAtc(v);
-      }
-
-      renderAtc(v) {
-        const label = this.atc.querySelector('[data-ed-atc-label]');
-        const add = this.atc.dataset.addLabel || 'add to cart';
-        if (!v.available) {
-          this.atc.disabled = true;
-          label.textContent = (window.EdTheme && EdTheme.strings.soldOut) || 'sold out';
-          return;
-        }
-        this.atc.disabled = false;
-        label.innerHTML = add + ' - ' + (v.compare > v.price
-          ? '<span class="ed-card__atc-sale">' + this.money(v.price) + '</span> <s class="ed-card__atc-was">' + this.money(v.compare) + '</s>'
-          : this.money(v.price));
-      }
-
-      onSubmit(e) {
-        e.preventDefault();
-        if (!window.EdTheme || this.atc.disabled) return;
-        const label = this.atc.querySelector('[data-ed-atc-label]');
-        const original = label.innerHTML;
-        this.atc.disabled = true;
-        label.textContent = EdTheme.strings.adding;
-        EdTheme.addToCart(this.variantInput.value, this.qtyInput.value)
-          .then(() => { label.textContent = EdTheme.strings.added; })
-          .catch((err) => { label.textContent = err.message; })
-          .finally(() => {
-            setTimeout(() => { label.innerHTML = original; this.atc.disabled = false; }, 1600);
-          });
-      }
-    });
-  }
-{% endjavascript %}
