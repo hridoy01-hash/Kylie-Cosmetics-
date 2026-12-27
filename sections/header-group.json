@@ -40,6 +40,11 @@
       "settings": {
         "autoplay": true,
         "autoplay_speed": 5,
+        "show_pause": true,
+        "mobile_style": "marquee",
+        "marquee_duration": 18,
+        "font_size_mobile": 13,
+        "height_mobile": 34,
         "bg_color": "#f2b8cb",
         "text_color": "#1a1a1a",
         "font_size": 11,
@@ -51,6 +56,30 @@
     "header": {
       "type": "ed-header",
       "blocks": {
+        "mobile_promo_EcNQhA": {
+          "type": "mobile_promo",
+          "settings": {
+            "heading": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF",
+            "heading_size": 15,
+            "text": "+ 40% off select sets",
+            "link_label": "shop now",
+            "link": "",
+            "bg_color": "#000000",
+            "text_color": "#ffffff"
+          }
+        },
+        "mobile_promo_yFiAqz": {
+          "type": "mobile_promo",
+          "settings": {
+            "heading": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF",
+            "heading_size": 15,
+            "text": "+ 40% off select sets",
+            "link_label": "shop now",
+            "link": "",
+            "bg_color": "#000000",
+            "text_color": "#ffffff"
+          }
+        },
         "drawer_products_ND4bVm": {
           "type": "drawer_products",
           "settings": {
@@ -81,6 +110,8 @@
         }
       },
       "block_order": [
+        "mobile_promo_EcNQhA",
+        "mobile_promo_yFiAqz",
         "drawer_products_ND4bVm",
         "mega_cosmetics"
       ],
@@ -106,7 +137,7 @@
         "padding_bottom": 12,
         "bg_color": "#ffffff",
         "text_color": "#333333",
-        "transparent_text_color": "#FFFFFF",
+        "transparent_text_color": "#ffffff",
         "border_color": "#efefef",
         "mega_bg": "#ffffff",
         "mega_title_color": "#a0616c",
@@ -117,7 +148,12 @@
         "mega_gap": 20,
         "mega_width": 1615,
         "mega_padding": 40,
-        "mega_overlay": 0
+        "mega_overlay": 0,
+        "drawer_width": 420,
+        "drawer_sub_bg": "#efefef",
+        "drawer_font_size": 15,
+        "drawer_promo_peek": 10,
+        "drawer_promo_speed": 0
       }
     },
     "cart_drawer": {
