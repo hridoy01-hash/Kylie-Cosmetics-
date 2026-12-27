@@ -1,33 +1,91 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "ed-hero-banner",
       "settings": {
+        "image": "shopify://shop_images/Banner_Desktop.jpg",
+        "image_mobile": "shopify://shop_images/v1_EOY-Sale_2026_HP_Banner_Mobile.jpg",
+        "image_position": "center center",
+        "lazy_load": "eager",
+        "fetch_priority": "high",
         "height_desktop": 910,
         "height_mobile": 600,
-        "bg_color": "#8FB5AB",
+        "bg_color": "#8fb5ab",
+        "overlay_color": "#000000",
+        "overlay_opacity": 0,
         "subheading": "End of year sale",
         "heading": "20% off sitewide",
         "text": "<p>for a limited time only, save 20% on our faves, best sellers, and more.</p>",
         "button_label": "shop now",
         "button_link": "shopify://collections/all",
+        "full_link": false,
         "content_position": "left",
         "content_vertical": "middle",
         "content_width": 330,
         "padding_x": 55,
         "padding_y": 40,
+        "subheading_color": "#ffffff",
+        "subheading_size": 13,
+        "heading_color": "#ffffff",
         "heading_size": 45,
-        "lazy_load": "eager",
-        "fetch_priority": "high"
+        "heading_size_mobile": 34,
+        "text_color": "#ffffff",
+        "text_size": 14,
+        "button_bg": "#ffffff",
+        "button_text": "#333333",
+        "button_border": "#ffffff",
+        "button_size": 11,
+        "margin_top": 0,
+        "margin_bottom": 0
       }
     },
     "featured_sale": {
       "type": "ed-featured-collection",
       "settings": {
+        "heading": "",
+        "collection": "",
         "products_limit": 12,
+        "view_all_label": "",
         "title_mode": "variant",
+        "image_ratio": "1 / 1",
+        "swatch_options": "color,colour,shade",
+        "label_shades": "shades",
+        "label_sizes": "sizes",
+        "show_rating": true,
+        "show_quick_add": true,
         "per_view": 4,
+        "card_width_tablet": 38,
+        "card_width_mobile": 66,
         "gap": 17,
+        "content_width": 1480,
+        "bg_color": "#f8f1f3",
+        "heading_color": "#a0616c",
+        "card_bg": "#ffffff",
+        "card_border": "#e9e3e5",
+        "card_image_bg": "#e4e4e4",
+        "card_title_color": "#333333",
+        "card_text_color": "#333333",
+        "badge_bg": "#ffffff",
+        "badge_text": "#333333",
+        "button_bg": "#333333",
+        "button_text": "#ffffff",
+        "sale_color": "#f4694a",
+        "arrow_bg": "#ffffff",
+        "arrow_color": "#333333",
+        "arrow_border": "#e6e1e3",
+        "heading_size": 30,
+        "title_size": 15,
+        "subtitle_size": 15,
+        "price_size": 16,
         "padding_top": 40,
         "padding_bottom": 40
       }
@@ -37,41 +95,131 @@
       "blocks": {
         "feature_1": {
           "type": "feature",
-          "settings": { "icon": "🩶", "title": "cashmere muse:", "text": "<p>a <strong>floral musky scent</strong> made for calm, cozy mornings</p>" }
+          "settings": {
+            "icon": "🩶",
+            "title": "cashmere muse:",
+            "text": "<p>a <strong>floral musky scent</strong> made for calm, cozy mornings</p>"
+          }
         },
         "feature_2": {
           "type": "feature",
-          "settings": { "icon": "💗", "title": "blush wood:", "text": "<p>a <strong>woody floral scent</strong> that's soft and easy to wear throughout the day</p>" }
+          "settings": {
+            "icon": "💗",
+            "title": "blush wood:",
+            "text": "<p>a <strong>woody floral scent</strong> that's soft and easy to wear throughout the day</p>"
+          }
         },
         "feature_3": {
           "type": "feature",
-          "settings": { "icon": "🤎", "title": "velvet brew:", "text": "<p>an <strong>ambery spice scent</strong> ideal for late nights and sultry lounges</p>" }
+          "settings": {
+            "icon": "🤎",
+            "title": "velvet brew:",
+            "text": "<p>an <strong>ambery spice scent</strong> ideal for late nights and sultry lounges</p>"
+          }
         }
       },
-      "block_order": ["feature_1", "feature_2", "feature_3"],
+      "block_order": [
+        "feature_1",
+        "feature_2",
+        "feature_3"
+      ],
       "settings": {
+        "image_position": "left",
+        "image_width": 50,
+        "height": 1040,
+        "side_image_width": 345,
+        "side_image_ratio": "4 / 5",
         "heading": "Scent stones season",
         "text": "<p>inspired by the immersive power of scent, our <strong>scent stones trio</strong> is perfect for the colder days ahead:</p>",
         "button_label": "shop now",
         "button_link": "shopify://collections/all",
-        "height": 1040
+        "content_width": 330,
+        "bg_color": "#f8f1f3",
+        "heading_color": "#a0616c",
+        "heading_size": 29,
+        "text_color": "#4a4a4a",
+        "text_size": 14,
+        "button_bg": "#ffffff",
+        "button_text": "#333333",
+        "button_border": "#e6e1e3",
+        "margin_top": 0,
+        "margin_bottom": 0
       }
     },
     "reels": {
       "type": "ed-video-reels",
       "blocks": {
-        "video_1": { "type": "video", "settings": { "caption": "@creator.one_scent stones" } },
-        "video_2": { "type": "video", "settings": { "caption": "@creator.two_scent stones" } },
-        "video_3": { "type": "video", "settings": { "caption": "@creator.three_scent stones" } },
-        "video_4": { "type": "video", "settings": { "caption": "@creator.four_scent stones" } },
-        "video_5": { "type": "video", "settings": { "caption": "@creator.five_scent stones" } },
-        "video_6": { "type": "video", "settings": { "caption": "@creator.six_scent stones" } }
+        "video_1": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "caption": "@creator.one_scent stones",
+            "product": ""
+          }
+        },
+        "video_2": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "caption": "@creator.two_scent stones",
+            "product": ""
+          }
+        },
+        "video_3": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "caption": "@creator.three_scent stones",
+            "product": ""
+          }
+        },
+        "video_4": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "caption": "@creator.four_scent stones",
+            "product": ""
+          }
+        },
+        "video_5": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "caption": "@creator.five_scent stones",
+            "product": ""
+          }
+        },
+        "video_6": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "caption": "@creator.six_scent stones",
+            "product": ""
+          }
+        }
       },
-      "block_order": ["video_1", "video_2", "video_3", "video_4", "video_5", "video_6"],
+      "block_order": [
+        "video_1",
+        "video_2",
+        "video_3",
+        "video_4",
+        "video_5",
+        "video_6"
+      ],
       "settings": {
+        "heading": "",
         "card_width": 320,
         "card_height": 470,
+        "card_width_mobile": 220,
         "gap": 18,
+        "radius": 6,
+        "content_width": 1480,
+        "bg_color": "#f8f1f3",
+        "card_bg": "#d9d2d4",
+        "heading_color": "#a0616c",
+        "heading_size": 29,
+        "caption_color": "#ffffff",
+        "caption_size": 13,
         "padding_top": 54,
         "padding_bottom": 58
       }
@@ -79,31 +227,78 @@
     "hero_collection": {
       "type": "ed-hero-banner",
       "settings": {
+        "image_position": "center center",
+        "lazy_load": "lazy",
+        "fetch_priority": "auto",
         "height_desktop": 670,
         "height_mobile": 520,
-        "bg_color": "#9B1B1E",
+        "bg_color": "#9b1b1e",
+        "overlay_color": "#000000",
+        "overlay_opacity": 0,
         "subheading": "",
         "heading": "The cosmic universe",
         "text": "<p>warm, fresh, and bold - discover all three fragrances in the best-selling <strong>cosmic collection</strong></p>",
         "button_label": "shop now",
         "button_link": "shopify://collections/all",
+        "full_link": false,
         "content_position": "left",
         "content_vertical": "middle",
         "content_width": 360,
         "padding_x": 55,
+        "padding_y": 40,
+        "subheading_color": "#ffffff",
+        "subheading_size": 13,
+        "heading_color": "#ffffff",
         "heading_size": 31,
+        "heading_size_mobile": 34,
+        "text_color": "#ffffff",
         "text_size": 14,
-        "lazy_load": "lazy"
+        "button_bg": "#ffffff",
+        "button_text": "#333333",
+        "button_border": "#ffffff",
+        "button_size": 11,
+        "margin_top": 0,
+        "margin_bottom": 0
       }
     },
     "featured_fragrance": {
       "type": "ed-featured-collection",
       "settings": {
+        "heading": "",
+        "collection": "",
         "products_limit": 12,
+        "view_all_label": "",
         "title_mode": "variant",
+        "image_ratio": "1 / 1",
+        "swatch_options": "color,colour,shade",
+        "label_shades": "shades",
         "label_sizes": "sizes",
+        "show_rating": true,
+        "show_quick_add": true,
         "per_view": 4,
+        "card_width_tablet": 38,
+        "card_width_mobile": 66,
         "gap": 17,
+        "content_width": 1480,
+        "bg_color": "#f8f1f3",
+        "heading_color": "#a0616c",
+        "card_bg": "#ffffff",
+        "card_border": "#e9e3e5",
+        "card_image_bg": "#e4e4e4",
+        "card_title_color": "#333333",
+        "card_text_color": "#333333",
+        "badge_bg": "#ffffff",
+        "badge_text": "#333333",
+        "button_bg": "#333333",
+        "button_text": "#ffffff",
+        "sale_color": "#f4694a",
+        "arrow_bg": "#ffffff",
+        "arrow_color": "#333333",
+        "arrow_border": "#e6e1e3",
+        "heading_size": 30,
+        "title_size": 15,
+        "subtitle_size": 15,
+        "price_size": 16,
         "padding_top": 40,
         "padding_bottom": 40
       }
@@ -111,58 +306,261 @@
     "try_on": {
       "type": "ed-hero-banner",
       "settings": {
+        "image_position": "center center",
+        "lazy_load": "lazy",
+        "fetch_priority": "auto",
         "height_desktop": 670,
         "height_mobile": 480,
-        "bg_color": "#F2F1F1",
+        "bg_color": "#f2f1f1",
+        "overlay_color": "#000000",
+        "overlay_opacity": 0,
         "subheading": "",
         "heading": "Virtual\ntry-on",
         "text": "<p>try on lipsticks, blushes, & more to discover your new fave shade</p>",
         "button_label": "discover now",
         "button_link": "shopify://collections/all",
+        "full_link": false,
         "content_position": "center",
         "content_vertical": "middle",
         "content_width": 420,
-        "heading_color": "#A0616C",
+        "padding_x": 55,
+        "padding_y": 40,
+        "subheading_color": "#ffffff",
+        "subheading_size": 13,
+        "heading_color": "#a0616c",
         "heading_size": 34,
+        "heading_size_mobile": 34,
         "text_color": "#555555",
         "text_size": 14,
-        "button_bg": "#FFFFFF",
+        "button_bg": "#ffffff",
         "button_text": "#333333",
-        "button_border": "#E6E1E3",
-        "lazy_load": "lazy"
+        "button_border": "#e6e1e3",
+        "button_size": 11,
+        "margin_top": 0,
+        "margin_bottom": 0
       }
     },
     "instagram": {
       "type": "ed-instagram-grid",
       "blocks": {
-        "tile_1": { "type": "tile", "settings": { "size": "2x2" } },
-        "tile_2": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_3": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_4": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_5": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_6": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_7": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_8": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_9": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_10": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_11": { "type": "tile", "settings": { "size": "2x2" } },
-        "tile_12": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_13": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_14": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_15": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_16": { "type": "tile", "settings": { "size": "1x1" } },
-        "tile_17": { "type": "tile", "settings": { "size": "1x1" } }
+        "tile_1": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "2x2",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_2": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_3": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_4": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_5": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_6": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_7": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_8": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_9": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_10": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_11": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "2x2",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_12": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_13": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_14": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_15": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_16": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        },
+        "tile_17": {
+          "type": "tile",
+          "settings": {
+            "alt": "",
+            "size": "1x1",
+            "product": "",
+            "link": "",
+            "new_tab": false
+          }
+        }
       },
-      "block_order": ["tile_1", "tile_2", "tile_3", "tile_4", "tile_5", "tile_6", "tile_7", "tile_8", "tile_9", "tile_10", "tile_11", "tile_12", "tile_13", "tile_14", "tile_15", "tile_16", "tile_17"],
+      "block_order": [
+        "tile_1",
+        "tile_2",
+        "tile_3",
+        "tile_4",
+        "tile_5",
+        "tile_6",
+        "tile_7",
+        "tile_8",
+        "tile_9",
+        "tile_10",
+        "tile_11",
+        "tile_12",
+        "tile_13",
+        "tile_14",
+        "tile_15",
+        "tile_16",
+        "tile_17"
+      ],
       "settings": {
         "heading": "Shop our IG",
+        "heading_link": "",
         "columns": 5,
+        "columns_mobile": 2,
         "gap": 14,
         "radius": 8,
         "content_width": 1620,
-        "initial_count": 14
+        "initial_count": 14,
+        "load_step": 8,
+        "bg_color": "#f8f1f3",
+        "tile_bg": "#e8e1e3",
+        "heading_color": "#a0616c",
+        "heading_size": 29,
+        "more_color": "#333333",
+        "padding_top": 80,
+        "padding_bottom": 60
       }
     }
   },
-  "order": ["hero", "featured_sale", "image_text", "reels", "hero_collection", "featured_fragrance", "try_on", "instagram"]
+  "order": [
+    "hero",
+    "featured_sale",
+    "image_text",
+    "reels",
+    "hero_collection",
+    "featured_fragrance",
+    "try_on",
+    "instagram"
+  ]
 }
