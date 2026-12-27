@@ -19,7 +19,14 @@
   }
 {% endstyle %}
 
-<div class="ed-wl" data-ed-wishlist data-root="{{ root }}">
+<div
+  class="ed-wl"
+  data-ed-wishlist
+  data-root="{{ root }}"
+  data-label-add="{{ 'products.add_to_cart' | t | escape }}"
+  data-label-sold="{{ 'products.sold_out' | t | escape }}"
+  data-label-remove="{{ 'products.remove_from_favorites' | t: product: '' | strip | escape }}"
+>
   <div class="ed-container">
     {%- if s.heading != blank -%}
       <h1 class="ed-wl__heading ed-heading">{{ s.heading | escape }}</h1>
@@ -38,10 +45,145 @@
   </div>
 </div>
 
+
+<script>
+  (function () {
+    var KEY = 'ed:wishlist';
+    function readList() {
+      try {
+        if (window.EdTheme && EdTheme.wishlist) return EdTheme.wishlist.read();
+        var v = JSON.parse(localStorage.getItem(KEY) || '[]');
+        return Array.isArray(v) ? v : [];
+      } catch (e) { return []; }
+    }
+    function money(cents) {
+      if (window.EdTheme && EdTheme.formatMoney) return EdTheme.formatMoney(cents);
+      return (cents / 100).toFixed(2);
+    }
+    function esc(str) { var d = document.createElement('div'); d.textContent = str == null ? '' : String(str); return d.innerHTML; }
+
+    function initWishlist(root) {
+      if (!root || root.dataset.edWlReady) return;
+      root.dataset.edWlReady = '1';
+      var grid = root.querySelector('[data-ed-wl-grid]');
+      var empty = root.querySelector('[data-ed-wl-empty]');
+      var loading = root.querySelector('[data-ed-wl-loading]');
+      var base = (window.Shopify && Shopify.routes && Shopify.routes.root ? Shopify.routes.root : (root.dataset.root || '') + '/').replace(/\/$/, '');
+
+      function setState() {
+        var count = grid.querySelectorAll('.ed-wl__item').length;
+        grid.hidden = count === 0;
+        empty.hidden = count > 0;
+      }
+      function wrap(handle, node) {
+        var li = document.createElement('li');
+        li.className = 'ed-wl__item';
+        li.dataset.handle = handle;
+        li.appendChild(node);
+        return li;
+      }
+
+      /* 1st choice: the theme product card rendered by Shopify */
+      function fetchSection(handle) {
+        return fetch(base + '/products/' + encodeURIComponent(handle) + '?section_id=ed-wishlist-item', { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (html) {
+            if (!html) return null;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var card = doc.querySelector('ed-product-card');
+            return card ? wrap(handle, document.importNode(card, true)) : null;
+          })
+          .catch(function () { return null; });
+      }
+
+      /* Fallback: a simple card built from /products/{handle}.js */
+      function fetchSimple(handle) {
+        return fetch(base + '/products/' + encodeURIComponent(handle) + '.js', { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (p) {
+            if (!p) return null;
+            var v = (p.variants || []).find(function (x) { return x.available; }) || (p.variants || [])[0] || {};
+            var img = p.featured_image ? (p.featured_image.indexOf('//') === 0 ? 'https:' + p.featured_image : p.featured_image) : '';
+            var sale = v.compare_at_price && v.compare_at_price > v.price;
+            var el = document.createElement('div');
+            el.className = 'ed-card ed-card--wish ed-wl__simple';
+            el.innerHTML =
+              '<div class="ed-card__media" style="aspect-ratio:1/1">' +
+                '<a href="' + esc(p.url) + '" class="ed-card__media-link">' +
+                  (img ? '<img class="ed-card__img" src="' + esc(img) + (img.indexOf('?') > -1 ? '&' : '?') + 'width=720" alt="' + esc(p.title) + '" loading="lazy">' : '') +
+                '</a>' +
+                '<button type="button" class="ed-card__wish is-active" data-ed-wish="' + esc(handle) + '" aria-pressed="true" aria-label="' + esc(root.dataset.labelRemove.replace(/\s+/g, ' ')) + '">' +
+                  '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>' +
+                '</button>' +
+              '</div>' +
+              '<div class="ed-card__info">' +
+                '<div class="ed-card__row">' +
+                  '<a href="' + esc(p.url) + '" class="ed-card__titles"><span class="ed-card__title">' + esc(p.title) + '</span></a>' +
+                  '<div class="ed-card__price"><span class="ed-card__price-now">' + money(v.price) + '</span>' + (sale ? '<s class="ed-card__price-was">' + money(v.compare_at_price) + '</s>' : '') + '</div>' +
+                '</div>' +
+                '<button type="button" class="ed-wl__simple-atc" data-variant="' + v.id + '"' + (v.available ? '' : ' disabled') + '>' +
+                  esc(v.available ? root.dataset.labelAdd + ' - ' : root.dataset.labelSold) + (v.available ? money(v.price) : '') +
+                '</button>' +
+              '</div>';
+            var atc = el.querySelector('.ed-wl__simple-atc');
+            atc.addEventListener('click', function () {
+              if (!window.EdTheme || atc.disabled) return;
+              var original = atc.innerHTML;
+              atc.disabled = true;
+              atc.textContent = EdTheme.strings.adding;
+              EdTheme.addToCart(atc.dataset.variant, 1)
+                .then(function () { atc.textContent = EdTheme.strings.added; })
+                .catch(function (err) { atc.textContent = err.message; })
+                .finally(function () { setTimeout(function () { atc.innerHTML = original; atc.disabled = false; }, 1400); });
+            });
+            return wrap(handle, el);
+          })
+          .catch(function () { return null; });
+      }
+
+      function loadOne(handle) {
+        return fetchSection(handle).then(function (li) { return li || fetchSimple(handle); });
+      }
+
+      function load() {
+        var handles = readList();
+        if (!handles.length) { loading.hidden = true; setState(); return; }
+        Promise.all(handles.map(loadOne)).then(function (items) {
+          grid.innerHTML = '';
+          items.forEach(function (li) { if (li) grid.appendChild(li); });
+          loading.hidden = true;
+          if (window.EdTheme && EdTheme.wishlist) EdTheme.wishlist.sync(grid);
+          setState();
+        });
+      }
+
+      document.addEventListener('ed:wishlist:change', function (e) {
+        var list = (e.detail && e.detail.items) || readList();
+        grid.querySelectorAll('.ed-wl__item').forEach(function (li) {
+          if (list.indexOf(li.dataset.handle) === -1) {
+            li.classList.add('is-removing');
+            setTimeout(function () { li.remove(); setState(); }, 300);
+          }
+        });
+      });
+
+      load();
+    }
+
+    function boot() { document.querySelectorAll('[data-ed-wishlist]').forEach(initWishlist); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+</script>
+
 {% stylesheet %}
   .ed-wl { background: var(--wl-bg); color: var(--wl-text); padding: var(--wl-pt) 0 var(--wl-pb); }
   .ed-wl__heading { margin: 0 0 32px; color: var(--wl-heading); font-size: var(--wl-heading-size); text-align: center; text-transform: lowercase; }
+  .ed-wl [hidden] { display: none !important; }
   .ed-wl__loading { text-align: center; opacity: .7; }
+  .ed-wl__simple .ed-card__info { gap: 10px; }
+  .ed-wl__simple-atc { display: block; width: 100%; height: 40px; margin-top: 12px; border-radius: 3px; background: var(--card-btn-bg, #333); color: var(--card-btn-text, #fff); font-size: 14px; }
+  .ed-wl__simple-atc[disabled] { opacity: .5; cursor: not-allowed; }
   .ed-wl__grid { display: grid; grid-template-columns: repeat(var(--wl-cols), minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
   .ed-wl__item { transition: opacity .3s ease, transform .3s ease; }
   .ed-wl__item.is-removing { opacity: 0; transform: scale(.96); }
@@ -69,70 +211,7 @@
   }
 {% endstylesheet %}
 
-{% javascript %}
-  (function () {
-    function initWishlist(root) {
-      if (!root || root.dataset.edWlReady || !window.EdTheme || !EdTheme.wishlist) return;
-      root.dataset.edWlReady = '1';
-      var grid = root.querySelector('[data-ed-wl-grid]');
-      var empty = root.querySelector('[data-ed-wl-empty]');
-      var loading = root.querySelector('[data-ed-wl-loading]');
-      var base = root.dataset.root || '';
 
-      function setState() {
-        var count = grid.querySelectorAll('.ed-wl__item').length;
-        grid.hidden = count === 0;
-        empty.hidden = count > 0;
-      }
-
-      function fetchCard(handle) {
-        var url = base + '/products/' + encodeURIComponent(handle) + '?section_id=ed-wishlist-item';
-        return fetch(url)
-          .then(function (r) { return r.ok ? r.text() : ''; })
-          .then(function (html) {
-            if (!html) return null;
-            var doc = new DOMParser().parseFromString(html, 'text/html');
-            var card = doc.querySelector('ed-product-card');
-            if (!card) return null;
-            var li = document.createElement('li');
-            li.className = 'ed-wl__item';
-            li.dataset.handle = handle;
-            li.appendChild(document.importNode(card, true));
-            return li;
-          })
-          .catch(function () { return null; });
-      }
-
-      function load() {
-        var handles = EdTheme.wishlist.read();
-        if (!handles.length) { loading.hidden = true; setState(); return; }
-        Promise.all(handles.map(fetchCard)).then(function (items) {
-          grid.innerHTML = '';
-          items.forEach(function (li) { if (li) grid.appendChild(li); });
-          loading.hidden = true;
-          EdTheme.wishlist.sync(grid);
-          setState();
-        });
-      }
-
-      document.addEventListener('ed:wishlist:change', function (e) {
-        var list = (e.detail && e.detail.items) || EdTheme.wishlist.read();
-        grid.querySelectorAll('.ed-wl__item').forEach(function (li) {
-          if (list.indexOf(li.dataset.handle) === -1) {
-            li.classList.add('is-removing');
-            setTimeout(function () { li.remove(); setState(); }, 300);
-          }
-        });
-      });
-
-      load();
-    }
-
-    function boot() { document.querySelectorAll('[data-ed-wishlist]').forEach(initWishlist); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-    document.addEventListener('shopify:section:load', boot);
-  })();
-{% endjavascript %}
 
 {% schema %}
 {
