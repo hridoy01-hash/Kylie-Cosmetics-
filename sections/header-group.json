@@ -106,7 +106,7 @@
         "padding_bottom": 12,
         "bg_color": "#ffffff",
         "text_color": "#333333",
-        "transparent_text_color": "#333333",
+        "transparent_text_color": "#FFFFFF",
         "border_color": "#efefef",
         "mega_bg": "#ffffff",
         "mega_title_color": "#a0616c",
