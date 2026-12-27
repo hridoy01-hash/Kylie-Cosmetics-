@@ -22,8 +22,9 @@
     "card_radius": 6,
     "cart_drawer_open_on_add": true,
     "free_shipping_enable": true,
-    "free_shipping_threshold": 115,
+    "free_shipping_threshold": 75,
     "free_gift_enable": true,
+    "free_gift_threshold": 75,
     "free_gift_products": [
       "sample"
     ],
