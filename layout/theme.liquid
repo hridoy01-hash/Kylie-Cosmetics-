@@ -121,8 +121,19 @@
         error: {{ 'products.error' | t | json }}
       };
 
+      EdTheme.shopCurrency = {{ shop.currency | json }};
+      EdTheme.locale = {{ request.locale.iso_code | json }};
+
       EdTheme.formatMoney = function (cents, format) {
         if (typeof cents === 'string') cents = cents.replace('.', '');
+        /* Visitor switched currency via the country selector: format in that currency */
+        var active = window.Shopify && Shopify.currency && Shopify.currency.active;
+        if (!format && active && active !== EdTheme.shopCurrency && window.Intl) {
+          try {
+            var out = new Intl.NumberFormat(EdTheme.locale, { style: 'currency', currency: active }).format(Number(cents) / 100);
+            return out.replace(/([.,])00(?=\D*$)/, '');
+          } catch (e) { /* fall through to shop format */ }
+        }
         var value = '';
         var placeholder = /\{\{\s*(\w+)\s*\}\}/;
         var fmt = format || EdTheme.moneyFormat || {% raw %}'${{amount}}'{% endraw %};

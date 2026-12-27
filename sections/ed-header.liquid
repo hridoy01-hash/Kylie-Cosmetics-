@@ -60,7 +60,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg>
         </button>
 
-        {%- if section.settings.show_country and localization.available_countries.size > 1 -%}
+        {%- if section.settings.show_country and localization.available_countries.size > 0 -%}
           <div class="ed-currency" data-ed-currency>
             {%- form 'localization', id: 'EdLocalizationForm', class: 'ed-currency__form' -%}
               <input type="hidden" name="country_code" value="{{ localization.country.iso_code }}" data-ed-currency-input>
@@ -285,7 +285,7 @@
         {%- if shop.customer_accounts_enabled -%}
           <a class="ed-drawer__sublink" href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}">{{ 'accessibility.account' | t | downcase }}</a>
         {%- endif -%}
-        {%- if section.settings.show_country and localization.available_countries.size > 1 -%}
+        {%- if section.settings.show_country and localization.available_countries.size > 0 -%}
           {%- form 'localization', id: 'EdLocalizationFormMobile', class: 'ed-drawer__country' -%}
             <label for="EdCountryMobile" class="ed-visually-hidden">{{ 'accessibility.country' | t }}</label>
             <select id="EdCountryMobile" name="country_code" onchange="this.form.submit()">
@@ -810,7 +810,7 @@
     { "type": "range", "id": "nav_gap", "label": "Menu item spacing", "min": 10, "max": 80, "step": 1, "unit": "px", "default": 36 },
     { "type": "text", "id": "sparkle_items", "label": "Sparkle menu items", "default": "fragrance", "info": "Comma separated menu item titles that get the sparkle decoration." },
     { "type": "header", "content": "Icons & features" },
-    { "type": "checkbox", "id": "show_country", "label": "Show country / currency selector", "default": true, "info": "Requires more than one market in Settings > Markets." },
+    { "type": "checkbox", "id": "show_country", "label": "Show country / currency selector", "default": true, "info": "Countries and currencies come from Settings > Markets. Add more countries there to list them here." },
     { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist icon", "default": true },
     { "type": "url", "id": "wishlist_url", "label": "Wishlist link" },
     { "type": "checkbox", "id": "show_account", "label": "Show account icon", "default": true },
