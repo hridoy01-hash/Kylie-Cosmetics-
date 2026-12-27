@@ -10,6 +10,9 @@
     "wishlist": "Wishlist",
     "cart": "Cart",
     "country": "Country/region",
+    "language": "Language",
+    "pause_announcements": "Pause announcements",
+    "play_announcements": "Play announcements",
     "play_video": "Play video",
     "pause_video": "Pause video",
     "load_more": "Load more",
@@ -28,6 +31,19 @@
     "page_not_found_text": "The page you were looking for does not exist.",
     "continue_shopping": "continue shopping",
     "view_all": "view all"
+  },
+  "search": {
+    "placeholder": "search",
+    "popular": "popular searches",
+    "trending": "trending products:",
+    "products": "products:",
+    "suggestions": "suggestions",
+    "choose_shade": "choose shade",
+    "choose_size": "choose size",
+    "shop_now": "shop now",
+    "view_all": "view all results for \"{{ terms }}\"",
+    "no_results": "no results for \"{{ terms }}\"",
+    "loading": "searching..."
   },
   "products": {
     "add_to_cart": "add to cart",

@@ -66,6 +66,9 @@
         <button type="button" class="ed-header__icon ed-header__burger" data-ed-drawer-open aria-label="{{ 'accessibility.menu' | t }}" aria-controls="EdDrawer-{{ section.id }}" aria-expanded="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg>
         </button>
+        <button type="button" class="ed-header__icon ed-header__icon--mobile" data-ed-search-toggle aria-expanded="false" aria-controls="EdSearch-{{ section.id }}" aria-label="{{ 'accessibility.search' | t }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7"/><path d="m15.6 15.6 5.6 5.6"/></svg>
+        </button>
 
         {%- if section.settings.show_country and localization.available_countries.size > 0 -%}
           <div class="ed-currency" data-ed-currency>
@@ -119,7 +122,7 @@
       {%- comment -%} RIGHT ICONS {%- endcomment -%}
       <div class="ed-header__right">
         {%- if section.settings.show_wishlist -%}
-          <a href="{{ section.settings.wishlist_url | default: '#' }}" class="ed-header__icon ed-header__icon--desktop" aria-label="{{ 'accessibility.wishlist' | t }}">
+          <a href="{{ section.settings.wishlist_url | default: '#' }}" class="ed-header__icon ed-header__wishlist" aria-label="{{ 'accessibility.wishlist' | t }}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>
           </a>
         {%- endif -%}
@@ -128,7 +131,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="7.6" r="4.1"/><path d="M3.8 21.2c.4-4.4 3.9-7.3 8.2-7.3s7.8 2.9 8.2 7.3"/></svg>
           </a>
         {%- endif -%}
-        <button type="button" class="ed-header__icon" data-ed-search-toggle aria-expanded="false" aria-controls="EdSearch-{{ section.id }}" aria-label="{{ 'accessibility.search' | t }}">
+        <button type="button" class="ed-header__icon ed-header__icon--desktop" data-ed-search-toggle aria-expanded="false" aria-controls="EdSearch-{{ section.id }}" aria-label="{{ 'accessibility.search' | t }}">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7"/><path d="m15.6 15.6 5.6 5.6"/></svg>
         </button>
         <a href="{{ routes.cart_url }}" class="ed-header__icon ed-header__cart" data-ed-cart-open aria-label="{{ 'accessibility.cart' | t }}">
@@ -229,23 +232,105 @@
     </div>
 
     {%- comment -%} SEARCH PANEL {%- endcomment -%}
-    <div class="ed-search" id="EdSearch-{{ section.id }}" data-ed-search hidden>
-      <form action="{{ routes.search_url }}" method="get" role="search" class="ed-search__form">
-        <input type="hidden" name="options[prefix]" value="last">
-        <input class="ed-search__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search_placeholder' | t }}" aria-label="{{ 'accessibility.search' | t }}" data-ed-search-input>
-        <button type="submit" class="ed-search__submit">{{ 'general.search_submit' | t }}</button>
-        <button type="button" class="ed-search__close" data-ed-search-toggle aria-label="{{ 'accessibility.close' | t }}">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m2 2 12 12M14 2 2 14"/></svg>
-        </button>
-      </form>
+    {%- liquid
+      assign search_block = section.blocks | where: 'type', 'search_panel' | first
+      assign sp_predictive = true
+      assign sp_width = 1600
+      if search_block
+        assign sp_predictive = search_block.settings.enable_predictive
+        assign sp_width = search_block.settings.panel_width
+      endif
+    -%}
+    <div
+      class="ed-search"
+      id="EdSearch-{{ section.id }}"
+      data-ed-search
+      data-predictive="{{ sp_predictive }}"
+      data-suggest-url="{{ routes.predictive_search_url }}"
+      style="--sp-width: {{ sp_width }}px;{% if search_block %} --sp-term-size: {{ search_block.settings.term_size }}px; --sp-per: {{ search_block.settings.per_view }};{% endif %}"
+      {% if search_block %}{{ search_block.shopify_attributes }}{% endif %}
+      hidden
+    >
+      <div class="ed-search__inner">
+        <form action="{{ routes.search_url }}" method="get" role="search" class="ed-search__form" data-ed-search-form>
+          <input type="hidden" name="options[prefix]" value="last">
+          <div class="ed-search__field">
+            <svg class="ed-search__field-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7"/><path d="m15.6 15.6 5.6 5.6"/></svg>
+            <input
+              class="ed-search__input"
+              type="search"
+              name="q"
+              value="{{ search.terms | escape }}"
+              placeholder="{{ 'search.placeholder' | t }}"
+              aria-label="{{ 'accessibility.search' | t }}"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              aria-controls="EdSearchResults-{{ section.id }}"
+              data-ed-search-input
+            >
+          </div>
+          <button type="button" class="ed-search__close" data-ed-search-toggle aria-label="{{ 'accessibility.close' | t }}">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg>
+          </button>
+        </form>
+
+        {%- comment -%} Default view: popular searches + trending products {%- endcomment -%}
+        <div class="ed-search__default" data-ed-search-default>
+          <div class="ed-search__side">
+            {%- if search_block -%}
+              {%- assign sb = search_block.settings -%}
+              {%- if sb.popular_heading != blank -%}<p class="ed-search__label">{{ sb.popular_heading }}</p>{%- endif -%}
+              <ul class="ed-search__terms" role="list">
+                {%- if sb.popular_menu != blank -%}
+                  {%- for link in sb.popular_menu.links -%}
+                    <li><a class="ed-search__term" href="{{ link.url }}">{{ link.title }}</a></li>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- assign popular_terms = sb.popular_terms | newline_to_br | split: '<br />' -%}
+                  {%- for term in popular_terms -%}
+                    {%- assign term_clean = term | strip -%}
+                    {%- if term_clean != blank -%}
+                      <li><a class="ed-search__term" href="{{ routes.search_url }}?q={{ term_clean | url_encode }}&options%5Bprefix%5D=last">{{ term_clean }}</a></li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              </ul>
+            {%- endif -%}
+          </div>
+
+          <div class="ed-search__main">
+            {%- if search_block and search_block.settings.trending_collection != blank -%}
+              <div class="ed-search__head">
+                <p class="ed-search__label">{{ search_block.settings.trending_heading }}</p>
+                <div class="ed-search__dots" data-ed-search-dots></div>
+              </div>
+              <div class="swiper ed-search__swiper" data-ed-search-swiper>
+                <div class="swiper-wrapper">
+                  {%- for product in search_block.settings.trending_collection.products limit: search_block.settings.trending_limit -%}
+                    {% render 'ed-search-card', product: product, swatch_options: 'color,colour,shade', slide: true %}
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- comment -%} Live results (filled by predictive search) {%- endcomment -%}
+        <div class="ed-search__results" id="EdSearchResults-{{ section.id }}" data-ed-search-results aria-live="polite" hidden></div>
+      </div>
     </div>
   </header>
 
   <div class="ed-header__overlay" data-ed-overlay></div>
 
   {%- comment -%} MOBILE DRAWER {%- endcomment -%}
-  {%- assign promo_blocks = section.blocks | where: 'type', 'mobile_promo' -%}
-  {%- if promo_blocks.size > 0 -%}
+  {%- liquid
+    assign promo_blocks = section.blocks | where: 'type', 'mobile_promo'
+    assign drawer_product_blocks = section.blocks | where: 'type', 'drawer_products'
+    assign drawer_footer_blocks = section.blocks | where: 'type', 'drawer_footer'
+  -%}
+  {%- if promo_blocks.size > 0 or drawer_product_blocks.size > 0 or search_block.settings.trending_collection != blank -%}
     {{ 'ed-swiper-bundle.min.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'ed-swiper-bundle.min.js' | asset_url }}" defer data-ed-swiper-script></script>
   {%- endif -%}
@@ -345,8 +430,153 @@
             </ul>
           {%- endif -%}
         </nav>
+
+        {%- comment -%} DRAWER EXTRAS: products slider, quote banner, footer links (blocks, in block order) {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          {%- case block.type -%}
+            {%- when 'drawer_products' -%}
+              <div
+                class="ed-dprod"
+                style="--dp-bg: {{ b.bg_color }}; --dp-text: {{ b.text_color }}; --dp-img-bg: {{ b.image_bg }}; --dp-sale: {{ b.sale_color }};"
+                data-ed-drawer-block
+                {{ block.shopify_attributes }}
+              >
+                {%- if b.heading != blank -%}
+                  <p class="ed-dprod__heading">{{ b.heading }}</p>
+                {%- endif -%}
+                <div class="swiper ed-dprod__swiper" data-ed-drawer-products>
+                  <div class="swiper-wrapper">
+                    {%- if b.collection != blank and b.collection.products_count > 0 -%}
+                      {%- for product in b.collection.products limit: b.limit -%}
+                        {%- liquid
+                          assign v = product.selected_or_first_available_variant
+                          assign d_rating = product.metafields.reviews.rating.value.rating | default: 0 | round
+                          assign d_count = product.metafields.reviews.rating_count.value | default: 0
+                          assign d_alt = product.title | escape
+                          if b.show_currency_code
+                            assign d_price = v.price | money_with_currency
+                            assign d_compare = v.compare_at_price | money_with_currency
+                          else
+                            assign d_price = v.price | money
+                            assign d_compare = v.compare_at_price | money
+                          endif
+                        -%}
+                        <div class="swiper-slide ed-dprod__card">
+                          <div class="ed-dprod__media">
+                            <a href="{{ product.url }}" class="ed-dprod__img-link" tabindex="-1" aria-hidden="true">
+                              {%- if product.featured_media -%}
+                                {{ product.featured_media.preview_image | image_url: width: 500 | image_tag: loading: 'lazy', class: 'ed-dprod__img', alt: d_alt, widths: '250, 375, 500', sizes: '220px' }}
+                              {%- else -%}
+                                {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder ed-dprod__img' }}
+                              {%- endif -%}
+                            </a>
+                            {%- if b.show_wishlist -%}
+                              <a href="{{ b.wishlist_url | default: product.url }}" class="ed-dprod__wish" aria-label="{{ 'accessibility.wishlist' | t }}: {{ d_alt }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>
+                              </a>
+                            {%- endif -%}
+                          </div>
+                          <a href="{{ product.url }}" class="ed-dprod__title">{{ product.title }}</a>
+                          {%- if b.show_rating and d_count > 0 -%}
+                            <p class="ed-dprod__stars" aria-label="{{ 'accessibility.rating' | t: rating: d_rating }}">
+                              {%- for i in (1..5) -%}<span{% if i > d_rating %} class="is-empty"{% endif %} aria-hidden="true">★</span>{%- endfor -%}
+                            </p>
+                          {%- endif -%}
+                          {%- unless product.has_only_default_variant -%}
+                            <p class="ed-dprod__variant">
+                              <span>{{ v.options[0] }}</span>
+                              <a href="{{ product.url }}">{{ product.options_with_values[0].values.size }} {{ b.variants_label }}</a>
+                            </p>
+                          {%- endunless -%}
+                          <p class="ed-dprod__price">
+                            <span>{{ d_price }}</span>
+                            {%- if v.compare_at_price > v.price %} <s>{{ d_compare }}</s>{%- endif -%}
+                          </p>
+                        </div>
+                      {%- endfor -%}
+                    {%- else -%}
+                      {%- for i in (1..3) -%}
+                        <div class="swiper-slide ed-dprod__card">
+                          <div class="ed-dprod__media">{{ 'product-' | append: i | placeholder_svg_tag: 'ed-placeholder ed-dprod__img' }}</div>
+                          <p class="ed-dprod__title">product title</p>
+                          <p class="ed-dprod__price"><span>{{ 2600 | money }}</span> <s>{{ 4300 | money }}</s></p>
+                        </div>
+                      {%- endfor -%}
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+
+            {%- when 'drawer_quote' -%}
+              <div class="ed-dquote" style="--q-bg: {{ b.bg_color }}; --q-text: {{ b.text_color }}; --q-size: {{ b.text_size }}px;" data-ed-drawer-block {{ block.shopify_attributes }}>
+                <div class="ed-dquote__media">
+                  {%- if b.image != blank -%}
+                    {{ b.image | image_url: width: 300 | image_tag: loading: 'lazy', class: 'ed-dquote__img', widths: '150, 300', sizes: '95px' }}
+                  {%- else -%}
+                    {{ 'lifestyle-1' | placeholder_svg_tag: 'ed-placeholder ed-dquote__img' }}
+                  {%- endif -%}
+                </div>
+                <div class="ed-dquote__body">
+                  {%- if b.quote != blank -%}
+                    <div class="ed-dquote__text ed-rte">{{ b.quote }}</div>
+                  {%- endif -%}
+                  {%- if b.signature != blank -%}
+                    {{ b.signature | image_url: width: 200 | image_tag: loading: 'lazy', class: 'ed-dquote__sig', alt: b.signature.alt }}
+                  {%- elsif b.signature_text != blank -%}
+                    <p class="ed-dquote__sig-text">{{ b.signature_text }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+
+            {%- when 'drawer_footer' -%}
+              <div class="ed-dfoot" style="--f-bg: {{ b.bg_color }}; --f-text: {{ b.text_color }}; --f-size: {{ b.font_size }}px;" data-ed-drawer-block {{ block.shopify_attributes }}>
+                {%- if b.menu != blank -%}
+                  <ul class="ed-dfoot__links" role="list">
+                    {%- for link in b.menu.links -%}
+                      <li><a href="{{ link.url }}" class="ed-dfoot__link">{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+
+                {%- if b.show_localization and localization.available_countries.size > 0 -%}
+                  {%- assign loc_form_id = 'EdDrawerLoc-' | append: block.id -%}
+                  {%- form 'localization', id: loc_form_id, class: 'ed-dfoot__loc-form' -%}
+                    <details class="ed-dfoot__loc">
+                      <summary class="ed-dfoot__loc-toggle">
+                        <span class="ed-dfoot__flag" style="background-image: url({{ localization.country | image_url: width: 40 }});" aria-hidden="true"></span>
+                        <span>{{ localization.country.name }}{% if localization.available_languages.size > 0 %} | {{ localization.language.endonym_name | capitalize }}{% endif %}</span>
+                        <svg class="ed-dfoot__chev" width="11" height="7" viewBox="0 0 11 7" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m1 1 4.5 4.5L10 1"/></svg>
+                      </summary>
+                      <div class="ed-dfoot__loc-panel">
+                        <label class="ed-dfoot__loc-label" for="{{ loc_form_id }}-country">{{ 'accessibility.country' | t }}</label>
+                        <select id="{{ loc_form_id }}-country" name="country_code" class="ed-dfoot__select" onchange="this.form.submit()">
+                          {%- for country in localization.available_countries -%}
+                            <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                              {{- country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol -}})
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                        {%- if localization.available_languages.size > 1 -%}
+                          <label class="ed-dfoot__loc-label" for="{{ loc_form_id }}-lang">{{ 'accessibility.language' | t }}</label>
+                          <select id="{{ loc_form_id }}-lang" name="language_code" class="ed-dfoot__select" onchange="this.form.submit()">
+                            {%- for language in localization.available_languages -%}
+                              <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+                                {{- language.endonym_name | capitalize -}}
+                              </option>
+                            {%- endfor -%}
+                          </select>
+                        {%- endif -%}
+                      </div>
+                    </details>
+                  {%- endform -%}
+                {%- endif -%}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
       </div>
 
+      {%- if drawer_footer_blocks.size == 0 -%}
       <div class="ed-drawer__foot">
         {%- if shop.customer_accounts_enabled -%}
           <a class="ed-drawer__sublink" href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}">{{ 'accessibility.account' | t | downcase }}</a>
@@ -364,6 +594,7 @@
           {%- endform -%}
         {%- endif -%}
       </div>
+      {%- endif -%}
     </div>
   </div>
 </ed-header>
@@ -432,7 +663,7 @@
     color: inherit;
   }
   .ed-header__icon svg { width: 22px; height: 22px; }
-  .ed-header__burger { display: none; }
+  .ed-header__burger, .ed-header__icon--mobile { display: none; }
   .ed-header__count {
     position: absolute;
     top: -4px;
@@ -584,11 +815,102 @@
   .ed-header.is-mega-open .ed-header__overlay { opacity: var(--mega-overlay); visibility: visible; transition: opacity .25s ease, visibility 0s; }
 
   /* Search panel */
-  .ed-search { position: absolute; left: 0; right: 0; top: 100%; z-index: 4; background: var(--hdr-bg); border-top: 1px solid var(--hdr-border); border-bottom: 1px solid var(--hdr-border); color: var(--hdr-text); }
-  .ed-search__form { display: flex; align-items: center; gap: 16px; max-width: 760px; margin: 0 auto; padding: 18px 20px; }
-  .ed-search__input { flex: 1; height: 42px; padding: 0 14px; border: 1px solid #555; border-radius: 2px; background: #fff; font-size: 14px; outline: 0; }
-  .ed-search__submit { height: 42px; padding: 0 22px; border: 1px solid #555; border-radius: 2px; font-size: 13px; }
-  .ed-search__close { display: inline-flex; padding: 6px; }
+  .ed-search {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 4;
+    max-height: calc(100vh - var(--ed-header-h, 110px));
+    overflow-y: auto;
+    background: var(--hdr-bg);
+    border-bottom: 1px solid var(--hdr-border);
+    color: var(--hdr-text);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .05);
+    animation: ed-search-in .28s ease;
+  }
+  @keyframes ed-search-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .ed-search__inner { max-width: calc(var(--sp-width, 1600px) + 40px); margin: 0 auto; padding: 18px 20px 40px; }
+  .ed-search__form { display: flex; align-items: center; gap: 28px; }
+  .ed-search__field { position: relative; flex: 1; }
+  .ed-search__field-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .ed-search__input {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px 0 40px;
+    border: 1px solid #DCDCDC;
+    border-radius: 2px;
+    background: #fff;
+    font-size: 14px;
+    outline: 0;
+    transition: border-color .2s ease;
+  }
+  .ed-search__input:focus { border-color: #9A9A9A; }
+  .ed-search__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .ed-search__input::placeholder { color: #666; }
+  .ed-search__close { flex: 0 0 auto; display: inline-flex; padding: 2px; color: inherit; transition: transform .25s ease; }
+  .ed-search__close:hover { transform: rotate(90deg); }
+
+  .ed-search__default, .ed-psr { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 990px); gap: 40px; margin-top: 40px; }
+  .ed-search__label { margin-bottom: 18px; font-size: 15px; }
+  .ed-search__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .ed-search__head .ed-search__label { margin-bottom: 0; }
+  .ed-search__terms li + li { margin-top: 8px; }
+  .ed-search__term { font-size: var(--sp-term-size, 15px); font-weight: 600; line-height: 1.4; }
+  .ed-search__term:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ed-search__term mark { background: none; color: inherit; font-weight: 400; }
+  .ed-search__term--light { font-weight: 400; }
+  .ed-search__terms--secondary { margin-top: 22px; }
+
+  /* Trending slider */
+  .ed-search__swiper { overflow: hidden; }
+  .ed-search__swiper .swiper-slide { height: auto; }
+  .ed-search__dots { position: static; display: flex; gap: 8px; width: auto !important; }
+  .ed-search__dots .swiper-pagination-bullet {
+    width: 7px;
+    height: 7px;
+    margin: 0 !important;
+    border: 1px solid #222;
+    background: transparent;
+    opacity: 1;
+  }
+  .ed-search__dots .swiper-pagination-bullet-active { background: #222; }
+
+  /* Search card */
+  .ed-scard { display: flex; flex-direction: column; border: 1px solid #E6E6E6; background: #fff; }
+  .ed-scard__media { display: block; aspect-ratio: 1 / 1; background: #E4E4E4; overflow: hidden; }
+  .ed-scard__img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .ed-scard:hover .ed-scard__img { transform: scale(1.04); }
+  .ed-scard__info { flex: 1; display: flex; flex-direction: column; padding: 12px 10px 10px; }
+  .ed-scard__title { font-size: 15px; font-weight: 600; line-height: 1.35; text-transform: lowercase; }
+  .ed-scard__sub { margin-top: auto; padding-top: 14px; font-size: 15px; line-height: 1.3; text-transform: lowercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-scard__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 29px;
+    margin-top: 6px;
+    border: 1px solid #222;
+    border-radius: 2px;
+    font-size: 13px;
+    text-transform: lowercase;
+    transition: background .2s ease, color .2s ease;
+  }
+  .ed-scard__btn:hover { background: #222; color: #fff; }
+
+  /* Predictive results */
+  .ed-search.is-loading .ed-search__results { opacity: .5; }
+  .ed-psr__grid { display: grid; grid-template-columns: repeat(var(--sp-per, 5), minmax(0, 1fr)); gap: 20px; }
+  .ed-psr__all { display: inline-block; margin-top: 22px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  .ed-psr__empty { font-size: 15px; }
+
+  @media (max-width: 989px) {
+    .ed-search__inner { padding: 14px 16px 28px; }
+    .ed-search__form { gap: 14px; }
+    .ed-search__default, .ed-psr { grid-template-columns: 1fr; gap: 28px; margin-top: 24px; }
+    .ed-psr__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ed-scard__title, .ed-scard__sub { font-size: 14px; }
+  }
 
   /* Drawer */
   .ed-drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; }
@@ -681,12 +1003,84 @@
   .ed-drawer__acc[open] > summary .ed-drawer__plus::after { transform: rotate(0); opacity: 0; }
   .ed-drawer__foot { flex: 0 0 auto; padding: 16px 20px 24px; border-top: 1px solid var(--drw-border); display: grid; gap: 10px; }
   .ed-drawer__foot .ed-drawer__sublink { padding: 4px 0; }
+
+  /* Drawer products slider */
+  .ed-dprod { padding: 0 0 40px; background: var(--dp-bg); color: var(--dp-text); }
+  .ed-dprod__heading { padding: 26px 20px 0; font-size: 15px; font-weight: 600; }
+  .ed-dprod__swiper { padding-top: 20px; overflow: hidden; }
+  .ed-dprod__card { height: auto; }
+  .ed-dprod__media { position: relative; aspect-ratio: 1 / 0.84; background: var(--dp-img-bg); overflow: hidden; }
+  .ed-dprod__img-link { display: block; width: 100%; height: 100%; }
+  .ed-dprod__img { width: 100%; height: 100%; object-fit: cover; }
+  .ed-dprod__wish { position: absolute; right: 8px; bottom: 8px; display: inline-flex; padding: 4px; color: var(--dp-text); }
+  .ed-dprod__title {
+    display: -webkit-box;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ed-dprod__stars { display: flex; gap: 1px; margin-top: 8px; font-size: 17px; line-height: 1; letter-spacing: 0; }
+  .ed-dprod__stars .is-empty { opacity: .25; }
+  .ed-dprod__variant { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 14px; color: #555; }
+  .ed-dprod__variant a { color: var(--dp-text); text-decoration: underline; text-underline-offset: 3px; }
+  .ed-dprod__price { margin-top: 10px; font-size: 14px; line-height: 1.4; }
+  .ed-dprod__price s { color: var(--dp-sale); }
+
+  /* Drawer quote banner */
+  .ed-dquote { display: flex; align-items: stretch; background: var(--q-bg); color: var(--q-text); }
+  .ed-dquote__media { flex: 0 0 25%; min-height: 100px; overflow: hidden; }
+  .ed-dquote__img { width: 100%; height: 100%; object-fit: cover; }
+  .ed-dquote__body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 20px; }
+  .ed-dquote__text { font-size: var(--q-size); line-height: 1.45; }
+  .ed-dquote__sig { width: auto; max-width: 70px; max-height: 26px; object-fit: contain; }
+  .ed-dquote__sig-text { font-family: cursive; font-size: 16px; opacity: .9; }
+
+  /* Drawer footer */
+  .ed-dfoot { padding: 18px 20px 26px; background: var(--f-bg); color: var(--f-text); }
+  .ed-dfoot__links li + li { margin-top: 0; }
+  .ed-dfoot__link { display: block; padding: 11px 0; font-size: var(--f-size); font-weight: 500; line-height: 1.4; }
+  .ed-dfoot__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ed-dfoot__loc-form { margin-top: 10px; }
+  .ed-dfoot__loc-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .ed-dfoot__loc-toggle::-webkit-details-marker { display: none; }
+  .ed-dfoot__flag { flex: 0 0 auto; width: 18px; height: 12px; background-size: cover; background-position: center; border-radius: 1px; }
+  .ed-dfoot__chev { transition: transform .25s ease; }
+  .ed-dfoot__loc[open] .ed-dfoot__chev { transform: rotate(180deg); }
+  .ed-dfoot__loc-panel { display: grid; gap: 6px; padding: 12px 0 4px; }
+  .ed-dfoot__loc-label { margin-top: 4px; font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: .04em; }
+  .ed-dfoot__select {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+  }
+  .ed-dfoot__select option { color: #222; }
   .ed-drawer__country select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid #999; border-radius: 2px; background: #fff; font-size: 14px; }
 
   @media (max-width: 989px) {
     .ed-header__container { grid-template-areas: "left logo right"; padding: 12px 16px; }
     .ed-nav, .ed-currency, .ed-header__icon--desktop { display: none; }
-    .ed-header__burger { display: inline-flex; }
+    .ed-header__burger, .ed-header__icon--mobile { display: inline-flex; }
+    .ed-header__left { gap: 16px; }
+    .ed-header__icon, .ed-header__icon svg { width: 26px; height: 26px; }
+    .ed-header__left, .ed-header__right { min-width: 68px; }
     .ed-header__logo-text { font-size: calc(var(--hdr-logo-size) * .78); }
     .ed-header__tagline { font-size: calc(var(--hdr-tagline-size) * .85); margin-top: 4px; }
     .ed-header__logo-img { width: calc(var(--hdr-logo-width) * .75); }
@@ -847,23 +1241,106 @@
       /* ---------- Search ---------- */
       initSearch() {
         this.search = this.querySelector('[data-ed-search]');
+        if (!this.search) return;
+        this.searchInput = this.search.querySelector('[data-ed-search-input]');
+        this.searchDefault = this.search.querySelector('[data-ed-search-default]');
+        this.searchResults = this.search.querySelector('[data-ed-search-results]');
+        this.searchCache = {};
+
         this.querySelectorAll('[data-ed-search-toggle]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             this.toggleSearch(!this.searchOpen);
           });
         });
+
+        if (this.search.dataset.predictive === 'true') {
+          this.searchInput.addEventListener('input', () => {
+            clearTimeout(this.searchTimer);
+            this.searchTimer = setTimeout(() => this.runSearch(this.searchInput.value.trim()), 250);
+          });
+        }
+        this.searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { e.stopPropagation(); this.toggleSearch(false); }
+        });
       }
 
       toggleSearch(open) {
+        if (!this.search) return;
         this.searchOpen = open;
         this.search.hidden = !open;
         this.querySelectorAll('[data-ed-search-toggle]').forEach((b) => b.setAttribute('aria-expanded', open ? 'true' : 'false'));
         if (open) {
           this.closeMega();
-          setTimeout(() => this.search.querySelector('[data-ed-search-input]')?.focus(), 30);
+          this.closeCurrency();
+          this.initSearchSwiper();
+          setTimeout(() => this.searchInput?.focus(), 30);
         }
         this.updateSolid();
+      }
+
+      initSearchSwiper() {
+        const el = this.search.querySelector('[data-ed-search-swiper]');
+        if (!el) return;
+        if (el.swiper) { el.swiper.update(); return; }
+        if (!window.Swiper) {
+          document.querySelector('[data-ed-swiper-script]')?.addEventListener('load', () => this.initSearchSwiper(), { once: true });
+          return;
+        }
+        const per = Number(getComputedStyle(this.search).getPropertyValue('--sp-per')) || 5;
+        const dots = this.search.querySelector('[data-ed-search-dots]');
+        new window.Swiper(el, {
+          slidesPerView: 2.2,
+          slidesPerGroup: 2,
+          spaceBetween: 10,
+          speed: 450,
+          grabCursor: true,
+          watchOverflow: true,
+          observer: true,
+          observeParents: true,
+          pagination: dots ? { el: dots, clickable: true } : false,
+          breakpoints: {
+            750: { slidesPerView: Math.min(3, per), slidesPerGroup: Math.min(3, per), spaceBetween: 16 },
+            1200: { slidesPerView: per, slidesPerGroup: per, spaceBetween: 20 }
+          },
+          a11y: { enabled: true }
+        });
+      }
+
+      runSearch(q) {
+        if (!q) {
+          this.abortSearch?.abort();
+          this.searchResults.hidden = true;
+          this.searchResults.innerHTML = '';
+          if (this.searchDefault) this.searchDefault.hidden = false;
+          return;
+        }
+        const show = (html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const res = doc.querySelector('[data-ed-psr]');
+          this.searchResults.innerHTML = res ? res.outerHTML : '';
+          this.searchResults.hidden = false;
+          if (this.searchDefault) this.searchDefault.hidden = true;
+        };
+        if (this.searchCache[q]) { show(this.searchCache[q]); return; }
+
+        this.abortSearch?.abort();
+        this.abortSearch = new AbortController();
+        this.search.classList.add('is-loading');
+        const url = this.search.dataset.suggestUrl +
+          '?q=' + encodeURIComponent(q) +
+          '&' + encodeURIComponent('resources[type]') + '=product,query,collection' +
+          '&' + encodeURIComponent('resources[limit]') + '=10' +
+          '&' + encodeURIComponent('resources[limit_scope]') + '=each' +
+          '&section_id=ed-predictive-search';
+        fetch(url, { signal: this.abortSearch.signal })
+          .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then((html) => {
+            this.searchCache[q] = html;
+            if (this.searchInput.value.trim() === q) show(html);
+          })
+          .catch((err) => { if (err.name !== 'AbortError') console.warn('Predictive search failed', err); })
+          .finally(() => this.search.classList.remove('is-loading'));
       }
 
       /* ---------- Drawer ---------- */
@@ -892,16 +1369,38 @@
 
       /* Swiper promo cards — initialised on first open (needs a visible container) */
       initPromoSwiper(slideIndex) {
-        const el = this.drawer && this.drawer.querySelector('[data-ed-drawer-swiper]');
+        if (!this.drawer) return;
+        const hasSliders = this.drawer.querySelector('[data-ed-drawer-swiper], [data-ed-drawer-products]');
+        if (!hasSliders) return;
+        if (!window.Swiper) {
+          const script = document.querySelector('[data-ed-swiper-script]');
+          script?.addEventListener('load', () => this.initPromoSwiper(slideIndex), { once: true });
+          return;
+        }
+
+        /* Products slider(s) */
+        this.drawer.querySelectorAll('[data-ed-drawer-products]').forEach((ps) => {
+          if (ps.swiper) { ps.swiper.update(); return; }
+          new window.Swiper(ps, {
+            slidesPerView: 1.6,
+            spaceBetween: 16,
+            slidesOffsetBefore: 20,
+            slidesOffsetAfter: 20,
+            grabCursor: true,
+            watchOverflow: true,
+            observer: true,
+            observeParents: true,
+            breakpoints: { 480: { slidesPerView: 2.2 } },
+            a11y: { enabled: true }
+          });
+        });
+
+        /* Promo cards */
+        const el = this.drawer.querySelector('[data-ed-drawer-swiper]');
         if (!el) return;
         if (this.promoSwiper) {
           this.promoSwiper.update();
           if (typeof slideIndex === 'number') this.promoSwiper.slideTo(slideIndex);
-          return;
-        }
-        if (!window.Swiper) {
-          const script = document.querySelector('[data-ed-swiper-script]');
-          script?.addEventListener('load', () => this.initPromoSwiper(slideIndex), { once: true });
           return;
         }
         const d = this.drawer.dataset;
@@ -950,6 +1449,14 @@
     if (header && promo) {
       if (!header.drawer.classList.contains('is-open')) header.toggleDrawer(true);
       header.initPromoSwiper(Number(promo.dataset.edPromoIndex));
+    }
+    /* Search panel block selected: open the search panel */
+    if (header && e.target.matches && e.target.matches('[data-ed-search]')) header.toggleSearch(true);
+    /* Drawer products / quote / footer block selected: open drawer and scroll to it */
+    const drawerBlock = e.target.closest('[data-ed-drawer-block]');
+    if (header && drawerBlock) {
+      if (!header.drawer.classList.contains('is-open')) header.toggleDrawer(true);
+      setTimeout(() => drawerBlock.scrollIntoView({ block: 'center', behavior: 'smooth' }), 420);
     }
   });
   document.addEventListener('shopify:block:deselect', (e) => {
@@ -1331,6 +1838,102 @@
   ],
   "blocks": [
     {
+      "type": "search_panel",
+      "name": "Search panel",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Opens from the search icon. Shows popular searches and trending products, then live results as the customer types."
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_predictive",
+          "label": "Show live results while typing",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Popular searches"
+        },
+        {
+          "type": "text",
+          "id": "popular_heading",
+          "label": "Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "popular_terms",
+          "label": "Search terms",
+          "default": "winter kissed\nlip kit\nmatte lip kit\ncosmic\nwinter\nlip liner",
+          "info": "One per line. Each links to search results."
+        },
+        {
+          "type": "link_list",
+          "id": "popular_menu",
+          "label": "Or use a menu",
+          "info": "Overrides the terms above."
+        },
+        {
+          "type": "range",
+          "id": "term_size",
+          "label": "Term size",
+          "min": 12,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "header",
+          "content": "Trending products"
+        },
+        {
+          "type": "text",
+          "id": "trending_heading",
+          "label": "Heading",
+          "default": "trending products:"
+        },
+        {
+          "type": "collection",
+          "id": "trending_collection",
+          "label": "Collection"
+        },
+        {
+          "type": "range",
+          "id": "trending_limit",
+          "label": "Products to show",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "per_view",
+          "label": "Products per row (desktop)",
+          "min": 3,
+          "max": 6,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "panel_width",
+          "label": "Panel width",
+          "min": 900,
+          "max": 1900,
+          "step": 10,
+          "unit": "px",
+          "default": 1600
+        }
+      ]
+    },
+    {
       "type": "mega",
       "name": "Mega menu images",
       "settings": [
@@ -1470,6 +2073,178 @@
           "type": "url",
           "id": "link",
           "label": "Link"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "type": "drawer_products",
+      "name": "Menu drawer products",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "label": "Products to show",
+          "min": 2,
+          "max": 16,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "text",
+          "id": "variants_label",
+          "label": "Variants count label",
+          "default": "Shades"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_rating",
+          "label": "Show rating",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show wishlist icon",
+          "default": true
+        },
+        {
+          "type": "url",
+          "id": "wishlist_url",
+          "label": "Wishlist link"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_currency_code",
+          "label": "Show currency code in price",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#222222"
+        },
+        {
+          "type": "color",
+          "id": "image_bg",
+          "label": "Image background",
+          "default": "#DCDAD8"
+        },
+        {
+          "type": "color",
+          "id": "sale_color",
+          "label": "Compare-at price",
+          "default": "#E10600"
+        }
+      ]
+    },
+    {
+      "type": "drawer_quote",
+      "name": "Menu drawer quote",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "richtext",
+          "id": "quote",
+          "label": "Quote",
+          "default": "<p>“Take chances, and take risks and dare to do something new or different.”</p>"
+        },
+        {
+          "type": "image_picker",
+          "id": "signature",
+          "label": "Signature image",
+          "info": "Transparent PNG works best."
+        },
+        {
+          "type": "text",
+          "id": "signature_text",
+          "label": "Signature text",
+          "info": "Used when no signature image is set."
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Quote size",
+          "min": 11,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background",
+          "default": "#2B2828"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "type": "drawer_footer",
+      "name": "Menu drawer footer",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Links menu",
+          "info": "e.g. My Account, Wishlist, Gift Card, About, Contact Us"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_localization",
+          "label": "Show country / language selector",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Link size",
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 15
         },
         {
           "type": "color",

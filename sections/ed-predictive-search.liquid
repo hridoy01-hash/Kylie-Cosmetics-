@@ -1,0 +1,59 @@
+{% # theme-check-disable ValidScopedCSSClass %}
+{%- comment -%}
+  ED Predictive search results — rendered through the Section Rendering API
+  (/search/suggest?q=...&section_id=ed-predictive-search) and injected into the header search panel.
+  Not added to templates; styles live in ed-header.liquid.
+{%- endcomment -%}
+
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign terms = predictive_search.terms | escape
+    assign has_products = false
+    if predictive_search.resources.products.size > 0
+      assign has_products = true
+    endif
+  -%}
+  <div class="ed-psr" data-ed-psr data-count="{{ predictive_search.resources.products.size }}">
+    <div class="ed-psr__side">
+      {%- if predictive_search.resources.queries.size > 0 -%}
+        <p class="ed-search__label">{{ 'search.suggestions' | t }}</p>
+        <ul class="ed-search__terms" role="list">
+          {%- for query in predictive_search.resources.queries -%}
+            <li><a class="ed-search__term" href="{{ query.url }}">{{ query.styled_text }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if predictive_search.resources.collections.size > 0 -%}
+        <ul class="ed-search__terms ed-search__terms--secondary" role="list">
+          {%- for collection in predictive_search.resources.collections limit: 4 -%}
+            <li><a class="ed-search__term ed-search__term--light" href="{{ collection.url }}">{{ collection.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div class="ed-psr__main">
+      {%- if has_products -%}
+        <p class="ed-search__label">{{ 'search.products' | t }}</p>
+        <div class="ed-psr__grid">
+          {%- for product in predictive_search.resources.products limit: 10 -%}
+            {% render 'ed-search-card', product: product, swatch_options: 'color,colour,shade' %}
+          {%- endfor -%}
+        </div>
+        <a class="ed-psr__all" href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&options%5Bprefix%5D=last">
+          {{- 'search.view_all' | t: terms: terms -}}
+        </a>
+      {%- else -%}
+        <p class="ed-psr__empty">{{ 'search.no_results' | t: terms: terms }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "ED Predictive search",
+  "tag": "div",
+  "class": "ed-predictive-search-section"
+}
+{% endschema %}

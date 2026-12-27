@@ -70,12 +70,36 @@
             "bg_color": "#C2185B",
             "text_color": "#FFFFFF"
           }
+        },
+        "drawer_products": {
+          "type": "drawer_products",
+          "settings": {}
+        },
+        "drawer_quote": {
+          "type": "drawer_quote",
+          "settings": {
+            "signature_text": "Studio founder"
+          }
+        },
+        "drawer_footer": {
+          "type": "drawer_footer",
+          "settings": {
+            "menu": "footer"
+          }
+        },
+        "search_panel": {
+          "type": "search_panel",
+          "settings": {}
         }
       },
       "block_order": [
+        "search_panel",
         "mega_cosmetics",
         "promo_1",
-        "promo_2"
+        "promo_2",
+        "drawer_products",
+        "drawer_quote",
+        "drawer_footer"
       ],
       "settings": {
         "menu": "main-menu",

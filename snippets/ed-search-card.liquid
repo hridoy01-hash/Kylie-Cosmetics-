@@ -1,0 +1,49 @@
+{%- comment -%}
+  ED Search card — compact product card used in the search panel
+  (trending products and predictive results).
+  Accepts:
+  - product: {Object} product
+  - swatch_options: {String} comma separated option names that count as shades (default "color,colour,shade")
+  - slide: {Boolean} add Swiper slide class
+{%- endcomment -%}
+
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign swatch_names = swatch_options | default: 'color,colour,shade' | downcase
+  assign is_shade = false
+  for option in product.options
+    assign opt = option | downcase
+    if swatch_names contains opt
+      assign is_shade = true
+      break
+    endif
+  endfor
+
+  if product.has_only_default_variant
+    assign subtitle = product.type
+    assign btn_label = 'search.shop_now' | t
+  else
+    assign subtitle = v.title
+    if is_shade
+      assign btn_label = 'search.choose_shade' | t
+    else
+      assign btn_label = 'search.choose_size' | t
+    endif
+  endif
+  assign card_alt = product.title | escape
+-%}
+
+<div class="ed-scard{% if slide %} swiper-slide{% endif %}">
+  <a href="{{ product.url }}" class="ed-scard__media" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_media -%}
+      {{ product.featured_media.preview_image | image_url: width: 400 | image_tag: loading: 'lazy', class: 'ed-scard__img', alt: card_alt, widths: '200, 300, 400', sizes: '190px' }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder ed-scard__img' }}
+    {%- endif -%}
+  </a>
+  <div class="ed-scard__info">
+    <a href="{{ product.url }}" class="ed-scard__title">{{ product.title }}</a>
+    {%- if subtitle != blank -%}<p class="ed-scard__sub">{{ subtitle }}</p>{%- endif -%}
+    <a href="{{ product.url }}" class="ed-scard__btn">{{ btn_label }}</a>
+  </div>
+</div>
