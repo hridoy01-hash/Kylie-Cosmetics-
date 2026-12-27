@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "header",
   "name": "Header group",
@@ -31,8 +40,8 @@
       "settings": {
         "autoplay": true,
         "autoplay_speed": 5,
-        "bg_color": "#F2B8CB",
-        "text_color": "#1A1A1A",
+        "bg_color": "#f2b8cb",
+        "text_color": "#1a1a1a",
         "font_size": 11,
         "height": 28,
         "content_width": 600,
@@ -42,76 +51,118 @@
     "header": {
       "type": "ed-header",
       "blocks": {
+        "drawer_products_ND4bVm": {
+          "type": "drawer_products",
+          "settings": {
+            "heading": "",
+            "collection": "cosmetics",
+            "limit": 8,
+            "variants_label": "Shades",
+            "show_rating": true,
+            "show_wishlist": true,
+            "wishlist_url": "",
+            "show_currency_code": true,
+            "bg_color": "#ffffff",
+            "text_color": "#222222",
+            "image_bg": "#dcdad8",
+            "sale_color": "#e10600"
+          }
+        },
         "mega_cosmetics": {
           "type": "mega",
           "settings": {
             "menu_item": "cosmetics",
-            "promo_heading": "Makeup\nGift Sets"
+            "promo_heading": "Makeup\nGift Sets",
+            "promo_link": "",
+            "promo_text_color": "#ffffff",
+            "promo_text_size": 31,
+            "promo_width": 447
           }
-        },
-        "promo_1": {
-          "type": "mobile_promo",
-          "settings": {
-            "heading": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF",
-            "text": "+ 40% off select sets",
-            "link_label": "shop now",
-            "link": "shopify://collections/all",
-            "bg_color": "#000000",
-            "text_color": "#FFFFFF"
-          }
-        },
-        "promo_2": {
-          "type": "mobile_promo",
-          "settings": {
-            "heading": "Free shipping\non orders $75+",
-            "text": "no code needed",
-            "link_label": "shop now",
-            "link": "shopify://collections/all",
-            "bg_color": "#C2185B",
-            "text_color": "#FFFFFF"
-          }
-        },
-        "drawer_products": {
-          "type": "drawer_products",
-          "settings": {}
-        },
-        "drawer_quote": {
-          "type": "drawer_quote",
-          "settings": {
-            "signature_text": "Studio founder"
-          }
-        },
-        "drawer_footer": {
-          "type": "drawer_footer",
-          "settings": {
-            "menu": "footer"
-          }
-        },
-        "search_panel": {
-          "type": "search_panel",
-          "settings": {}
         }
       },
       "block_order": [
-        "search_panel",
-        "mega_cosmetics",
-        "promo_1",
-        "promo_2",
-        "drawer_products",
-        "drawer_quote",
-        "drawer_footer"
+        "drawer_products_ND4bVm",
+        "mega_cosmetics"
       ],
       "settings": {
-        "menu": "main-menu",
+        "logo_width": 184,
+        "logo_text": "",
+        "logo_text_size": 29,
         "tagline": "Beauty Studio",
+        "tagline_size": 11,
+        "menu": "main-menu",
+        "nav_font_size": 16,
+        "nav_gap": 36,
         "sparkle_items": "fragrance",
+        "show_country": true,
+        "show_wishlist": true,
+        "wishlist_url": "",
+        "show_account": true,
+        "icon_gap": 24,
+        "sticky": true,
         "transparent_home": true,
-        "sticky": true
+        "container_width": 1660,
+        "padding_top": 17,
+        "padding_bottom": 12,
+        "bg_color": "#ffffff",
+        "text_color": "#333333",
+        "transparent_text_color": "#333333",
+        "border_color": "#efefef",
+        "mega_bg": "#ffffff",
+        "mega_title_color": "#a0616c",
+        "mega_link_color": "#333333",
+        "mega_title_size": 19,
+        "mega_link_size": 15,
+        "mega_column_width": 175,
+        "mega_gap": 20,
+        "mega_width": 1615,
+        "mega_padding": 40,
+        "mega_overlay": 0
       }
     },
     "cart_drawer": {
       "type": "ed-cart-drawer",
-      "settings": {}
+      "settings": {
+        "ship_message": "[amount] away from <strong>free shipping</strong>",
+        "ship_success": "you've unlocked <strong>free shipping!</strong>",
+        "ship_empty": "spend [amount] for <strong>free shipping</strong>",
+        "samples_collection": "",
+        "samples_title": "select two free samples",
+        "samples_max": 2,
+        "samples_limit_message": "you've selected your free samples",
+        "samples_open": true,
+        "upsell_collection": "",
+        "upsell_title": "complete your ritual",
+        "upsell_open": false,
+        "title": "your bag",
+        "add_label": "add to bag",
+        "added_label": "added",
+        "free_label": "free",
+        "subtotal_label": "subtotal",
+        "checkout_label": "checkout",
+        "show_view_cart": false,
+        "view_cart_label": "view bag",
+        "note": "",
+        "empty_text": "your bag is empty",
+        "empty_button": "shop now",
+        "empty_link": "",
+        "uppercase": true,
+        "drawer_width": 440,
+        "padding": 26,
+        "item_title_size": 15,
+        "text_size": 14,
+        "overlay_opacity": 50,
+        "bg_color": "#ffffff",
+        "text_color": "#111111",
+        "muted_color": "#666666",
+        "border_color": "#dddddd",
+        "accent_color": "#e10600",
+        "bar_bg": "#dddddd",
+        "bar_fill": "#111111",
+        "bar_success": "#1e9e55",
+        "button_bg": "#e10600",
+        "button_text": "#ffffff"
+      }
     }
   },
   "order": [
