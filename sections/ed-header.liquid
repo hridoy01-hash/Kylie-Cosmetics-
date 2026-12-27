@@ -45,6 +45,13 @@
     --mega-width: {{ section.settings.mega_width }}px;
     --mega-pad: {{ section.settings.mega_padding }}px;
     --mega-overlay: {{ section.settings.mega_overlay | divided_by: 100.0 }};
+    --drw-w: {{ section.settings.drawer_width }}px;
+    --drw-bg: {{ section.settings.bg_color }};
+    --drw-text: {{ section.settings.text_color }};
+    --drw-sub-bg: {{ section.settings.drawer_sub_bg }};
+    --drw-border: {{ section.settings.border_color }};
+    --drw-size: {{ section.settings.drawer_font_size }}px;
+    --drw-sub-size: {{ section.settings.drawer_font_size }}px;
   }
 {% endstyle %}
 
@@ -237,50 +244,109 @@
   <div class="ed-header__overlay" data-ed-overlay></div>
 
   {%- comment -%} MOBILE DRAWER {%- endcomment -%}
-  <div class="ed-drawer" id="EdDrawer-{{ section.id }}" data-ed-drawer aria-hidden="true">
+  {%- assign promo_blocks = section.blocks | where: 'type', 'mobile_promo' -%}
+  {%- if promo_blocks.size > 0 -%}
+    {{ 'ed-swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'ed-swiper-bundle.min.js' | asset_url }}" defer data-ed-swiper-script></script>
+  {%- endif -%}
+  <div
+    class="ed-drawer"
+    id="EdDrawer-{{ section.id }}"
+    data-ed-drawer
+    data-promo-speed="{{ section.settings.drawer_promo_speed | times: 1000 }}"
+    data-promo-peek="{{ section.settings.drawer_promo_peek }}"
+    aria-hidden="true"
+  >
     <div class="ed-drawer__panel" role="dialog" aria-modal="true" aria-label="{{ 'accessibility.menu' | t }}">
       <div class="ed-drawer__head">
-        <span class="ed-drawer__brand ed-heading">{{ section.settings.logo_text | default: shop.name }}</span>
         <button type="button" class="ed-drawer__close" data-ed-drawer-close aria-label="{{ 'accessibility.close' | t }}">
-          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m2 2 12 12M14 2 2 14"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m1.5 1.5 17 17M18.5 1.5l-17 17"/></svg>
         </button>
       </div>
-      <nav class="ed-drawer__nav">
-        {%- if menu != blank -%}
-          <ul>
-            {%- for link in menu.links -%}
-              <li class="ed-drawer__item">
-                {%- if link.links.size > 0 -%}
-                  <details>
-                    <summary class="ed-drawer__link">{{ link.title }}<span class="ed-drawer__plus" aria-hidden="true"></span></summary>
-                    <ul class="ed-drawer__sub">
-                      {%- for child in link.links -%}
-                        <li>
-                          {%- if child.links.size > 0 -%}
-                            <details>
-                              <summary class="ed-drawer__sublink">{{ child.title }}<span class="ed-drawer__plus" aria-hidden="true"></span></summary>
-                              <ul class="ed-drawer__sub ed-drawer__sub--deep">
-                                <li><a class="ed-drawer__sublink" href="{{ child.url }}">{{ 'general.view_all' | t }}</a></li>
-                                {%- for grandchild in child.links -%}
-                                  <li><a class="ed-drawer__sublink" href="{{ grandchild.url }}">{{ grandchild.title }}</a></li>
-                                {%- endfor -%}
-                              </ul>
-                            </details>
-                          {%- else -%}
-                            <a class="ed-drawer__sublink" href="{{ child.url }}">{{ child.title }}</a>
-                          {%- endif -%}
-                        </li>
-                      {%- endfor -%}
-                    </ul>
-                  </details>
-                {%- else -%}
-                  <a class="ed-drawer__link" href="{{ link.url }}">{{ link.title }}</a>
-                {%- endif -%}
-              </li>
-            {%- endfor -%}
-          </ul>
+
+      <div class="ed-drawer__scroll">
+        {%- comment -%} PROMO CARDS (Swiper) {%- endcomment -%}
+        {%- if promo_blocks.size > 0 -%}
+          <div class="ed-drawer__promos swiper" data-ed-drawer-swiper>
+            <div class="swiper-wrapper">
+              {%- for block in promo_blocks -%}
+                {%- liquid
+                  assign b = block.settings
+                  assign promo_alt = b.heading | strip_html | escape
+                -%}
+                <div
+                  class="swiper-slide ed-promo"
+                  style="--promo-bg: {{ b.bg_color }}; --promo-text: {{ b.text_color }}; --drw-promo-size: {{ b.heading_size }}px;"
+                  data-ed-promo-index="{{ forloop.index0 }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if b.image != blank -%}
+                    <a href="{{ b.link | default: '#' }}" class="ed-promo__media" tabindex="-1" aria-hidden="true">
+                      {{ b.image | image_url: width: 300 | image_tag: loading: 'lazy', class: 'ed-promo__img', alt: promo_alt, widths: '150, 225, 300', sizes: '110px' }}
+                    </a>
+                  {%- endif -%}
+                  <div class="ed-promo__content">
+                    {%- if b.heading != blank -%}
+                      <p class="ed-promo__heading">{{ b.heading | escape | newline_to_br }}</p>
+                    {%- endif -%}
+                    {%- if b.text != blank -%}
+                      <p class="ed-promo__text">{{ b.text }}</p>
+                    {%- endif -%}
+                    {%- if b.link_label != blank -%}
+                      <a href="{{ b.link | default: routes.all_products_collection_url }}" class="ed-promo__link">{{ b.link_label }}</a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
         {%- endif -%}
-      </nav>
+
+        {%- comment -%} ACCORDION MENU {%- endcomment -%}
+        <nav class="ed-drawer__nav" aria-label="{{ 'accessibility.menu' | t }}">
+          {%- if menu != blank -%}
+            <ul class="ed-drawer__list">
+              {%- for link in menu.links -%}
+                <li class="ed-drawer__item">
+                  {%- if link.links.size > 0 -%}
+                    <details class="ed-drawer__acc">
+                      <summary class="ed-drawer__link">
+                        <span>{{ link.title }}</span>
+                        <span class="ed-drawer__plus" aria-hidden="true"></span>
+                      </summary>
+                      <ul class="ed-drawer__sub">
+                        {%- for child in link.links -%}
+                          <li>
+                            {%- if child.links.size > 0 -%}
+                              <details class="ed-drawer__acc ed-drawer__acc--deep">
+                                <summary class="ed-drawer__sublink">
+                                  <span>{{ child.title }}</span>
+                                  <span class="ed-drawer__plus ed-drawer__plus--sm" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="ed-drawer__sub ed-drawer__sub--deep">
+                                  {%- for grandchild in child.links -%}
+                                    <li><a class="ed-drawer__sublink" href="{{ grandchild.url }}">{{ grandchild.title }}</a></li>
+                                  {%- endfor -%}
+                                  <li><a class="ed-drawer__sublink" href="{{ child.url }}">{{ 'general.view_all' | t }}</a></li>
+                                </ul>
+                              </details>
+                            {%- else -%}
+                              <a class="ed-drawer__sublink" href="{{ child.url }}">{{ child.title }}</a>
+                            {%- endif -%}
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </details>
+                  {%- else -%}
+                    <a class="ed-drawer__link" href="{{ link.url }}"><span>{{ link.title }}</span></a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </nav>
+      </div>
+
       <div class="ed-drawer__foot">
         {%- if shop.customer_accounts_enabled -%}
           <a class="ed-drawer__sublink" href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}">{{ 'accessibility.account' | t | downcase }}</a>
@@ -534,29 +600,87 @@
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(380px, 88vw);
+    width: min(var(--drw-w), 100vw);
     display: flex;
     flex-direction: column;
-    background: var(--hdr-bg);
-    color: var(--hdr-text);
+    background: var(--drw-bg);
+    color: var(--drw-text);
     transform: translateX(-100%);
-    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    transition: transform .4s cubic-bezier(.22, .8, .24, 1);
   }
   .ed-drawer.is-open .ed-drawer__panel { transform: none; }
-  .ed-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--hdr-border); }
-  .ed-drawer__brand { font-size: 22px; }
-  .ed-drawer__nav { flex: 1; overflow-y: auto; padding: 8px 20px; }
-  .ed-drawer__item { border-bottom: 1px solid var(--hdr-border); }
-  .ed-drawer__link, .ed-drawer__sublink { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; font-size: 16px; cursor: pointer; list-style: none; }
-  .ed-drawer__sublink { padding: 9px 0; font-size: 15px; }
+  .ed-drawer__head { flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 18px 20px 18px; }
+  .ed-drawer__close { display: inline-flex; color: inherit; }
+  .ed-drawer__scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+
+  /* Promo cards */
+  .ed-drawer__promos { position: relative; width: 100%; overflow: hidden; }
+  .ed-promo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 160px;
+    height: auto;
+    padding: 20px;
+    background: var(--promo-bg);
+    color: var(--promo-text);
+    box-sizing: border-box;
+  }
+  .ed-promo__media { flex: 0 0 100px; width: 100px; height: 120px; overflow: hidden; }
+  .ed-promo__img { width: 100%; height: 100%; object-fit: cover; }
+  .ed-promo__content { min-width: 0; }
+  .ed-promo__heading { font-size: var(--drw-promo-size); font-weight: 700; line-height: 1.12; letter-spacing: .01em; text-transform: uppercase; }
+  .ed-promo__text { margin-top: 10px; font-size: 11px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; }
+  .ed-promo__link {
+    display: inline-block;
+    margin-top: 10px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid currentColor;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  /* Accordion menu */
+  .ed-drawer__item { border-bottom: 1px solid var(--drw-border); }
+  .ed-drawer__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 14px 20px;
+    font-size: var(--drw-size);
+    line-height: 1.3;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
   .ed-drawer summary::-webkit-details-marker { display: none; }
-  .ed-drawer__sub { padding: 0 0 10px 12px; }
-  .ed-drawer__sub--deep { padding-bottom: 6px; }
-  .ed-drawer__plus { position: relative; width: 11px; height: 11px; }
-  .ed-drawer__plus::before, .ed-drawer__plus::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; transition: transform .25s; }
+  .ed-drawer__sub { padding: 12px 0; background: var(--drw-sub-bg); }
+  .ed-drawer__sublink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    font-size: var(--drw-sub-size);
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+  .ed-drawer__sub--deep { padding: 0 0 6px; }
+  .ed-drawer__sub--deep .ed-drawer__sublink { padding-left: 36px; font-size: calc(var(--drw-sub-size) - 1px); }
+  .ed-drawer__acc[open] > .ed-drawer__sub { animation: ed-drw-in .28s ease; }
+  @keyframes ed-drw-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .ed-drawer__plus { position: relative; flex: 0 0 15px; width: 15px; height: 15px; }
+  .ed-drawer__plus--sm { flex-basis: 11px; width: 11px; height: 11px; }
+  .ed-drawer__plus::before, .ed-drawer__plus::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.3px; margin-top: -.65px; background: currentColor; transition: transform .28s ease, opacity .28s ease; }
   .ed-drawer__plus::after { transform: rotate(90deg); }
-  .ed-drawer details[open] > summary .ed-drawer__plus::after { transform: rotate(0); }
-  .ed-drawer__foot { padding: 16px 20px 24px; border-top: 1px solid var(--hdr-border); display: grid; gap: 10px; }
+  .ed-drawer__acc[open] > summary .ed-drawer__plus::after { transform: rotate(0); opacity: 0; }
+  .ed-drawer__foot { flex: 0 0 auto; padding: 16px 20px 24px; border-top: 1px solid var(--drw-border); display: grid; gap: 10px; }
+  .ed-drawer__foot .ed-drawer__sublink { padding: 4px 0; }
   .ed-drawer__country select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid #999; border-radius: 2px; background: #fff; font-size: 14px; }
 
   @media (max-width: 989px) {
@@ -757,7 +881,46 @@
         this.drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
         this.burger?.setAttribute('aria-expanded', open ? 'true' : 'false');
         document.documentElement.style.overflow = open ? 'hidden' : '';
-        if (open) setTimeout(() => this.drawer.querySelector('[data-ed-drawer-close]')?.focus(), 50);
+        if (open) {
+          this.initPromoSwiper();
+          setTimeout(() => this.drawer.querySelector('[data-ed-drawer-close]')?.focus(), 50);
+        }
+        if (this.promoSwiper && this.promoSwiper.autoplay) {
+          open ? this.promoSwiper.autoplay.start() : this.promoSwiper.autoplay.stop();
+        }
+      }
+
+      /* Swiper promo cards — initialised on first open (needs a visible container) */
+      initPromoSwiper(slideIndex) {
+        const el = this.drawer && this.drawer.querySelector('[data-ed-drawer-swiper]');
+        if (!el) return;
+        if (this.promoSwiper) {
+          this.promoSwiper.update();
+          if (typeof slideIndex === 'number') this.promoSwiper.slideTo(slideIndex);
+          return;
+        }
+        if (!window.Swiper) {
+          const script = document.querySelector('[data-ed-swiper-script]');
+          script?.addEventListener('load', () => this.initPromoSwiper(slideIndex), { once: true });
+          return;
+        }
+        const d = this.drawer.dataset;
+        const count = el.querySelectorAll('.swiper-slide').length;
+        const peek = count > 1 ? (Number(d.promoPeek) || 0) / 100 : 0;
+        this.promoSwiper = new window.Swiper(el, {
+          slidesPerView: 1 + peek,
+          spaceBetween: count > 1 ? 4 : 0,
+          speed: 450,
+          grabCursor: true,
+          watchOverflow: true,
+          observer: true,
+          observeParents: true,
+          autoplay: Number(d.promoSpeed) > 0 && count > 1
+            ? { delay: Number(d.promoSpeed), disableOnInteraction: false, pauseOnMouseEnter: true }
+            : false,
+          a11y: { enabled: true }
+        });
+        if (typeof slideIndex === 'number') this.promoSwiper.slideTo(slideIndex, 0);
       }
 
       /* ---------- Global ---------- */
@@ -782,6 +945,12 @@
     const header = e.target.closest('ed-header');
     const item = e.target.closest('[data-ed-mega-item]');
     if (header && item) header.openMega(item);
+    /* Mobile promo card selected: open the drawer on that card */
+    const promo = e.target.closest('[data-ed-promo-index]');
+    if (header && promo) {
+      if (!header.drawer.classList.contains('is-open')) header.toggleDrawer(true);
+      header.initPromoSwiper(Number(promo.dataset.edPromoIndex));
+    }
   });
   document.addEventListener('shopify:block:deselect', (e) => {
     const header = e.target.closest('ed-header');
@@ -794,72 +963,526 @@
   "name": "ED Header",
   "tag": "div",
   "class": "ed-header-section",
-  "enabled_on": { "groups": ["header"] },
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
   "settings": [
-    { "type": "header", "content": "Logo" },
-    { "type": "image_picker", "id": "logo", "label": "Logo image", "info": "Leave empty to use the text logo below." },
-    { "type": "image_picker", "id": "logo_transparent", "label": "Logo on transparent header" },
-    { "type": "range", "id": "logo_width", "label": "Logo image width", "min": 60, "max": 400, "step": 4, "unit": "px", "default": 184 },
-    { "type": "text", "id": "logo_text", "label": "Text logo", "info": "Defaults to store name." },
-    { "type": "range", "id": "logo_text_size", "label": "Text logo size", "min": 14, "max": 60, "step": 1, "unit": "px", "default": 29 },
-    { "type": "text", "id": "tagline", "label": "Tagline under logo", "default": "Beauty Studio" },
-    { "type": "range", "id": "tagline_size", "label": "Tagline size", "min": 8, "max": 20, "step": 1, "unit": "px", "default": 11 },
-    { "type": "header", "content": "Navigation" },
-    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu", "info": "Menu items with sub-items open a mega menu. 2nd level = columns, 3rd level = links." },
-    { "type": "range", "id": "nav_font_size", "label": "Menu font size", "min": 11, "max": 24, "step": 1, "unit": "px", "default": 16 },
-    { "type": "range", "id": "nav_gap", "label": "Menu item spacing", "min": 10, "max": 80, "step": 1, "unit": "px", "default": 36 },
-    { "type": "text", "id": "sparkle_items", "label": "Sparkle menu items", "default": "fragrance", "info": "Comma separated menu item titles that get the sparkle decoration." },
-    { "type": "header", "content": "Icons & features" },
-    { "type": "checkbox", "id": "show_country", "label": "Show country / currency selector", "default": true, "info": "Countries and currencies come from Settings > Markets. Add more countries there to list them here." },
-    { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist icon", "default": true },
-    { "type": "url", "id": "wishlist_url", "label": "Wishlist link" },
-    { "type": "checkbox", "id": "show_account", "label": "Show account icon", "default": true },
-    { "type": "range", "id": "icon_gap", "label": "Icon spacing", "min": 8, "max": 50, "step": 1, "unit": "px", "default": 24 },
-    { "type": "header", "content": "Behaviour" },
-    { "type": "checkbox", "id": "sticky", "label": "Sticky header", "default": true },
-    { "type": "checkbox", "id": "transparent_home", "label": "Transparent on home page", "default": true, "info": "Header sits over the first section and turns solid on scroll / hover." },
-    { "type": "header", "content": "Layout" },
-    { "type": "range", "id": "container_width", "label": "Header width", "min": 1000, "max": 2000, "step": 10, "unit": "px", "default": 1660 },
-    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 17 },
-    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 12 },
-    { "type": "header", "content": "Colors" },
-    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
-    { "type": "color", "id": "text_color", "label": "Text & icons", "default": "#333333" },
-    { "type": "color", "id": "transparent_text_color", "label": "Text on transparent header", "default": "#333333" },
-    { "type": "color", "id": "border_color", "label": "Bottom border", "default": "#EFEFEF" },
-    { "type": "header", "content": "Mega menu" },
-    { "type": "color", "id": "mega_bg", "label": "Background", "default": "#FFFFFF" },
-    { "type": "color", "id": "mega_title_color", "label": "Column title color", "default": "#A0616C" },
-    { "type": "color", "id": "mega_link_color", "label": "Link color", "default": "#333333" },
-    { "type": "range", "id": "mega_title_size", "label": "Column title size", "min": 12, "max": 30, "step": 1, "unit": "px", "default": 19 },
-    { "type": "range", "id": "mega_link_size", "label": "Link size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 15 },
-    { "type": "range", "id": "mega_column_width", "label": "Column width", "min": 120, "max": 300, "step": 5, "unit": "px", "default": 175 },
-    { "type": "range", "id": "mega_gap", "label": "Column gap", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 20 },
-    { "type": "range", "id": "mega_width", "label": "Content width", "min": 1000, "max": 1900, "step": 15, "unit": "px", "default": 1615 },
-    { "type": "range", "id": "mega_padding", "label": "Vertical padding", "min": 10, "max": 100, "step": 1, "unit": "px", "default": 40 },
-    { "type": "range", "id": "mega_overlay", "label": "Page overlay opacity", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 0 }
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image",
+      "info": "Leave empty to use the text logo below."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_transparent",
+      "label": "Logo on transparent header"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo image width",
+      "min": 60,
+      "max": 400,
+      "step": 4,
+      "unit": "px",
+      "default": 184
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Text logo",
+      "info": "Defaults to store name."
+    },
+    {
+      "type": "range",
+      "id": "logo_text_size",
+      "label": "Text logo size",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 29
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline under logo",
+      "default": "Beauty Studio"
+    },
+    {
+      "type": "range",
+      "id": "tagline_size",
+      "label": "Tagline size",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Menu items with sub-items open a mega menu. 2nd level = columns, 3rd level = links."
+    },
+    {
+      "type": "range",
+      "id": "nav_font_size",
+      "label": "Menu font size",
+      "min": 11,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "nav_gap",
+      "label": "Menu item spacing",
+      "min": 10,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "text",
+      "id": "sparkle_items",
+      "label": "Sparkle menu items",
+      "default": "fragrance",
+      "info": "Comma separated menu item titles that get the sparkle decoration."
+    },
+    {
+      "type": "header",
+      "content": "Icons & features"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "Show country / currency selector",
+      "default": true,
+      "info": "Countries and currencies come from Settings > Markets. Add more countries there to list them here."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist icon",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "wishlist_url",
+      "label": "Wishlist link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "label": "Icon spacing",
+      "min": 8,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Behaviour"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_home",
+      "label": "Transparent on home page",
+      "default": true,
+      "info": "Header sits over the first section and turns solid on scroll / hover."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Header width",
+      "min": 1000,
+      "max": 2000,
+      "step": 10,
+      "unit": "px",
+      "default": 1660
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text & icons",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "transparent_text_color",
+      "label": "Text on transparent header",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Bottom border",
+      "default": "#EFEFEF"
+    },
+    {
+      "type": "header",
+      "content": "Mega menu"
+    },
+    {
+      "type": "color",
+      "id": "mega_bg",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "mega_title_color",
+      "label": "Column title color",
+      "default": "#A0616C"
+    },
+    {
+      "type": "color",
+      "id": "mega_link_color",
+      "label": "Link color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "mega_title_size",
+      "label": "Column title size",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 19
+    },
+    {
+      "type": "range",
+      "id": "mega_link_size",
+      "label": "Link size",
+      "min": 11,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "mega_column_width",
+      "label": "Column width",
+      "min": 120,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 175
+    },
+    {
+      "type": "range",
+      "id": "mega_gap",
+      "label": "Column gap",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mega_width",
+      "label": "Content width",
+      "min": 1000,
+      "max": 1900,
+      "step": 15,
+      "unit": "px",
+      "default": 1615
+    },
+    {
+      "type": "range",
+      "id": "mega_padding",
+      "label": "Vertical padding",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mega_overlay",
+      "label": "Page overlay opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Mobile menu drawer"
+    },
+    {
+      "type": "range",
+      "id": "drawer_width",
+      "label": "Drawer width",
+      "min": 280,
+      "max": 520,
+      "step": 4,
+      "unit": "px",
+      "default": 420,
+      "info": "Full width on phones smaller than this."
+    },
+    {
+      "type": "color",
+      "id": "drawer_sub_bg",
+      "label": "Sub-menu background",
+      "default": "#EFEFEF"
+    },
+    {
+      "type": "range",
+      "id": "drawer_font_size",
+      "label": "Menu font size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "paragraph",
+      "content": "Add promo cards with the \"Mobile menu promo card\" block. They swipe with Swiper."
+    },
+    {
+      "type": "range",
+      "id": "drawer_promo_peek",
+      "label": "Next card peek",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "drawer_promo_speed",
+      "label": "Auto-slide every (0 = off)",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 0
+    }
   ],
   "blocks": [
     {
       "type": "mega",
       "name": "Mega menu images",
       "settings": [
-        { "type": "text", "id": "menu_item", "label": "Menu item title", "default": "cosmetics", "info": "Must match the top-level menu item title. Column images fall back to the linked collection image." },
-        { "type": "image_picker", "id": "image_1", "label": "Column 1 image" },
-        { "type": "image_picker", "id": "image_2", "label": "Column 2 image" },
-        { "type": "image_picker", "id": "image_3", "label": "Column 3 image" },
-        { "type": "image_picker", "id": "image_4", "label": "Column 4 image" },
-        { "type": "image_picker", "id": "image_5", "label": "Column 5 image" },
-        { "type": "image_picker", "id": "image_6", "label": "Column 6 image" },
-        { "type": "image_picker", "id": "image_7", "label": "Column 7 image" },
-        { "type": "image_picker", "id": "image_8", "label": "Column 8 image" },
-        { "type": "header", "content": "Promo tile" },
-        { "type": "image_picker", "id": "promo_image", "label": "Promo image" },
-        { "type": "textarea", "id": "promo_heading", "label": "Promo heading", "default": "Makeup\nGift Sets" },
-        { "type": "url", "id": "promo_link", "label": "Promo link" },
-        { "type": "color", "id": "promo_text_color", "label": "Promo heading color", "default": "#FFFFFF" },
-        { "type": "range", "id": "promo_text_size", "label": "Promo heading size", "min": 14, "max": 60, "step": 1, "unit": "px", "default": 31 },
-        { "type": "range", "id": "promo_width", "label": "Promo width", "min": 202, "max": 702, "step": 5, "unit": "px", "default": 447 }
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "Menu item title",
+          "default": "cosmetics",
+          "info": "Must match the top-level menu item title. Column images fall back to the linked collection image."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Column 1 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Column 2 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Column 3 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "Column 4 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_5",
+          "label": "Column 5 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_6",
+          "label": "Column 6 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_7",
+          "label": "Column 7 image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_8",
+          "label": "Column 8 image"
+        },
+        {
+          "type": "header",
+          "content": "Promo tile"
+        },
+        {
+          "type": "image_picker",
+          "id": "promo_image",
+          "label": "Promo image"
+        },
+        {
+          "type": "textarea",
+          "id": "promo_heading",
+          "label": "Promo heading",
+          "default": "Makeup\nGift Sets"
+        },
+        {
+          "type": "url",
+          "id": "promo_link",
+          "label": "Promo link"
+        },
+        {
+          "type": "color",
+          "id": "promo_text_color",
+          "label": "Promo heading color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "range",
+          "id": "promo_text_size",
+          "label": "Promo heading size",
+          "min": 14,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 31
+        },
+        {
+          "type": "range",
+          "id": "promo_width",
+          "label": "Promo width",
+          "min": 202,
+          "max": 702,
+          "step": 5,
+          "unit": "px",
+          "default": 447
+        }
+      ]
+    },
+    {
+      "type": "mobile_promo",
+      "name": "Mobile menu promo card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "label": "Heading size",
+          "min": 11,
+          "max": 26,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "+ 40% off select sets"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "default": "shop now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#FFFFFF"
+        }
       ]
     }
   ]

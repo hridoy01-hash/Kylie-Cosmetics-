@@ -48,10 +48,34 @@
             "menu_item": "cosmetics",
             "promo_heading": "Makeup\nGift Sets"
           }
+        },
+        "promo_1": {
+          "type": "mobile_promo",
+          "settings": {
+            "heading": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF",
+            "text": "+ 40% off select sets",
+            "link_label": "shop now",
+            "link": "shopify://collections/all",
+            "bg_color": "#000000",
+            "text_color": "#FFFFFF"
+          }
+        },
+        "promo_2": {
+          "type": "mobile_promo",
+          "settings": {
+            "heading": "Free shipping\non orders $75+",
+            "text": "no code needed",
+            "link_label": "shop now",
+            "link": "shopify://collections/all",
+            "bg_color": "#C2185B",
+            "text_color": "#FFFFFF"
+          }
         }
       },
       "block_order": [
-        "mega_cosmetics"
+        "mega_cosmetics",
+        "promo_1",
+        "promo_2"
       ],
       "settings": {
         "menu": "main-menu",
