@@ -124,9 +124,11 @@
         "feature_3"
       ],
       "settings": {
+        "image": "shopify://shop_images/Image_2_31f8f790-29d4-4ba3-a061-2aff572e8da0.avif",
         "image_position": "left",
         "image_width": 50,
         "height": 1040,
+        "side_image": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
         "side_image_width": 345,
         "side_image_ratio": "4 / 5",
         "heading": "Scent stones season",
@@ -152,59 +154,71 @@
         "video_1": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/AQP07wL-ILJoR7qT1HdtZwTKgUuJI5w66HvHrMJnAHMBnIy5JoLx8fheOIsoxMtED5NfH6dXeJyqN6td-JVAYs7aJcBoRp_uuHhw_jyvWhhJqw.mp4",
             "video_url": "",
+            "poster": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
             "caption": "@creator.one_scent stones",
-            "product": ""
+            "product": "liner"
           }
         },
-        "video_2": {
+        "video_7eMfeJ": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/AQP07wL-ILJoR7qT1HdtZwTKgUuJI5w66HvHrMJnAHMBnIy5JoLx8fheOIsoxMtED5NfH6dXeJyqN6td-JVAYs7aJcBoRp_uuHhw_jyvWhhJqw.mp4",
             "video_url": "",
-            "caption": "@creator.two_scent stones",
-            "product": ""
+            "poster": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+            "caption": "@creator.one_scent stones",
+            "product": "liner"
           }
         },
-        "video_3": {
+        "video_cjiU3Y": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/AQP07wL-ILJoR7qT1HdtZwTKgUuJI5w66HvHrMJnAHMBnIy5JoLx8fheOIsoxMtED5NfH6dXeJyqN6td-JVAYs7aJcBoRp_uuHhw_jyvWhhJqw.mp4",
             "video_url": "",
-            "caption": "@creator.three_scent stones",
-            "product": ""
+            "poster": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+            "caption": "@creator.one_scent stones",
+            "product": "liner"
           }
         },
-        "video_4": {
+        "video_Ve4fjL": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/AQP07wL-ILJoR7qT1HdtZwTKgUuJI5w66HvHrMJnAHMBnIy5JoLx8fheOIsoxMtED5NfH6dXeJyqN6td-JVAYs7aJcBoRp_uuHhw_jyvWhhJqw.mp4",
             "video_url": "",
-            "caption": "@creator.four_scent stones",
-            "product": ""
+            "poster": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+            "caption": "@creator.one_scent stones",
+            "product": "liner"
           }
         },
-        "video_5": {
+        "video_bUdzqF": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/AQP07wL-ILJoR7qT1HdtZwTKgUuJI5w66HvHrMJnAHMBnIy5JoLx8fheOIsoxMtED5NfH6dXeJyqN6td-JVAYs7aJcBoRp_uuHhw_jyvWhhJqw.mp4",
             "video_url": "",
-            "caption": "@creator.five_scent stones",
-            "product": ""
+            "poster": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+            "caption": "@creator.one_scent stones",
+            "product": "liner"
           }
         },
-        "video_6": {
+        "video_Ww6hwX": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/AQP07wL-ILJoR7qT1HdtZwTKgUuJI5w66HvHrMJnAHMBnIy5JoLx8fheOIsoxMtED5NfH6dXeJyqN6td-JVAYs7aJcBoRp_uuHhw_jyvWhhJqw.mp4",
             "video_url": "",
-            "caption": "@creator.six_scent stones",
-            "product": ""
+            "poster": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+            "caption": "@creator.one_scent stones",
+            "product": "liner"
           }
         }
       },
       "block_order": [
         "video_1",
-        "video_2",
-        "video_3",
-        "video_4",
-        "video_5",
-        "video_6"
+        "video_7eMfeJ",
+        "video_cjiU3Y",
+        "video_Ve4fjL",
+        "video_bUdzqF",
+        "video_Ww6hwX"
       ],
       "settings": {
         "heading": "",
@@ -227,6 +241,8 @@
     "hero_collection": {
       "type": "ed-hero-banner",
       "settings": {
+        "image": "shopify://shop_images/v3_cosmic-intense_desktop_skinny_banner_1728x600_ratio.avif",
+        "image_mobile": "shopify://shop_images/v3_cosmic-intense_mobile_skinny_banner_390x-462_ratio.jpg",
         "image_position": "center center",
         "lazy_load": "lazy",
         "fetch_priority": "auto",
@@ -265,7 +281,7 @@
       "type": "ed-featured-collection",
       "settings": {
         "heading": "",
-        "collection": "",
+        "collection": "cosmetics",
         "products_limit": 12,
         "view_all_label": "",
         "title_mode": "variant",
@@ -306,6 +322,8 @@
     "try_on": {
       "type": "ed-hero-banner",
       "settings": {
+        "image": "shopify://shop_images/v3_July_VTO_update_desktop_3336x954.psd.webp",
+        "image_mobile": "shopify://shop_images/v2_March_VTO_update_desktop_2500x2500_c4e875aa-fc69-44b0-9f89-e07d8740a67b.jpg",
         "image_position": "center center",
         "lazy_load": "lazy",
         "fetch_priority": "auto",
