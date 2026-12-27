@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "footer",
   "name": "Footer group",
@@ -24,6 +33,8 @@
         "image": {
           "type": "image",
           "settings": {
+            "image": "shopify://shop_images/DESKTOP-FOUNDER-FOOTER-2XRES_0daaeeed-0eb5-4fa7-9338-e9b3241fe6af.avif",
+            "link": "",
             "show_mobile": true
           }
         },
@@ -35,18 +46,51 @@
             "social_instagram": "https://instagram.com",
             "social_facebook": "https://facebook.com",
             "social_twitter": "https://x.com",
-            "social_youtube": "https://youtube.com"
+            "social_youtube": "https://youtube.com",
+            "social_pinterest": ""
           }
         }
       },
-      "block_order": ["col_service", "col_about", "image", "social"],
+      "block_order": [
+        "col_service",
+        "col_about",
+        "image",
+        "social"
+      ],
       "settings": {
         "show_newsletter": true,
+        "news_heading": "Stay in the know",
+        "news_text": "<p>New launches, offers and beauty news, straight to your inbox.</p>",
+        "email_placeholder": "Email address",
         "show_phone": true,
+        "phone_placeholder": "Phone number",
+        "news_terms": "<p>By subscribing you agree to receive marketing messages. Consent is not a condition of any purchase. View our <a href=\"/policies/terms-of-service\">Terms</a> and <a href=\"/policies/privacy-policy\">Privacy Policy</a>. You can unsubscribe at any time.</p>",
+        "success_message": "",
+        "logo_width": 330,
+        "logo_text": "",
+        "logo_size": 26,
+        "logo_spacing": 50,
         "show_localization": true,
-        "legal_menu": "footer"
+        "legal_menu": "footer",
+        "heading_font": "body",
+        "heading_size": 16,
+        "text_size": 12,
+        "link_size": 12,
+        "legal_size": 12,
+        "panel_width": 33,
+        "image_width": 356,
+        "column_gap": 40,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "bg_color": "#000000",
+        "panel_bg": "#2d2928",
+        "text_color": "#ffffff",
+        "field_border": "#ffffff",
+        "divider_color": "#5a5a5a"
       }
     }
   },
-  "order": ["footer"]
+  "order": [
+    "footer"
+  ]
 }
