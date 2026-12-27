@@ -1,0 +1,135 @@
+{%- comment -%}
+  ED Newsletter — "sign up for updates" email form.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-news {
+    --news-bg: {{ s.bg_color }};
+    --news-text: {{ s.text_color }};
+    --news-pt: {{ s.padding_top }}px;
+    --news-pb: {{ s.padding_bottom }}px;
+    --news-width: {{ s.content_width }}px;
+    --news-label-size: {{ s.label_size }}px;
+    --news-input-h: {{ s.input_height }}px;
+    --news-input-bg: {{ s.input_bg }};
+    --news-border: {{ s.border_color }};
+    --news-btn-bg: {{ s.button_bg }};
+    --news-btn-text: {{ s.button_text }};
+    --news-btn-w: {{ s.button_width }}px;
+    --news-align: {{ s.alignment }};
+  }
+{% endstyle %}
+
+<div class="ed-news">
+  <div class="ed-news__inner">
+    {%- assign form_id = 'EdNewsletter-' | append: section.id -%}
+    {%- form 'customer', id: form_id, class: 'ed-news__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if s.label != blank -%}
+        <label for="EdNewsEmail-{{ section.id }}" class="ed-news__label">{{ s.label }}</label>
+      {%- endif -%}
+
+      {%- if form.posted_successfully? -%}
+        <p class="ed-news__msg ed-news__msg--ok" role="status" tabindex="-1" autofocus>{% if s.success_message != blank %}{{ s.success_message }}{% else %}{{ 'newsletter.success' | t }}{% endif %}</p>
+      {%- else -%}
+        <div class="ed-news__row">
+          <input
+            id="EdNewsEmail-{{ section.id }}"
+            class="ed-news__input"
+            type="email"
+            name="contact[email]"
+            value="{{ form.email }}"
+            placeholder="{{ s.placeholder }}"
+            aria-label="{{ 'newsletter.email_label' | t }}"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="email"
+            required
+            {% if form.errors %}aria-invalid="true" aria-describedby="EdNewsError-{{ section.id }}"{% endif %}
+          >
+          <button type="submit" class="ed-news__btn">{{ s.button_label }}</button>
+        </div>
+        {%- if form.errors -%}
+          <p class="ed-news__msg ed-news__msg--err" id="EdNewsError-{{ section.id }}">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if s.terms != blank -%}
+        <div class="ed-news__terms ed-rte">{{ s.terms }}</div>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .ed-news { background: var(--news-bg); color: var(--news-text); padding: var(--news-pt) 20px var(--news-pb); }
+  .ed-news__inner { max-width: var(--news-width); margin: 0 auto; text-align: var(--news-align); }
+  .ed-news__label { display: block; margin-bottom: 16px; font-size: var(--news-label-size); font-weight: 600; text-transform: lowercase; }
+  .ed-news__row { display: flex; gap: 20px; }
+  .ed-news__input {
+    flex: 1;
+    min-width: 0;
+    height: var(--news-input-h);
+    padding: 0 10px;
+    border: 1px solid var(--news-border);
+    border-radius: 2px;
+    background: var(--news-input-bg);
+    font-size: 12px;
+    outline: 0;
+  }
+  .ed-news__input::placeholder { color: #666; text-transform: lowercase; }
+  .ed-news__input:focus { border-color: var(--news-text); }
+  .ed-news__btn {
+    flex: 0 0 var(--news-btn-w);
+    height: var(--news-input-h);
+    border: 1px solid var(--news-border);
+    border-radius: 2px;
+    background: var(--news-btn-bg);
+    color: var(--news-btn-text);
+    font-size: 12px;
+    text-transform: lowercase;
+    transition: background .2s ease, color .2s ease;
+  }
+  .ed-news__btn:hover { background: var(--news-text); color: var(--news-bg); }
+  .ed-news__terms { margin-top: 12px; font-size: 11px; line-height: 1.4; }
+  .ed-news__msg { font-size: 13px; }
+  .ed-news__msg--err { margin-top: 8px; color: #c0392b; }
+  @media (max-width: 749px) {
+    .ed-news__row { gap: 10px; }
+    .ed-news__btn { flex-basis: 110px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "ED Newsletter",
+  "tag": "section",
+  "class": "ed-newsletter-section",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Label", "default": "sign up for updates:" },
+    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "email address" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "submit" },
+    { "type": "richtext", "id": "terms", "label": "Terms text", "default": "<p>by signing up you agree to our <a href=\"/policies/terms-of-service\">terms</a></p>" },
+    { "type": "text", "id": "success_message", "label": "Success message" },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "content_width", "label": "Content width", "min": 300, "max": 1200, "step": 10, "unit": "px", "default": 710 },
+    { "type": "select", "id": "alignment", "label": "Text alignment", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }] },
+    { "type": "range", "id": "input_height", "label": "Field height", "min": 30, "max": 60, "step": 1, "unit": "px", "default": 38 },
+    { "type": "range", "id": "button_width", "label": "Button width", "min": 80, "max": 300, "step": 5, "unit": "px", "default": 150 },
+    { "type": "range", "id": "label_size", "label": "Label size", "min": 11, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F8F1F3" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#333333" },
+    { "type": "color", "id": "input_bg", "label": "Field background", "default": "#F8F1F3" },
+    { "type": "color", "id": "border_color", "label": "Border", "default": "#555555" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#F8F1F3" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#333333" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 110 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 70 }
+  ],
+  "presets": [{ "name": "ED Newsletter" }]
+}
+{% endschema %}

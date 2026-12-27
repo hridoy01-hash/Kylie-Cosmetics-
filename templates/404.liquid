@@ -1,0 +1,11 @@
+<div class="ed-404 ed-container">
+  <h1 class="ed-404__title ed-heading">{{ 'general.page_not_found' | t }}</h1>
+  <p>{{ 'general.page_not_found_text' | t }}</p>
+  <a href="{{ routes.all_products_collection_url }}" class="ed-404__btn">{{ 'general.continue_shopping' | t }}</a>
+</div>
+
+<style>
+  .ed-404 { padding-top: 100px; padding-bottom: 120px; text-align: center; }
+  .ed-404__title { color: var(--ed-color-accent); font-size: 44px; margin-bottom: 14px; }
+  .ed-404__btn { display: inline-block; margin-top: 24px; padding: 12px 28px; border-radius: 3px; background: #333; color: #fff; text-transform: lowercase; }
+</style>

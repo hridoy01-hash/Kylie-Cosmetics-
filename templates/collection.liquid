@@ -1,0 +1,34 @@
+{%- paginate collection.products by 24 -%}
+  <div class="ed-listing ed-container">
+    <h1 class="ed-listing__title ed-heading">{{ collection.title }}</h1>
+    {%- if collection.description != blank -%}
+      <div class="ed-listing__desc ed-rte">{{ collection.description }}</div>
+    {%- endif -%}
+
+    <ul class="ed-listing__grid" role="list">
+      {%- for product in collection.products -%}
+        <li>
+          {% render 'ed-product-card', product: product, swatch_options: 'color,colour,shade', label_shades: 'shades', label_sizes: 'sizes', show_rating: true, show_quick_add: true, title_mode: 'variant', image_ratio: '1 / 1', lazy: true %}
+        </li>
+      {%- else -%}
+        <li class="ed-listing__empty">{{ 'general.no_results' | t: terms: collection.title }}</li>
+      {%- endfor -%}
+    </ul>
+
+    {%- if paginate.pages > 1 -%}
+      <nav class="ed-listing__pagination">{{ paginate | default_pagination }}</nav>
+    {%- endif -%}
+  </div>
+{%- endpaginate -%}
+
+<style>
+  .ed-listing { padding-top: 50px; padding-bottom: 80px; }
+  .ed-listing__title { color: var(--ed-color-accent); font-size: 36px; text-align: center; }
+  .ed-listing__desc { max-width: 640px; margin: 12px auto 0; text-align: center; }
+  .ed-listing__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; margin-top: 36px; }
+  .ed-listing__empty { grid-column: 1 / -1; text-align: center; }
+  .ed-listing__pagination { margin-top: 40px; text-align: center; font-size: 14px; }
+  .ed-listing__pagination a, .ed-listing__pagination span { margin: 0 6px; }
+  @media (max-width: 1199px) { .ed-listing__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 749px) { .ed-listing__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ed-listing { padding-top: 24px; } }
+</style>

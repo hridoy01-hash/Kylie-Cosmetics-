@@ -1,0 +1,180 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_background }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- liquid
+      assign body_font_medium = settings.type_body_font | font_modify: 'weight', '500'
+      assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
+    -%}
+
+    {% style %}
+      {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {%- if body_font_medium -%}{{ body_font_medium | font_face: font_display: 'swap' }}{%- endif -%}
+      {%- if body_font_bold -%}{{ body_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+      :root {
+        --ed-font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+        --ed-font-heading-weight: {{ settings.type_heading_font.weight }};
+        --ed-font-heading-style: {{ settings.type_heading_font.style }};
+        --ed-font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --ed-font-body-weight: {{ settings.type_body_font.weight }};
+        --ed-font-body-size: {{ settings.body_font_size }}px;
+
+        --ed-color-bg: {{ settings.color_background }};
+        --ed-color-text: {{ settings.color_text }};
+        --ed-color-accent: {{ settings.color_accent }};
+        --ed-color-border: {{ settings.color_border }};
+        --ed-color-sale: {{ settings.color_sale }};
+
+        --ed-page-width: {{ settings.page_width }}px;
+        --ed-page-gutter: {{ settings.page_gutter }}px;
+        --ed-radius: {{ settings.card_radius }}px;
+        --ed-header-h: 110px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--ed-color-bg);
+        color: var(--ed-color-text);
+        font-family: var(--ed-font-body);
+        font-weight: var(--ed-font-body-weight);
+        font-size: var(--ed-font-body-size);
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      img, video, svg { display: block; max-width: 100%; }
+      img { height: auto; }
+      a { color: inherit; text-decoration: none; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; background: none; border: 0; padding: 0; }
+      h1, h2, h3, h4, h5, h6, p { margin: 0; }
+      ul, ol { margin: 0; padding: 0; list-style: none; }
+      [hidden] { display: none !important; }
+      .ed-container { width: 100%; max-width: calc(var(--ed-page-width) + var(--ed-page-gutter) * 2); margin: 0 auto; padding: 0 var(--ed-page-gutter); }
+      .ed-heading { font-family: var(--ed-font-heading); font-weight: var(--ed-font-heading-weight); font-style: var(--ed-font-heading-style); text-transform: uppercase; line-height: 1; letter-spacing: 0; }
+      .ed-visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+      .ed-skip-link { position: absolute; left: 12px; top: -60px; z-index: 999; background: #fff; color: #000; padding: 10px 16px; border-radius: 4px; }
+      .ed-skip-link:focus { top: 12px; }
+      .ed-placeholder { width: 100%; height: 100%; background: #e4e1e2; fill: #c9c4c6; }
+      :focus-visible { outline: 2px solid var(--ed-color-text); outline-offset: 2px; }
+      .ed-rte p + p { margin-top: .6em; }
+      .ed-rte a { text-decoration: underline; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
+    {% endstyle %}
+
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="ed-body template-{{ template.name | handle }}">
+    <a class="ed-skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="ed-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    <script>
+      window.EdTheme = window.EdTheme || {};
+      EdTheme.routes = {
+        root: {{ routes.root_url | json }},
+        cart: {{ routes.cart_url | json }},
+        cartAdd: {{ routes.cart_add_url | json }},
+        cartChange: {{ routes.cart_change_url | json }}
+      };
+      EdTheme.moneyFormat = {{ shop.money_format | json }};
+      EdTheme.strings = {
+        adding: {{ 'products.adding' | t | json }},
+        added: {{ 'products.added' | t | json }},
+        soldOut: {{ 'products.sold_out' | t | json }},
+        error: {{ 'products.error' | t | json }}
+      };
+
+      EdTheme.formatMoney = function (cents, format) {
+        if (typeof cents === 'string') cents = cents.replace('.', '');
+        var value = '';
+        var placeholder = /\{\{\s*(\w+)\s*\}\}/;
+        var fmt = format || EdTheme.moneyFormat || {% raw %}'${{amount}}'{% endraw %};
+        function withDelimiters(number, precision, thousands, decimal) {
+          thousands = thousands || ',';
+          decimal = decimal || '.';
+          if (isNaN(number) || number == null) return '0';
+          number = (number / 100.0).toFixed(precision);
+          var parts = number.split('.');
+          var dollars = parts[0].replace(/(\d)(?=(\d\d\d)+(?!\d))/g, '$1' + thousands);
+          var c = parts[1] ? decimal + parts[1] : '';
+          return dollars + c;
+        }
+        var match = fmt.match(placeholder);
+        switch (match ? match[1] : 'amount') {
+          case 'amount_no_decimals': value = withDelimiters(cents, 0); break;
+          case 'amount_with_comma_separator': value = withDelimiters(cents, 2, '.', ','); break;
+          case 'amount_no_decimals_with_comma_separator': value = withDelimiters(cents, 0, '.', ','); break;
+          case 'amount_with_apostrophe_separator': value = withDelimiters(cents, 2, "'", '.'); break;
+          default: value = withDelimiters(cents, 2);
+        }
+        /* mimic money_without_trailing_zeros */
+        value = value.replace(/([.,])00$/, '');
+        return fmt.replace(placeholder, value);
+      };
+
+      EdTheme.updateCartCount = function () {
+        return fetch(EdTheme.routes.cart + '.js', { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (cart) {
+            document.querySelectorAll('[data-ed-cart-count]').forEach(function (el) {
+              el.textContent = cart.item_count;
+              el.hidden = cart.item_count === 0;
+            });
+            document.dispatchEvent(new CustomEvent('ed:cart:updated', { detail: { cart: cart } }));
+            return cart;
+          });
+      };
+
+      EdTheme.addToCart = function (variantId, quantity) {
+        return fetch(EdTheme.routes.cartAdd + '.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: [{ id: Number(variantId), quantity: Number(quantity) || 1 }] })
+        }).then(function (r) {
+          return r.json().then(function (data) {
+            if (!r.ok) throw new Error(data.description || data.message || EdTheme.strings.error);
+            document.dispatchEvent(new CustomEvent('ed:cart:added', { detail: { items: data.items } }));
+            return EdTheme.updateCartCount().then(function () { return data; });
+          });
+        });
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+{%- comment -%}
+  ED Footer — social icons, main link row, legal link row, copyright.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-footer {
+    --ft-bg: {{ s.bg_color }};
+    --ft-text: {{ s.text_color }};
+    --ft-pt: {{ s.padding_top }}px;
+    --ft-pb: {{ s.padding_bottom }}px;
+    --ft-icon: {{ s.icon_size }}px;
+    --ft-icon-gap: {{ s.icon_gap }}px;
+    --ft-link-size: {{ s.link_size }}px;
+    --ft-legal-size: {{ s.legal_size }}px;
+    --ft-copy-size: {{ s.copyright_size }}px;
+  }
+{% endstyle %}
+
+<footer class="ed-footer" role="contentinfo">
+  {%- liquid
+    assign socials = 'facebook,instagram,twitter,tiktok,youtube,pinterest' | split: ','
+    assign has_social = false
+    for name in socials
+      assign key = 'social_' | append: name
+      if s[key] != blank
+        assign has_social = true
+      endif
+    endfor
+  -%}
+
+  {%- if has_social -%}
+    <ul class="ed-footer__social" role="list">
+      {%- for name in socials -%}
+        {%- assign key = 'social_' | append: name -%}
+        {%- if s[key] != blank -%}
+          <li>
+            <a href="{{ s[key] }}" class="ed-footer__social-link" target="_blank" rel="noopener" aria-label="{{ name | capitalize }}">
+              {%- case name -%}
+                {%- when 'facebook' -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21.5v-8.2h2.8l.4-3.2h-3.2V8c0-.9.3-1.6 1.6-1.6h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8v8.2h3.4Z"/></svg>
+                {%- when 'instagram' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg>
+                {%- when 'twitter' -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 5.9c-.7.3-1.5.5-2.4.6.9-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1a4.1 4.1 0 0 0-7 3.7A11.6 11.6 0 0 1 3.4 4.6a4.1 4.1 0 0 0 1.3 5.5c-.7 0-1.3-.2-1.9-.5 0 2 1.4 3.7 3.3 4.1-.6.2-1.2.2-1.9.1a4.1 4.1 0 0 0 3.8 2.8A8.2 8.2 0 0 1 2 18.3 11.6 11.6 0 0 0 8.3 20c7.5 0 11.7-6.3 11.7-11.7v-.5c.8-.6 1.5-1.3 2-2Z"/></svg>
+                {%- when 'tiktok' -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.6-.3-3.9-1.1v5.6c0 6.9-7.6 9.1-10.6 4.1-2-3.2-.8-8.8 5.5-9v2.7c-.5.1-1 .2-1.4.4-1.4.5-2.2 1.4-2 3 .4 3.1 6.1 4 5.6-2V3h2.9Z"/></svg>
+                {%- when 'youtube' -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg>
+                {%- when 'pinterest' -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.6-1.8-4.4-4.5-4.4-3 0-4.8 2.3-4.8 4.6 0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.4-.6-2.2-2.6-2.2-4.2 0-3.4 2.5-6.6 7.2-6.6 3.8 0 6.7 2.7 6.7 6.3 0 3.7-2.4 6.8-5.6 6.8-1.1 0-2.2-.6-2.5-1.3l-.7 2.6c-.2 1-.9 2.2-1.4 2.9A10 10 0 1 0 12 2Z"/></svg>
+              {%- endcase -%}
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  {%- if s.menu != blank -%}
+    <ul class="ed-footer__links" role="list">
+      {%- for link in s.menu.links -%}
+        <li><a href="{{ link.url }}" class="ed-footer__link">{{ link.title }}</a></li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  {%- if s.legal_menu != blank -%}
+    <ul class="ed-footer__legal" role="list">
+      {%- for link in s.legal_menu.links -%}
+        <li><a href="{{ link.url }}" class="ed-footer__legal-link">{{ link.title }}</a></li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  <p class="ed-footer__copy">
+    &copy; {{ 'now' | date: '%Y' }} {{ s.copyright_text | default: shop.name }}
+    {%- if s.show_powered_by %} &middot; {{ powered_by_link }}{% endif -%}
+  </p>
+</footer>
+
+{% stylesheet %}
+  .ed-footer { background: var(--ft-bg); color: var(--ft-text); padding: var(--ft-pt) 20px var(--ft-pb); text-align: center; }
+  .ed-footer__social { display: flex; justify-content: center; gap: var(--ft-icon-gap); margin-bottom: 40px; }
+  .ed-footer__social-link { display: inline-flex; width: var(--ft-icon); height: var(--ft-icon); transition: opacity .2s ease; }
+  .ed-footer__social-link svg { width: 100%; height: 100%; }
+  .ed-footer__social-link:hover { opacity: .6; }
+  .ed-footer__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-bottom: 34px; }
+  .ed-footer__link { font-size: var(--ft-link-size); text-transform: lowercase; }
+  .ed-footer__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ed-footer__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-bottom: 8px; }
+  .ed-footer__legal-link { font-size: var(--ft-legal-size); text-decoration: underline; text-underline-offset: 2px; text-transform: lowercase; }
+  .ed-footer__copy { font-size: var(--ft-copy-size); text-transform: lowercase; }
+  .ed-footer__copy a { text-decoration: underline; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "ED Footer",
+  "tag": "div",
+  "class": "ed-footer-section",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "header", "content": "Social links" },
+    { "type": "url", "id": "social_facebook", "label": "Facebook" },
+    { "type": "url", "id": "social_instagram", "label": "Instagram" },
+    { "type": "url", "id": "social_twitter", "label": "X / Twitter" },
+    { "type": "url", "id": "social_tiktok", "label": "TikTok" },
+    { "type": "url", "id": "social_youtube", "label": "YouTube" },
+    { "type": "url", "id": "social_pinterest", "label": "Pinterest" },
+    { "type": "range", "id": "icon_size", "label": "Icon size", "min": 14, "max": 40, "step": 1, "unit": "px", "default": 22 },
+    { "type": "range", "id": "icon_gap", "label": "Icon spacing", "min": 8, "max": 60, "step": 1, "unit": "px", "default": 30 },
+    { "type": "header", "content": "Menus" },
+    { "type": "link_list", "id": "menu", "label": "Main links", "default": "footer" },
+    { "type": "link_list", "id": "legal_menu", "label": "Legal links" },
+    { "type": "range", "id": "link_size", "label": "Main link size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "legal_size", "label": "Legal link size", "min": 9, "max": 16, "step": 1, "unit": "px", "default": 11 },
+    { "type": "header", "content": "Copyright" },
+    { "type": "text", "id": "copyright_text", "label": "Copyright name", "info": "Defaults to store name." },
+    { "type": "range", "id": "copyright_size", "label": "Copyright size", "min": 8, "max": 16, "step": 1, "unit": "px", "default": 10 },
+    { "type": "checkbox", "id": "show_powered_by", "label": "Show 'Powered by Shopify'", "default": false },
+    { "type": "header", "content": "Colors & spacing" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F8F1F3" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#333333" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 30 }
+  ]
+}
+{% endschema %}

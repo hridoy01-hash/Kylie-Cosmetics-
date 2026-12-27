@@ -1,0 +1,58 @@
+{
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "menu": "Menu",
+    "search": "Search",
+    "account": "Account",
+    "wishlist": "Wishlist",
+    "cart": "Cart",
+    "country": "Country/region",
+    "play_video": "Play video",
+    "pause_video": "Pause video",
+    "load_more": "Load more",
+    "decrease_quantity": "Decrease quantity",
+    "increase_quantity": "Increase quantity",
+    "quantity": "Quantity",
+    "rating": "Rated {{ rating }} out of 5",
+    "shop_product": "Shop {{ product }}"
+  },
+  "general": {
+    "search_placeholder": "search products",
+    "search_submit": "search",
+    "no_results": "No results found for \"{{ terms }}\".",
+    "results_count": "{{ count }} results for \"{{ terms }}\"",
+    "page_not_found": "page not found",
+    "page_not_found_text": "The page you were looking for does not exist.",
+    "continue_shopping": "continue shopping",
+    "view_all": "view all"
+  },
+  "products": {
+    "add_to_cart": "add to cart",
+    "adding": "adding...",
+    "added": "added!",
+    "sold_out": "sold out",
+    "sale": "sale",
+    "error": "Something went wrong, please try again.",
+    "unavailable": "unavailable"
+  },
+  "cart": {
+    "title": "your cart",
+    "empty": "Your cart is empty.",
+    "subtotal": "subtotal",
+    "checkout": "checkout",
+    "remove": "remove",
+    "update": "update",
+    "taxes": "Taxes and shipping calculated at checkout."
+  },
+  "newsletter": {
+    "success": "Thanks for signing up!",
+    "email_label": "Email address"
+  },
+  "blogs": {
+    "read_more": "read more",
+    "back": "back to blog"
+  }
+}

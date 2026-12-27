@@ -1,0 +1,45 @@
+{%- paginate search.results by 24 -%}
+  <div class="ed-listing ed-container">
+    <h1 class="ed-listing__title ed-heading">{{ 'general.search_submit' | t }}</h1>
+    <form action="{{ routes.search_url }}" method="get" class="ed-search-page__form" role="search">
+      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search_placeholder' | t }}" aria-label="{{ 'accessibility.search' | t }}">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit">{{ 'general.search_submit' | t }}</button>
+    </form>
+
+    {%- if search.performed -%}
+      <p class="ed-listing__desc">{{ 'general.results_count' | t: count: search.results_count, terms: search.terms }}</p>
+      <ul class="ed-listing__grid" role="list">
+        {%- for item in search.results -%}
+          <li>
+            {%- if item.object_type == 'product' -%}
+              {% render 'ed-product-card', product: item, swatch_options: 'color,colour,shade', label_shades: 'shades', label_sizes: 'sizes', show_rating: true, show_quick_add: true, title_mode: 'variant', image_ratio: '1 / 1', lazy: true %}
+            {%- else -%}
+              <a class="ed-search-page__item" href="{{ item.url }}">{{ item.title }}</a>
+            {%- endif -%}
+          </li>
+        {%- else -%}
+          <li class="ed-listing__empty">{{ 'general.no_results' | t: terms: search.terms }}</li>
+        {%- endfor -%}
+      </ul>
+      {%- if paginate.pages > 1 -%}
+        <nav class="ed-listing__pagination">{{ paginate | default_pagination }}</nav>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endpaginate -%}
+
+<style>
+  .ed-listing { padding-top: 50px; padding-bottom: 80px; }
+  .ed-listing__title { color: var(--ed-color-accent); font-size: 36px; text-align: center; }
+  .ed-listing__desc { margin: 20px 0 0; text-align: center; }
+  .ed-listing__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; margin-top: 30px; }
+  .ed-listing__empty { grid-column: 1 / -1; text-align: center; }
+  .ed-listing__pagination { margin-top: 40px; text-align: center; }
+  .ed-search-page__form { display: flex; gap: 12px; max-width: 640px; margin: 24px auto 0; }
+  .ed-search-page__form input[type="search"] { flex: 1; height: 42px; padding: 0 12px; border: 1px solid #555; border-radius: 2px; background: #fff; }
+  .ed-search-page__form button { padding: 0 22px; border: 1px solid #555; border-radius: 2px; }
+  .ed-search-page__item { display: block; padding: 20px; border: 1px solid var(--ed-color-border); border-radius: var(--ed-radius); background: #fff; }
+  @media (max-width: 1199px) { .ed-listing__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 749px) { .ed-listing__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+</style>

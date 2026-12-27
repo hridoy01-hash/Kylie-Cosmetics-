@@ -1,0 +1,225 @@
+{%- comment -%}
+  ED Hero banner — full-width image (or video) with positioned text.
+  Used for the main hero, the red "collection" banner and the centered "virtual try-on" banner.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  case s.content_position
+    when 'left'
+      assign justify = 'flex-start'
+      assign text_align = 'left'
+    when 'right'
+      assign justify = 'flex-end'
+      assign text_align = 'right'
+    else
+      assign justify = 'center'
+      assign text_align = 'center'
+  endcase
+  case s.content_vertical
+    when 'top'
+      assign align = 'flex-start'
+    when 'bottom'
+      assign align = 'flex-end'
+    else
+      assign align = 'center'
+  endcase
+-%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-hero {
+    --hero-h: {{ s.height_desktop }}px;
+    --hero-h-m: {{ s.height_mobile }}px;
+    --hero-bg: {{ s.bg_color }};
+    --hero-overlay: {{ s.overlay_color }};
+    --hero-overlay-o: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --hero-justify: {{ justify }};
+    --hero-align: {{ align }};
+    --hero-text-align: {{ text_align }};
+    --hero-pad-x: {{ s.padding_x }}px;
+    --hero-pad-y: {{ s.padding_y }}px;
+    --hero-content-w: {{ s.content_width }}px;
+    --hero-sub-color: {{ s.subheading_color }};
+    --hero-sub-size: {{ s.subheading_size }}px;
+    --hero-head-color: {{ s.heading_color }};
+    --hero-head-size: {{ s.heading_size }}px;
+    --hero-head-size-m: {{ s.heading_size_mobile }}px;
+    --hero-text-color: {{ s.text_color }};
+    --hero-text-size: {{ s.text_size }}px;
+    --hero-btn-bg: {{ s.button_bg }};
+    --hero-btn-color: {{ s.button_text }};
+    --hero-btn-border: {{ s.button_border }};
+    --hero-btn-size: {{ s.button_size }}px;
+    --hero-mt: {{ s.margin_top }}px;
+    --hero-mb: {{ s.margin_bottom }}px;
+    --hero-img-pos: {{ s.image_position }};
+  }
+{% endstyle %}
+
+<div class="ed-hero{% if s.full_link and s.button_link != blank %} ed-hero--linked{% endif %}">
+  <div class="ed-hero__media">
+    {%- if s.video != blank -%}
+      {{ s.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: 'ed-hero__video', image_size: '1920x' }}
+    {%- elsif s.image != blank -%}
+      {%- if s.image_mobile != blank -%}
+        <picture>
+          <source media="(max-width: 749px)" srcset="{{ s.image_mobile | image_url: width: 750 }} 750w, {{ s.image_mobile | image_url: width: 1100 }} 1100w" sizes="100vw">
+          {{ s.image | image_url: width: 3000 | image_tag: class: 'ed-hero__img', sizes: '100vw', widths: '750, 1100, 1500, 1920, 2400, 3000', loading: s.lazy_load, fetchpriority: s.fetch_priority }}
+        </picture>
+      {%- else -%}
+        {{ s.image | image_url: width: 3000 | image_tag: class: 'ed-hero__img', sizes: '100vw', widths: '750, 1100, 1500, 1920, 2400, 3000', loading: s.lazy_load, fetchpriority: s.fetch_priority }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'ed-placeholder ed-hero__img' }}
+    {%- endif -%}
+    <span class="ed-hero__overlay" aria-hidden="true"></span>
+  </div>
+
+  <div class="ed-hero__content">
+    <div class="ed-hero__box">
+      {%- if s.subheading != blank -%}
+        <p class="ed-hero__sub">{{ s.subheading }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="ed-hero__heading ed-heading">{{ s.heading | newline_to_br }}</h2>
+      {%- endif -%}
+      {%- if s.text != blank -%}
+        <div class="ed-hero__text ed-rte">{{ s.text }}</div>
+      {%- endif -%}
+      {%- if s.button_label != blank -%}
+        <a href="{{ s.button_link | default: routes.all_products_collection_url }}" class="ed-hero__btn">{{ s.button_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if s.full_link and s.button_link != blank -%}
+    <a href="{{ s.button_link }}" class="ed-hero__full-link" tabindex="-1" aria-hidden="true"></a>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .ed-hero {
+    position: relative;
+    display: flex;
+    min-height: var(--hero-h);
+    margin: var(--hero-mt) 0 var(--hero-mb);
+    background: var(--hero-bg);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .ed-hero__media { position: absolute; inset: 0; z-index: -1; }
+  .ed-hero__img, .ed-hero__video, .ed-hero__media picture, .ed-hero__media .ed-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--hero-img-pos);
+  }
+  .ed-hero__media picture img { width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-img-pos); }
+  .ed-hero__overlay { position: absolute; inset: 0; background: var(--hero-overlay); opacity: var(--hero-overlay-o); pointer-events: none; }
+  .ed-hero__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1;
+    justify-content: var(--hero-justify);
+    align-items: var(--hero-align);
+    padding: var(--hero-pad-y) var(--hero-pad-x);
+    pointer-events: none;
+  }
+  .ed-hero__box { max-width: var(--hero-content-w); text-align: var(--hero-text-align); pointer-events: auto; }
+  .ed-hero__sub {
+    margin-bottom: 4px;
+    color: var(--hero-sub-color);
+    font-size: var(--hero-sub-size);
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+  .ed-hero__heading { color: var(--hero-head-color); font-size: var(--hero-head-size); line-height: .98; }
+  .ed-hero__text { margin-top: 10px; color: var(--hero-text-color); font-size: var(--hero-text-size); line-height: 1.32; }
+  .ed-hero__text strong { font-weight: 700; }
+  .ed-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 18px;
+    min-height: 32px;
+    padding: 7px 20px;
+    border: 1px solid var(--hero-btn-border);
+    border-radius: 3px;
+    background: var(--hero-btn-bg);
+    color: var(--hero-btn-color);
+    font-size: var(--hero-btn-size);
+    line-height: 1;
+    text-transform: lowercase;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .ed-hero__btn:hover { opacity: .85; }
+  .ed-hero__full-link { position: absolute; inset: 0; z-index: 1; }
+  @media (max-width: 749px) {
+    .ed-hero { min-height: var(--hero-h-m); }
+    .ed-hero__content { padding: 28px 20px; }
+    .ed-hero__heading { font-size: var(--hero-head-size-m); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "ED Hero banner",
+  "tag": "section",
+  "class": "ed-hero-section",
+  "settings": [
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile image" },
+    { "type": "video", "id": "video", "label": "Background video", "info": "Overrides the image." },
+    {
+      "type": "select", "id": "image_position", "label": "Image focal point", "default": "center center",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" }
+      ]
+    },
+    { "type": "select", "id": "lazy_load", "label": "Image loading", "default": "eager", "options": [{ "value": "eager", "label": "Eager (first section)" }, { "value": "lazy", "label": "Lazy" }] },
+    { "type": "select", "id": "fetch_priority", "label": "Fetch priority", "default": "auto", "options": [{ "value": "high", "label": "High" }, { "value": "auto", "label": "Auto" }, { "value": "low", "label": "Low" }] },
+    { "type": "range", "id": "height_desktop", "label": "Desktop height", "min": 300, "max": 1200, "step": 10, "unit": "px", "default": 910 },
+    { "type": "range", "id": "height_mobile", "label": "Mobile height", "min": 250, "max": 900, "step": 10, "unit": "px", "default": 560 },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#8FB5AB" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 0 },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "End of year sale" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "20% off sitewide" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>for a limited time only, save 20% on our faves, best sellers, and more.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "shop now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "checkbox", "id": "full_link", "label": "Make whole banner clickable", "default": false },
+    { "type": "header", "content": "Content position" },
+    { "type": "select", "id": "content_position", "label": "Horizontal", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }] },
+    { "type": "select", "id": "content_vertical", "label": "Vertical", "default": "middle", "options": [{ "value": "top", "label": "Top" }, { "value": "middle", "label": "Middle" }, { "value": "bottom", "label": "Bottom" }] },
+    { "type": "range", "id": "content_width", "label": "Content max width", "min": 200, "max": 900, "step": 10, "unit": "px", "default": 330 },
+    { "type": "range", "id": "padding_x", "label": "Horizontal padding", "min": 0, "max": 200, "step": 1, "unit": "px", "default": 55 },
+    { "type": "range", "id": "padding_y", "label": "Vertical padding", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 40 },
+    { "type": "header", "content": "Typography & colors" },
+    { "type": "color", "id": "subheading_color", "label": "Subheading color", "default": "#FFFFFF" },
+    { "type": "range", "id": "subheading_size", "label": "Subheading size", "min": 9, "max": 30, "step": 1, "unit": "px", "default": 13 },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#FFFFFF" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 18, "max": 120, "step": 1, "unit": "px", "default": 45 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 16, "max": 80, "step": 1, "unit": "px", "default": 34 },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#FFFFFF" },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#FFFFFF" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#333333" },
+    { "type": "color", "id": "button_border", "label": "Button border", "default": "#FFFFFF" },
+    { "type": "range", "id": "button_size", "label": "Button font size", "min": 9, "max": 20, "step": 1, "unit": "px", "default": 11 },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "ED Hero banner" }]
+}
+{% endschema %}

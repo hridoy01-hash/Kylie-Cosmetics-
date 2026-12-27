@@ -1,0 +1,58 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement": {
+      "type": "ed-announcement-bar",
+      "blocks": {
+        "announcement_1": {
+          "type": "announcement",
+          "settings": {
+            "text": "end of year sale 💗 20% off sitewide",
+            "separator": "💗",
+            "link_label": "shop now",
+            "link": "shopify://collections/all"
+          }
+        },
+        "announcement_2": {
+          "type": "announcement",
+          "settings": {
+            "text": "free shipping on orders over $40",
+            "separator": "💗",
+            "link_label": "learn more",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": ["announcement_1", "announcement_2"],
+      "settings": {
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "bg_color": "#F2B8CB",
+        "text_color": "#1A1A1A",
+        "font_size": 11,
+        "height": 28,
+        "content_width": 600,
+        "arrow_gap": 20
+      }
+    },
+    "header": {
+      "type": "ed-header",
+      "blocks": {
+        "mega_cosmetics": {
+          "type": "mega",
+          "settings": { "menu_item": "cosmetics", "promo_heading": "Makeup\nGift Sets" }
+        }
+      },
+      "block_order": ["mega_cosmetics"],
+      "settings": {
+        "menu": "main-menu",
+        "tagline": "Beauty Studio",
+        "sparkle_items": "fragrance",
+        "transparent_home": true,
+        "sticky": true
+      }
+    }
+  },
+  "order": ["announcement", "header"]
+}

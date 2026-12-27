@@ -1,0 +1,29 @@
+<div class="ed-collections ed-container">
+  <h1 class="ed-collections__title ed-heading">collections</h1>
+  <ul class="ed-collections__grid" role="list">
+    {%- for collection in collections -%}
+      <li>
+        <a href="{{ collection.url }}" class="ed-collections__card">
+          <span class="ed-collections__img">
+            {%- if collection.featured_image -%}
+              {{ collection.featured_image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+            {%- else -%}
+              {{ 'collection-1' | placeholder_svg_tag: 'ed-placeholder' }}
+            {%- endif -%}
+          </span>
+          <span class="ed-collections__name">{{ collection.title }}</span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+
+<style>
+  .ed-collections { padding-top: 50px; padding-bottom: 80px; }
+  .ed-collections__title { color: var(--ed-color-accent); font-size: 36px; text-align: center; margin-bottom: 30px; }
+  .ed-collections__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .ed-collections__img { display: block; aspect-ratio: 1; border-radius: var(--ed-radius); overflow: hidden; background: #e4e4e4; }
+  .ed-collections__img img, .ed-collections__img svg { width: 100%; height: 100%; object-fit: cover; }
+  .ed-collections__name { display: block; margin-top: 12px; color: var(--ed-color-accent); font-size: 18px; font-weight: 500; }
+  @media (max-width: 749px) { .ed-collections__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+</style>

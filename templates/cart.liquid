@@ -1,0 +1,61 @@
+<div class="ed-cart ed-container">
+  <h1 class="ed-cart__title ed-heading">{{ 'cart.title' | t }}</h1>
+
+  {%- if cart.item_count > 0 -%}
+    <form action="{{ routes.cart_url }}" method="post" class="ed-cart__form">
+      <ul class="ed-cart__items" role="list">
+        {%- for item in cart.items -%}
+          <li class="ed-cart__item">
+            <a href="{{ item.url }}" class="ed-cart__img">
+              {%- if item.image -%}{{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}{%- endif -%}
+            </a>
+            <div class="ed-cart__meta">
+              <a href="{{ item.url }}" class="ed-cart__name">{{ item.product.title }}</a>
+              {%- unless item.product.has_only_default_variant -%}<p class="ed-cart__variant">{{ item.variant.title }}</p>{%- endunless -%}
+              <p class="ed-cart__price">{{ item.final_price | money_without_trailing_zeros }}</p>
+            </div>
+            <input class="ed-cart__qty" type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="{{ 'accessibility.quantity' | t }}">
+            <p class="ed-cart__line">{{ item.final_line_price | money_without_trailing_zeros }}</p>
+            <a href="{{ item.url_to_remove }}" class="ed-cart__remove">{{ 'cart.remove' | t }}</a>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <div class="ed-cart__summary">
+        <p class="ed-cart__subtotal">{{ 'cart.subtotal' | t }}: <strong>{{ cart.total_price | money_without_trailing_zeros }}</strong></p>
+        <p class="ed-cart__taxes">{{ 'cart.taxes' | t }}</p>
+        <div class="ed-cart__actions">
+          <button type="submit" name="update" class="ed-cart__btn ed-cart__btn--ghost">{{ 'cart.update' | t }}</button>
+          <button type="submit" name="checkout" class="ed-cart__btn">{{ 'cart.checkout' | t }}</button>
+        </div>
+      </div>
+    </form>
+  {%- else -%}
+    <p class="ed-cart__empty">{{ 'cart.empty' | t }}</p>
+    <p class="ed-cart__empty"><a href="{{ routes.all_products_collection_url }}" class="ed-cart__btn">{{ 'general.continue_shopping' | t }}</a></p>
+  {%- endif -%}
+</div>
+
+<style>
+  .ed-cart { max-width: 1000px; padding-top: 50px; padding-bottom: 80px; }
+  .ed-cart__title { color: var(--ed-color-accent); font-size: 36px; text-align: center; margin-bottom: 30px; }
+  .ed-cart__item { display: grid; grid-template-columns: 90px 1fr 80px 100px 70px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--ed-color-border); }
+  .ed-cart__img { width: 90px; aspect-ratio: 1; border-radius: var(--ed-radius); overflow: hidden; background: #e4e4e4; }
+  .ed-cart__img img { width: 100%; height: 100%; object-fit: cover; }
+  .ed-cart__name { font-weight: 600; text-transform: lowercase; }
+  .ed-cart__variant, .ed-cart__price { font-size: 13px; color: #666; }
+  .ed-cart__qty { width: 70px; height: 38px; border: 1px solid #333; border-radius: 3px; text-align: center; background: #fff; }
+  .ed-cart__line { text-align: right; font-weight: 500; }
+  .ed-cart__remove { font-size: 12px; text-decoration: underline; text-align: right; }
+  .ed-cart__summary { margin-top: 28px; text-align: right; }
+  .ed-cart__subtotal { font-size: 17px; }
+  .ed-cart__taxes { margin-top: 4px; font-size: 12px; color: #666; }
+  .ed-cart__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .ed-cart__btn { display: inline-flex; align-items: center; justify-content: center; min-width: 160px; height: 44px; padding: 0 24px; border: 1px solid #333; border-radius: 3px; background: #333; color: #fff; text-transform: lowercase; }
+  .ed-cart__btn--ghost { background: transparent; color: #333; }
+  .ed-cart__empty { text-align: center; margin-top: 16px; }
+  @media (max-width: 749px) {
+    .ed-cart__item { grid-template-columns: 70px 1fr 64px; }
+    .ed-cart__line, .ed-cart__remove { grid-column: 2 / -1; text-align: left; }
+  }
+</style>

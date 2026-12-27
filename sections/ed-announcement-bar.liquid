@@ -1,0 +1,192 @@
+{%- comment -%}
+  ED Announcement bar — rotating messages with prev/next arrows.
+{%- endcomment -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    --ed-ann-bg: {{ section.settings.bg_color }};
+    --ed-ann-text: {{ section.settings.text_color }};
+    --ed-ann-size: {{ section.settings.font_size }}px;
+    --ed-ann-height: {{ section.settings.height }}px;
+    --ed-ann-arrow-gap: {{ section.settings.arrow_gap }}px;
+    --ed-ann-width: {{ section.settings.content_width }}px;
+    position: relative;
+    z-index: 41;
+  }
+{% endstyle %}
+
+{%- if section.blocks.size > 0 -%}
+  <ed-announcement-bar
+    class="ed-ann"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+    role="region"
+    aria-label="Announcement"
+    {{ section.shopify_attributes }}
+  >
+    <div class="ed-ann__inner">
+      {%- if section.blocks.size > 1 -%}
+        <button type="button" class="ed-ann__arrow" data-ed-ann-prev aria-label="{{ 'accessibility.previous' | t }}">
+          <svg width="7" height="10" viewBox="0 0 7 10" fill="none" aria-hidden="true"><path d="M6 1 2 5l4 4" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      {%- endif -%}
+
+      <div class="ed-ann__track">
+        {%- for block in section.blocks -%}
+          <div
+            class="ed-ann__slide{% if forloop.first %} is-active{% endif %}"
+            data-ed-ann-slide
+            {% unless forloop.first %}aria-hidden="true"{% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            <p class="ed-ann__text">
+              {{- block.settings.text -}}
+              {%- if block.settings.link_label != blank -%}
+                {%- if block.settings.separator != blank %} <span class="ed-ann__sep">{{ block.settings.separator }}</span>{% endif %}
+                <a class="ed-ann__link" href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.link_label }}</a>
+              {%- endif -%}
+            </p>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        <button type="button" class="ed-ann__arrow" data-ed-ann-next aria-label="{{ 'accessibility.next' | t }}">
+          <svg width="7" height="10" viewBox="0 0 7 10" fill="none" aria-hidden="true"><path d="m1 1 4 4-4 4" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+  </ed-announcement-bar>
+{%- endif -%}
+
+{% stylesheet %}
+  .ed-ann {
+    display: block;
+    background: var(--ed-ann-bg);
+    color: var(--ed-ann-text);
+    font-size: var(--ed-ann-size);
+    line-height: 1.2;
+    text-transform: lowercase;
+  }
+  .ed-ann__inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ed-ann-arrow-gap);
+    height: var(--ed-ann-height);
+    max-width: var(--ed-ann-width);
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+  .ed-ann__arrow {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: inherit;
+    opacity: .85;
+    transition: opacity .2s;
+  }
+  .ed-ann__arrow:hover { opacity: 1; }
+  .ed-ann__track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 100%;
+    overflow: hidden;
+  }
+  .ed-ann__slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events: none;
+  }
+  .ed-ann__slide.is-active { opacity: 1; transform: none; pointer-events: auto; }
+  .ed-ann__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-ann__text a, .ed-ann__link { text-decoration: underline; text-underline-offset: 2px; }
+  .ed-ann__sep { display: inline-block; margin: 0 1px; }
+  @media (max-width: 749px) {
+    .ed-ann__inner { gap: 8px; }
+    .ed-ann__text { white-space: normal; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('ed-announcement-bar')) {
+    customElements.define('ed-announcement-bar', class extends HTMLElement {
+      connectedCallback() {
+        this.slides = Array.from(this.querySelectorAll('[data-ed-ann-slide]'));
+        this.index = 0;
+        if (this.slides.length < 2) return;
+        this.querySelector('[data-ed-ann-prev]')?.addEventListener('click', () => { this.go(this.index - 1); this.restart(); });
+        this.querySelector('[data-ed-ann-next]')?.addEventListener('click', () => { this.go(this.index + 1); this.restart(); });
+        this.addEventListener('mouseenter', () => this.stop());
+        this.addEventListener('mouseleave', () => this.start());
+        this.start();
+      }
+      disconnectedCallback() { this.stop(); }
+      go(i) {
+        this.index = (i + this.slides.length) % this.slides.length;
+        this.slides.forEach((s, n) => {
+          s.classList.toggle('is-active', n === this.index);
+          s.setAttribute('aria-hidden', n === this.index ? 'false' : 'true');
+        });
+      }
+      start() {
+        if (this.dataset.autoplay !== 'true') return;
+        this.stop();
+        this.timer = setInterval(() => this.go(this.index + 1), Number(this.dataset.speed) || 5000);
+      }
+      stop() { clearInterval(this.timer); }
+      restart() { this.stop(); this.start(); }
+    });
+  }
+
+  document.addEventListener('shopify:block:select', (e) => {
+    const bar = e.target.closest('ed-announcement-bar');
+    if (!bar || !bar.slides) return;
+    bar.stop();
+    bar.go(bar.slides.indexOf(e.target));
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "ED Announcement bar",
+  "tag": "div",
+  "class": "ed-announcement-section",
+  "enabled_on": { "groups": ["header"] },
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "Behaviour" },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-rotate messages", "default": true },
+    { "type": "range", "id": "autoplay_speed", "label": "Rotate every", "min": 2, "max": 12, "step": 1, "unit": "s", "default": 5 },
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F2B8CB" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#1A1A1A" },
+    { "type": "range", "id": "font_size", "label": "Font size", "min": 9, "max": 18, "step": 1, "unit": "px", "default": 11 },
+    { "type": "range", "id": "height", "label": "Bar height", "min": 20, "max": 60, "step": 1, "unit": "px", "default": 28 },
+    { "type": "range", "id": "content_width", "label": "Content width (arrows distance)", "min": 300, "max": 1200, "step": 10, "unit": "px", "default": 600 },
+    { "type": "range", "id": "arrow_gap", "label": "Arrow gap", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 20 }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        { "type": "inline_richtext", "id": "text", "label": "Text", "default": "end of year sale 💗 20% off sitewide" },
+        { "type": "text", "id": "separator", "label": "Separator before link", "default": "💗" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "shop now" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,170 @@
+{
+  "sections": {
+    "hero": {
+      "type": "ed-hero-banner",
+      "settings": {
+        "height_desktop": 910,
+        "height_mobile": 600,
+        "bg_color": "#8FB5AB",
+        "subheading": "End of year sale",
+        "heading": "20% off sitewide",
+        "text": "<p>for a limited time only, save 20% on our faves, best sellers, and more.</p>",
+        "button_label": "shop now",
+        "button_link": "shopify://collections/all",
+        "content_position": "left",
+        "content_vertical": "middle",
+        "content_width": 330,
+        "padding_x": 55,
+        "padding_y": 40,
+        "heading_size": 45,
+        "lazy_load": "eager",
+        "fetch_priority": "high"
+      }
+    },
+    "featured_sale": {
+      "type": "ed-featured-collection",
+      "settings": {
+        "collection": "all",
+        "products_limit": 12,
+        "title_mode": "variant",
+        "per_view": 4,
+        "gap": 17,
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "image_text": {
+      "type": "ed-image-with-text",
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": { "icon": "🩶", "title": "cashmere muse:", "text": "<p>a <strong>floral musky scent</strong> made for calm, cozy mornings</p>" }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": { "icon": "💗", "title": "blush wood:", "text": "<p>a <strong>woody floral scent</strong> that's soft and easy to wear throughout the day</p>" }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": { "icon": "🤎", "title": "velvet brew:", "text": "<p>an <strong>ambery spice scent</strong> ideal for late nights and sultry lounges</p>" }
+        }
+      },
+      "block_order": ["feature_1", "feature_2", "feature_3"],
+      "settings": {
+        "heading": "Scent stones season",
+        "text": "<p>inspired by the immersive power of scent, our <strong>scent stones trio</strong> is perfect for the colder days ahead:</p>",
+        "button_label": "shop now",
+        "button_link": "shopify://collections/all",
+        "height": 1040
+      }
+    },
+    "reels": {
+      "type": "ed-video-reels",
+      "blocks": {
+        "video_1": { "type": "video", "settings": { "caption": "@creator.one_scent stones" } },
+        "video_2": { "type": "video", "settings": { "caption": "@creator.two_scent stones" } },
+        "video_3": { "type": "video", "settings": { "caption": "@creator.three_scent stones" } },
+        "video_4": { "type": "video", "settings": { "caption": "@creator.four_scent stones" } },
+        "video_5": { "type": "video", "settings": { "caption": "@creator.five_scent stones" } },
+        "video_6": { "type": "video", "settings": { "caption": "@creator.six_scent stones" } }
+      },
+      "block_order": ["video_1", "video_2", "video_3", "video_4", "video_5", "video_6"],
+      "settings": {
+        "card_width": 320,
+        "card_height": 470,
+        "gap": 18,
+        "padding_top": 54,
+        "padding_bottom": 58
+      }
+    },
+    "hero_collection": {
+      "type": "ed-hero-banner",
+      "settings": {
+        "height_desktop": 666,
+        "height_mobile": 520,
+        "bg_color": "#9B1B1E",
+        "subheading": "",
+        "heading": "The cosmic universe",
+        "text": "<p>warm, fresh, and bold - discover<br>all three fragrances in the best-selling <strong>cosmic collection</strong></p>",
+        "button_label": "shop now",
+        "button_link": "shopify://collections/all",
+        "content_position": "left",
+        "content_vertical": "middle",
+        "content_width": 360,
+        "padding_x": 55,
+        "heading_size": 31,
+        "text_size": 14,
+        "lazy_load": "lazy"
+      }
+    },
+    "featured_fragrance": {
+      "type": "ed-featured-collection",
+      "settings": {
+        "collection": "all",
+        "products_limit": 12,
+        "title_mode": "variant",
+        "label_sizes": "sizes",
+        "per_view": 4,
+        "gap": 17,
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "try_on": {
+      "type": "ed-hero-banner",
+      "settings": {
+        "height_desktop": 666,
+        "height_mobile": 480,
+        "bg_color": "#F2F1F1",
+        "subheading": "",
+        "heading": "Virtual\ntry-on",
+        "text": "<p>try on lipsticks, blushes, & more to<br>discover your new fave shade</p>",
+        "button_label": "discover now",
+        "button_link": "shopify://collections/all",
+        "content_position": "center",
+        "content_vertical": "middle",
+        "content_width": 420,
+        "heading_color": "#A0616C",
+        "heading_size": 34,
+        "text_color": "#555555",
+        "text_size": 14,
+        "button_bg": "#FFFFFF",
+        "button_text": "#333333",
+        "button_border": "#E6E1E3",
+        "lazy_load": "lazy"
+      }
+    },
+    "instagram": {
+      "type": "ed-instagram-grid",
+      "blocks": {
+        "tile_1": { "type": "tile", "settings": { "size": "2x2" } },
+        "tile_2": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_3": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_4": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_5": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_6": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_7": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_8": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_9": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_10": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_11": { "type": "tile", "settings": { "size": "2x2" } },
+        "tile_12": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_13": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_14": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_15": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_16": { "type": "tile", "settings": { "size": "1x1" } },
+        "tile_17": { "type": "tile", "settings": { "size": "1x1" } }
+      },
+      "block_order": ["tile_1", "tile_2", "tile_3", "tile_4", "tile_5", "tile_6", "tile_7", "tile_8", "tile_9", "tile_10", "tile_11", "tile_12", "tile_13", "tile_14", "tile_15", "tile_16", "tile_17"],
+      "settings": {
+        "heading": "Shop our IG",
+        "columns": 5,
+        "gap": 14,
+        "radius": 8,
+        "content_width": 1620,
+        "initial_count": 14
+      }
+    }
+  },
+  "order": ["hero", "featured_sale", "image_text", "reels", "hero_collection", "featured_fragrance", "try_on", "instagram"]
+}

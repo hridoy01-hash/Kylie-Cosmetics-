@@ -1,0 +1,19 @@
+<article class="ed-article ed-container">
+  <p class="ed-article__back"><a href="{{ blog.url }}">&larr; {{ 'blogs.back' | t }}</a></p>
+  <h1 class="ed-article__title ed-heading">{{ article.title }}</h1>
+  <p class="ed-article__date">{{ article.published_at | date: '%B %d, %Y' | downcase }}</p>
+  {%- if article.image -%}
+    <div class="ed-article__img">{{ article.image | image_url: width: 1600 | image_tag: loading: 'eager', sizes: '(min-width: 900px) 860px, 100vw', widths: '600, 900, 1200, 1600' }}</div>
+  {%- endif -%}
+  <div class="ed-article__content ed-rte">{{ article.content }}</div>
+</article>
+
+<style>
+  .ed-article { max-width: 900px; padding-top: 40px; padding-bottom: 80px; }
+  .ed-article__back { font-size: 13px; margin-bottom: 20px; }
+  .ed-article__title { color: var(--ed-color-accent); font-size: 40px; text-align: center; }
+  .ed-article__date { margin: 10px 0 28px; text-align: center; font-size: 13px; color: #777; }
+  .ed-article__img { border-radius: var(--ed-radius); overflow: hidden; margin-bottom: 30px; }
+  .ed-article__content { line-height: 1.7; }
+  .ed-article__content img { border-radius: var(--ed-radius); margin: 1em 0; }
+</style>

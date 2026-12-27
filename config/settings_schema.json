@@ -1,0 +1,42 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "ED Beauty",
+    "theme_version": "1.0.0",
+    "theme_author": "ED",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/manual/online-store/themes"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      { "type": "color", "id": "color_background", "label": "Page background", "default": "#F8F1F3" },
+      { "type": "color", "id": "color_text", "label": "Text", "default": "#333333" },
+      { "type": "color", "id": "color_accent", "label": "Accent (headings)", "default": "#A0616C" },
+      { "type": "color", "id": "color_border", "label": "Borders", "default": "#E7DFE1" },
+      { "type": "color", "id": "color_sale", "label": "Sale price", "default": "#F4694A" }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      { "type": "font_picker", "id": "type_heading_font", "label": "Heading font", "default": "oswald_n6", "info": "Condensed bold fonts match the reference best." },
+      { "type": "font_picker", "id": "type_body_font", "label": "Body font", "default": "jost_n4" },
+      { "type": "range", "id": "body_font_size", "label": "Body font size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "label": "Content width", "min": 1000, "max": 2000, "step": 10, "unit": "px", "default": 1480 },
+      { "type": "range", "id": "page_gutter", "label": "Side gutter", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 20 },
+      { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 6 }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [
+      { "type": "image_picker", "id": "favicon", "label": "Favicon image", "info": "32 x 32px .png recommended" }
+    ]
+  }
+]

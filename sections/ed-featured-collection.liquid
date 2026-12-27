@@ -1,0 +1,261 @@
+{%- comment -%}
+  ED Featured collection — product carousel with arrows and quick-add cards.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign collection = s.collection
+-%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-fc {
+    --fc-bg: {{ s.bg_color }};
+    --fc-pt: {{ s.padding_top }}px;
+    --fc-pb: {{ s.padding_bottom }}px;
+    --fc-pt-m: {{ s.padding_top | times: 0.6 | round }}px;
+    --fc-pb-m: {{ s.padding_bottom | times: 0.6 | round }}px;
+    --fc-width: {{ s.content_width }}px;
+    --fc-gap: {{ s.gap }}px;
+    --fc-per: {{ s.per_view }};
+    --fc-per-t: {{ s.per_view_tablet }};
+    --fc-per-m: {{ s.per_view_mobile }};
+    --fc-heading-color: {{ s.heading_color }};
+    --fc-heading-size: {{ s.heading_size }}px;
+    --fc-arrow-bg: {{ s.arrow_bg }};
+    --fc-arrow-color: {{ s.arrow_color }};
+    --fc-arrow-border: {{ s.arrow_border }};
+  }
+  #shopify-section-{{ section.id }} .ed-card {
+    --card-bg: {{ s.card_bg }};
+    --card-border: {{ s.card_border }};
+    --card-image-bg: {{ s.card_image_bg }};
+    --card-title: {{ s.card_title_color }};
+    --card-text: {{ s.card_text_color }};
+    --card-badge-bg: {{ s.badge_bg }};
+    --card-badge-text: {{ s.badge_text }};
+    --card-btn-bg: {{ s.button_bg }};
+    --card-btn-text: {{ s.button_text }};
+    --card-sale: {{ s.sale_color }};
+    --card-title-size: {{ s.title_size }}px;
+    --card-sub-size: {{ s.subtitle_size }}px;
+    --card-price-size: {{ s.price_size }}px;
+  }
+{% endstyle %}
+
+<div class="ed-fc">
+  <div class="ed-fc__container">
+    {%- if s.heading != blank -%}
+      <h2 class="ed-fc__heading ed-heading">{{ s.heading }}</h2>
+    {%- endif -%}
+
+    <ed-product-slider class="ed-fc__viewport">
+      <button type="button" class="ed-fc__arrow ed-fc__arrow--prev" data-ed-slider-prev aria-label="{{ 'accessibility.previous' | t }}" disabled>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true"><path d="M15 6H1m5-5L1 6l5 5" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+
+      <ul class="ed-fc__track" data-ed-slider-track role="list">
+        {%- if collection != blank and collection.products_count > 0 -%}
+          {%- for product in collection.products limit: s.products_limit -%}
+            <li class="ed-fc__slide">
+              {% render 'ed-product-card',
+                product: product,
+                swatch_options: s.swatch_options,
+                label_shades: s.label_shades,
+                label_sizes: s.label_sizes,
+                show_rating: s.show_rating,
+                show_quick_add: s.show_quick_add,
+                title_mode: s.title_mode,
+                image_ratio: s.image_ratio,
+                lazy: true
+              %}
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..5) -%}
+            <li class="ed-fc__slide">
+              <div class="ed-card ed-card--placeholder" style="--card-ratio: {{ s.image_ratio }};">
+                <div class="ed-card__media">{{ 'product-' | append: i | placeholder_svg_tag: 'ed-placeholder ed-card__img' }}</div>
+                <div class="ed-card__info">
+                  <div class="ed-card__row">
+                    <div class="ed-card__titles"><span class="ed-card__title">shade name</span><span class="ed-card__subtitle">product title</span></div>
+                    <div class="ed-card__price"><span>{{ 2100 | money_without_trailing_zeros }}</span></div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      <button type="button" class="ed-fc__arrow ed-fc__arrow--next" data-ed-slider-next aria-label="{{ 'accessibility.next' | t }}">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true"><path d="M1 6h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+    </ed-product-slider>
+
+    {%- if s.view_all_label != blank and collection != blank -%}
+      <div class="ed-fc__footer">
+        <a href="{{ collection.url }}" class="ed-fc__view-all">{{ s.view_all_label }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .ed-fc { background: var(--fc-bg); padding: var(--fc-pt) 0 var(--fc-pb); }
+  .ed-fc__container { max-width: calc(var(--fc-width) + 40px); margin: 0 auto; padding: 0 20px; }
+  .ed-fc__heading { margin-bottom: 28px; color: var(--fc-heading-color); font-size: var(--fc-heading-size); text-align: center; }
+  .ed-fc__viewport { position: relative; display: block; }
+  .ed-fc__track {
+    display: flex;
+    gap: var(--fc-gap);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .ed-fc__track::-webkit-scrollbar { display: none; }
+  .ed-fc__slide {
+    flex: 0 0 calc((100% - var(--fc-gap) * (var(--fc-per) - 1)) / var(--fc-per));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .ed-fc__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    border: 1px solid var(--fc-arrow-border);
+    border-radius: 50%;
+    background: var(--fc-arrow-bg);
+    color: var(--fc-arrow-color);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .ed-fc__arrow svg { width: 14px; height: 11px; }
+  .ed-fc__arrow--prev { left: -55px; }
+  .ed-fc__arrow--next { right: -55px; }
+  .ed-fc__arrow:hover:not([disabled]) { transform: scale(1.06); }
+  .ed-fc__arrow[disabled] { opacity: .35; cursor: default; }
+  .ed-fc__viewport.is-static .ed-fc__arrow { display: none; }
+  .ed-fc__footer { margin-top: 28px; text-align: center; }
+  .ed-fc__view-all { display: inline-block; padding: 9px 24px; border: 1px solid currentColor; border-radius: 3px; font-size: 13px; text-transform: lowercase; }
+
+  @media (max-width: 1599px) {
+    .ed-fc__arrow--prev { left: -8px; }
+    .ed-fc__arrow--next { right: -8px; }
+  }
+  @media (max-width: 1199px) {
+    .ed-fc__slide { flex-basis: calc((100% - var(--fc-gap) * (var(--fc-per-t) - 1)) / var(--fc-per-t)); }
+  }
+  @media (max-width: 749px) {
+    .ed-fc { padding: var(--fc-pt-m) 0 var(--fc-pb-m); }
+    .ed-fc__container { padding: 0 0 0 16px; }
+    .ed-fc__track { gap: 10px; padding-right: 16px; scroll-padding-left: 0; }
+    .ed-fc__slide { flex-basis: calc((100% - 10px * (var(--fc-per-m) - 1)) / var(--fc-per-m)); }
+    .ed-fc__arrow { display: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('ed-product-slider')) {
+    customElements.define('ed-product-slider', class EdProductSlider extends HTMLElement {
+      connectedCallback() {
+        this.track = this.querySelector('[data-ed-slider-track]');
+        this.prev = this.querySelector('[data-ed-slider-prev]');
+        this.next = this.querySelector('[data-ed-slider-next]');
+        this.update = this.update.bind(this);
+        this.prev?.addEventListener('click', () => this.scrollByPage(-1));
+        this.next?.addEventListener('click', () => this.scrollByPage(1));
+        this.track.addEventListener('scroll', () => {
+          cancelAnimationFrame(this.raf);
+          this.raf = requestAnimationFrame(this.update);
+        }, { passive: true });
+        if ('ResizeObserver' in window) {
+          this.ro = new ResizeObserver(this.update);
+          this.ro.observe(this.track);
+        }
+        this.update();
+      }
+      disconnectedCallback() { this.ro && this.ro.disconnect(); }
+      slideWidth() {
+        const slide = this.track.firstElementChild;
+        if (!slide) return this.track.clientWidth;
+        const gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
+        return slide.getBoundingClientRect().width + gap;
+      }
+      scrollByPage(dir) {
+        const step = this.slideWidth();
+        const perView = Math.max(1, Math.floor((this.track.clientWidth + 1) / step));
+        this.track.scrollBy({ left: dir * step * perView, behavior: 'smooth' });
+      }
+      update() {
+        const max = this.track.scrollWidth - this.track.clientWidth;
+        const x = this.track.scrollLeft;
+        this.classList.toggle('is-static', max <= 2);
+        if (this.prev) this.prev.disabled = x <= 2;
+        if (this.next) this.next.disabled = x >= max - 2;
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "ED Featured collection",
+  "tag": "section",
+  "class": "ed-featured-collection-section",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_limit", "label": "Products to show", "min": 2, "max": 24, "step": 1, "default": 12 },
+    { "type": "text", "id": "view_all_label", "label": "View all button label", "info": "Leave empty to hide." },
+    { "type": "header", "content": "Card" },
+    { "type": "select", "id": "title_mode", "label": "Card title", "default": "variant", "options": [{ "value": "variant", "label": "Variant name bold, product title below" }, { "value": "product", "label": "Product title bold, product type below" }] },
+    { "type": "select", "id": "image_ratio", "label": "Image ratio", "default": "1 / 1", "options": [{ "value": "1 / 1", "label": "Square" }, { "value": "4 / 5", "label": "Portrait 4:5" }, { "value": "3 / 4", "label": "Portrait 3:4" }, { "value": "5 / 4", "label": "Landscape 5:4" }] },
+    { "type": "text", "id": "swatch_options", "label": "Swatch option names", "default": "color,colour,shade", "info": "Comma separated option names rendered as color swatches." },
+    { "type": "text", "id": "label_shades", "label": "Swatch count label", "default": "shades" },
+    { "type": "text", "id": "label_sizes", "label": "Other variants count label", "default": "sizes" },
+    { "type": "checkbox", "id": "show_rating", "label": "Show rating", "default": true, "info": "Uses the standard reviews.rating metafield." },
+    { "type": "checkbox", "id": "show_quick_add", "label": "Show quick add on hover", "default": true },
+    { "type": "header", "content": "Slider" },
+    { "type": "range", "id": "per_view", "label": "Cards per view (desktop)", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "range", "id": "per_view_tablet", "label": "Cards per view (tablet)", "min": 1.5, "max": 4, "step": 0.5, "default": 2.5 },
+    { "type": "range", "id": "per_view_mobile", "label": "Cards per view (mobile)", "min": 1, "max": 2.5, "step": 0.1, "default": 1.5 },
+    { "type": "range", "id": "gap", "label": "Card gap", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 17 },
+    { "type": "range", "id": "content_width", "label": "Content width", "min": 900, "max": 1900, "step": 10, "unit": "px", "default": 1480 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Section background", "default": "#F8F1F3" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#A0616C" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Card border", "default": "#E9E3E5" },
+    { "type": "color", "id": "card_image_bg", "label": "Image background", "default": "#E4E4E4" },
+    { "type": "color", "id": "card_title_color", "label": "Title color", "default": "#333333" },
+    { "type": "color", "id": "card_text_color", "label": "Text color", "default": "#333333" },
+    { "type": "color", "id": "badge_bg", "label": "Badge background", "default": "#FFFFFF" },
+    { "type": "color", "id": "badge_text", "label": "Badge text", "default": "#333333" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#333333" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "sale_color", "label": "Sale price in button", "default": "#F4694A" },
+    { "type": "color", "id": "arrow_bg", "label": "Arrow background", "default": "#FFFFFF" },
+    { "type": "color", "id": "arrow_color", "label": "Arrow icon", "default": "#333333" },
+    { "type": "color", "id": "arrow_border", "label": "Arrow border", "default": "#E6E1E3" },
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 16, "max": 60, "step": 1, "unit": "px", "default": 30 },
+    { "type": "range", "id": "title_size", "label": "Card title size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "subtitle_size", "label": "Card subtitle size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "price_size", "label": "Price size", "min": 11, "max": 24, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 40 }
+  ],
+  "presets": [{ "name": "ED Featured collection" }]
+}
+{% endschema %}
