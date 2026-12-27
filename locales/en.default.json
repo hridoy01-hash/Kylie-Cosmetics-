@@ -47,6 +47,10 @@
   },
   "products": {
     "add_to_cart": "add to cart",
+    "add_to_bag": "add to bag",
+    "choose_options": "choose options",
+    "add_to_favorites": "Add {{ product }} to favorites",
+    "remove_from_favorites": "Remove {{ product }} from favorites",
     "adding": "adding...",
     "added": "added!",
     "sold_out": "sold out",
@@ -62,6 +66,12 @@
     "remove": "remove",
     "update": "update",
     "taxes": "Taxes and shipping calculated at checkout."
+  },
+  "wishlist": {
+    "title": "favorites",
+    "empty": "You haven't saved any favorites yet. Tap the heart on a product to save it here.",
+    "continue": "shop now",
+    "loading": "loading your favorites..."
   },
   "newsletter": {
     "success": "Thanks for signing up!",

@@ -53,6 +53,8 @@
         --ed-page-gutter: {{ settings.page_gutter }}px;
         --ed-radius: {{ settings.card_radius }}px;
         --ed-header-h: 110px;
+        --ed-heart: {{ settings.wishlist_heart_color }};
+        --ed-heart-fill: {{ settings.wishlist_heart_fill }};
       }
 
       *, *::before, *::after { box-sizing: border-box; }
@@ -194,6 +196,54 @@
           });
         });
       };
+
+      /* ---------- Favorites (wishlist) — stored in the browser ---------- */
+      EdTheme.wishlist = (function () {
+        var KEY = 'ed:wishlist';
+        function read() {
+          try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; }
+          catch (e) { return []; }
+        }
+        function write(list) {
+          try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+          sync();
+          document.dispatchEvent(new CustomEvent('ed:wishlist:change', { detail: { items: list } }));
+        }
+        function has(handle) { return read().indexOf(handle) > -1; }
+        function toggle(handle) {
+          var list = read();
+          var i = list.indexOf(handle);
+          if (i > -1) list.splice(i, 1); else list.unshift(handle);
+          write(list);
+          return i === -1;
+        }
+        function sync(root) {
+          var list = read();
+          (root || document).querySelectorAll('[data-ed-wish]').forEach(function (btn) {
+            var on = list.indexOf(btn.dataset.edWish) > -1;
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var label = on ? btn.dataset.labelRemove : btn.dataset.labelAdd;
+            if (label) btn.setAttribute('aria-label', label);
+          });
+          document.querySelectorAll('[data-ed-wishlist-count]').forEach(function (el) {
+            el.textContent = list.length;
+            el.hidden = list.length === 0;
+          });
+        }
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-ed-wish]');
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          var added = toggle(btn.dataset.edWish);
+          if (added) { btn.classList.remove('is-pop'); void btn.offsetWidth; btn.classList.add('is-pop'); }
+        });
+        window.addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { sync(); });
+        else sync();
+        return { read: read, has: has, toggle: toggle, sync: sync };
+      })();
     </script>
   </body>
 </html>

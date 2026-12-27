@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "main": {
+      "type": "ed-wishlist",
+      "settings": {
+        "heading": "favorites",
+        "button_label": "shop now",
+        "columns_desktop": 4,
+        "columns_mobile": 2,
+        "heading_size": 40,
+        "padding_top": 48,
+        "padding_bottom": 80,
+        "bg_color": "#FFFFFF",
+        "heading_color": "#333333",
+        "text_color": "#333333"
+      }
+    }
+  },
+  "order": ["main"]
+}

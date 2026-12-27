@@ -122,8 +122,10 @@
       {%- comment -%} RIGHT ICONS {%- endcomment -%}
       <div class="ed-header__right">
         {%- if section.settings.show_wishlist -%}
-          <a href="{{ section.settings.wishlist_url | default: '#' }}" class="ed-header__icon ed-header__wishlist" aria-label="{{ 'accessibility.wishlist' | t }}">
+          {%- assign wish_href = settings.wishlist_url | default: section.settings.wishlist_url | default: '#' -%}
+          <a href="{{ wish_href }}" class="ed-header__icon ed-header__wishlist" aria-label="{{ 'accessibility.wishlist' | t }}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>
+            <span class="ed-header__count" data-ed-wishlist-count hidden>0</span>
           </a>
         {%- endif -%}
         {%- if shop.customer_accounts_enabled and section.settings.show_account -%}
@@ -472,9 +474,11 @@
                               {%- endif -%}
                             </a>
                             {%- if b.show_wishlist -%}
-                              <a href="{{ b.wishlist_url | default: product.url }}" class="ed-dprod__wish" aria-label="{{ 'accessibility.wishlist' | t }}: {{ d_alt }}">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>
-                              </a>
+                              {%- assign d_wish_add = 'products.add_to_favorites' | t: product: product.title -%}
+                              {%- assign d_wish_remove = 'products.remove_from_favorites' | t: product: product.title -%}
+                              <button type="button" class="ed-dprod__wish" data-ed-wish="{{ product.handle }}" data-label-add="{{ d_wish_add | escape }}" data-label-remove="{{ d_wish_remove | escape }}" aria-pressed="false" aria-label="{{ d_wish_add | escape }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>
+                              </button>
                             {%- endif -%}
                           </div>
                           <a href="{{ product.url }}" class="ed-dprod__title">{{ product.title }}</a>
@@ -1012,7 +1016,10 @@
   .ed-dprod__media { position: relative; aspect-ratio: 1 / 0.84; background: var(--dp-img-bg); overflow: hidden; }
   .ed-dprod__img-link { display: block; width: 100%; height: 100%; }
   .ed-dprod__img { width: 100%; height: 100%; object-fit: cover; }
-  .ed-dprod__wish { position: absolute; right: 8px; bottom: 8px; display: inline-flex; padding: 4px; color: var(--dp-text); }
+  .ed-dprod__wish { position: absolute; right: 8px; bottom: 8px; display: inline-flex; padding: 4px; color: var(--ed-heart, #6A2C91); }
+  .ed-dprod__wish svg { fill: transparent; stroke: currentColor; stroke-width: 1.6; transition: fill .25s ease; }
+  .ed-dprod__wish.is-active svg { fill: var(--ed-heart-fill, #D4AF37); }
+  .ed-header__wishlist { position: relative; }
   .ed-dprod__title {
     display: -webkit-box;
     margin-top: 14px;

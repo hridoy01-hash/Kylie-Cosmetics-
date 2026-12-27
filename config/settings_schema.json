@@ -34,6 +34,36 @@
     ]
   },
   {
+    "name": "Product card",
+    "settings": [
+      { "type": "header", "content": "Reviews" },
+      { "type": "checkbox", "id": "card_show_rating", "label": "Show reviews", "default": true },
+      {
+        "type": "select", "id": "card_rating_source", "label": "Reviews source", "default": "judgeme",
+        "options": [
+          { "value": "judgeme", "label": "Judge.me star badge" },
+          { "value": "metafield", "label": "Shopify review metafields (any reviews app)" }
+        ],
+        "info": "Judge.me: turn on the Judge.me app embed in Theme settings > App embeds. Falls back to Shopify review metafields when Judge.me has no badge."
+      },
+      { "type": "header", "content": "Add to bag button" },
+      {
+        "type": "select", "id": "card_variant_action", "label": "Products with several variants", "default": "add",
+        "options": [
+          { "value": "add", "label": "Add the first available variant" },
+          { "value": "link", "label": "Go to product page to choose" }
+        ]
+      },
+      { "type": "checkbox", "id": "card_button_uppercase", "label": "Uppercase button text", "default": true },
+      { "type": "checkbox", "id": "card_hover_image", "label": "Show second image on hover", "default": true },
+      { "type": "header", "content": "Favorites (wishlist)" },
+      { "type": "checkbox", "id": "card_show_wishlist", "label": "Show heart icon on product cards", "default": true },
+      { "type": "url", "id": "wishlist_url", "label": "Favorites page", "info": "Create a page in Online Store > Pages, choose the template \"wishlist\", then select it here." },
+      { "type": "color", "id": "wishlist_heart_color", "label": "Heart outline", "default": "#6A2C91" },
+      { "type": "color", "id": "wishlist_heart_fill", "label": "Heart fill when saved", "default": "#D4AF37" }
+    ]
+  },
+  {
     "name": "Cart & free shipping",
     "settings": [
       { "type": "checkbox", "id": "cart_drawer_open_on_add", "label": "Open cart drawer when a product is added", "default": true },

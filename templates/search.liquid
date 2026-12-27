@@ -13,7 +13,7 @@
         {%- for item in search.results -%}
           <li>
             {%- if item.object_type == 'product' -%}
-              {% render 'ed-product-card', product: item, swatch_options: 'color,colour,shade', label_shades: 'shades', label_sizes: 'sizes', show_rating: true, show_quick_add: true, title_mode: 'variant', image_ratio: '1 / 1', lazy: true %}
+              {% render 'ed-product-card', product: item, swatch_options: 'color,colour,shade', label_shades: 'shades', label_sizes: 'sizes', image_ratio: '1 / 1', lazy: true %}
             {%- else -%}
               <a class="ed-search-page__item" href="{{ item.url }}">{{ item.title }}</a>
             {%- endif -%}

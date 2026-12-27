@@ -1,0 +1,22 @@
+{%- comment -%}
+  Renders one product card for the favorites page.
+  Loaded with the Section Rendering API: /products/{handle}?section_id=ed-wishlist-item
+{%- endcomment -%}
+{%- if product -%}
+  {% render 'ed-product-card',
+    product: product,
+    swatch_options: 'color,colour,shade',
+    label_shades: 'shades',
+    label_sizes: 'sizes',
+    image_ratio: '1 / 1',
+    lazy: false
+  %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Favorites item",
+  "tag": "div",
+  "settings": []
+}
+{% endschema %}
