@@ -23,6 +23,10 @@
     "cart_drawer_open_on_add": true,
     "free_shipping_enable": true,
     "free_shipping_threshold": 115,
+    "free_gift_enable": true,
+    "free_gift_products": [
+      "sample"
+    ],
     "content_for_index": []
   },
   "presets": {
