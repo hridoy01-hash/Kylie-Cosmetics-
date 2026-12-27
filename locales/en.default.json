@@ -20,7 +20,9 @@
     "increase_quantity": "Increase quantity",
     "quantity": "Quantity",
     "rating": "Rated {{ rating }} out of 5",
-    "shop_product": "Shop {{ product }}"
+    "shop_product": "Shop {{ product }}",
+    "toggle_section": "Show or hide {{ title }}",
+    "country_language": "Country and language"
   },
   "general": {
     "search_placeholder": "search products",
@@ -75,7 +77,9 @@
   },
   "newsletter": {
     "success": "Thanks for signing up!",
-    "email_label": "Email address"
+    "email_label": "Email address",
+    "phone_label": "Phone number",
+    "subscribe": "Subscribe"
   },
   "blogs": {
     "read_more": "read more",

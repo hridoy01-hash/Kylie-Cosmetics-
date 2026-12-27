@@ -1,99 +1,461 @@
 {%- comment -%}
-  ED Footer — social icons, main link row, legal link row, copyright.
+  ED Footer
+  Desktop: left panel (newsletter + logo) | right panel (link columns, image, social icons, country selector, legal links).
+  Mobile:  image → newsletter → accordion columns (+/−) → social rows → country selector → legal links.
+  Blocks: column (heading, text, menu), image, social (heading + links).
 {%- endcomment -%}
 
-{%- assign s = section.settings -%}
+{%- liquid
+  assign s = section.settings
+  assign image_block = section.blocks | where: 'type', 'image' | first
+  assign social_blocks = section.blocks | where: 'type', 'social'
+  assign socials = 'tiktok,instagram,facebook,twitter,youtube,pinterest' | split: ','
+  assign logo_text = s.logo_text | default: shop.name
+  assign news_form_id = 'EdFooterNews-' | append: section.id
+  assign loc_form_id = 'EdFooterLoc-' | append: section.id
+-%}
 
 {% style %}
-  #shopify-section-{{ section.id }} .ed-footer {
+  #shopify-section-{{ section.id }} .ed-ft {
     --ft-bg: {{ s.bg_color }};
+    --ft-panel-bg: {{ s.panel_bg }};
     --ft-text: {{ s.text_color }};
-    --ft-pt: {{ s.padding_top }}px;
-    --ft-pb: {{ s.padding_bottom }}px;
-    --ft-icon: {{ s.icon_size }}px;
-    --ft-icon-gap: {{ s.icon_gap }}px;
+    --ft-field-border: {{ s.field_border }};
+    --ft-divider: {{ s.divider_color }};
+    --ft-panel-w: {{ s.panel_width }}%;
+    --ft-img-w: {{ s.image_width }}px;
+    --ft-col-gap: {{ s.column_gap }}px;
+    --ft-heading-size: {{ s.heading_size }}px;
+    --ft-text-size: {{ s.text_size }}px;
     --ft-link-size: {{ s.link_size }}px;
     --ft-legal-size: {{ s.legal_size }}px;
-    --ft-copy-size: {{ s.copyright_size }}px;
+    --ft-logo-size: {{ s.logo_size }}px;
+    --ft-logo-spacing: {{ s.logo_spacing | divided_by: 100.0 }}em;
+    --ft-logo-w: {{ s.logo_width }}px;
+    --ft-pt: {{ s.padding_top }}px;
+    --ft-pb: {{ s.padding_bottom }}px;
+    {%- if s.heading_font == 'heading' -%}
+      --ft-heading-font: var(--ed-font-heading);
+      --ft-heading-weight: var(--ed-font-heading-weight);
+    {%- else -%}
+      --ft-heading-font: var(--ed-font-body);
+      --ft-heading-weight: 700;
+    {%- endif -%}
   }
 {% endstyle %}
 
-<footer class="ed-footer" role="contentinfo">
-  {%- liquid
-    assign socials = 'facebook,instagram,twitter,tiktok,youtube,pinterest' | split: ','
-    assign has_social = false
-    for name in socials
-      assign key = 'social_' | append: name
-      if s[key] != blank
-        assign has_social = true
-      endif
-    endfor
-  -%}
+{%- capture image_html -%}
+  {%- if image_block -%}
+    {%- assign ft_img_alt = image_block.settings.image.alt | default: shop.name | escape -%}
+    {%- if image_block.settings.link != blank -%}<a href="{{ image_block.settings.link }}" class="ed-ft__img-link">{%- endif -%}
+    {%- if image_block.settings.image != blank -%}
+      {{ image_block.settings.image | image_url: width: 900 | image_tag:
+        class: 'ed-ft__img-el',
+        widths: '400, 600, 900',
+        sizes: '(min-width: 990px) 360px, 100vw',
+        loading: 'lazy',
+        alt: ft_img_alt
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'ed-placeholder ed-ft__img-el' }}
+    {%- endif -%}
+    {%- if image_block.settings.link != blank -%}</a>{%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
 
-  {%- if has_social -%}
-    <ul class="ed-footer__social" role="list">
-      {%- for name in socials -%}
-        {%- assign key = 'social_' | append: name -%}
-        {%- if s[key] != blank -%}
-          <li>
-            <a href="{{ s[key] }}" class="ed-footer__social-link" target="_blank" rel="noopener" aria-label="{{ name | capitalize }}">
-              {%- case name -%}
-                {%- when 'facebook' -%}
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21.5v-8.2h2.8l.4-3.2h-3.2V8c0-.9.3-1.6 1.6-1.6h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8v8.2h3.4Z"/></svg>
-                {%- when 'instagram' -%}
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg>
-                {%- when 'twitter' -%}
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 5.9c-.7.3-1.5.5-2.4.6.9-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1a4.1 4.1 0 0 0-7 3.7A11.6 11.6 0 0 1 3.4 4.6a4.1 4.1 0 0 0 1.3 5.5c-.7 0-1.3-.2-1.9-.5 0 2 1.4 3.7 3.3 4.1-.6.2-1.2.2-1.9.1a4.1 4.1 0 0 0 3.8 2.8A8.2 8.2 0 0 1 2 18.3 11.6 11.6 0 0 0 8.3 20c7.5 0 11.7-6.3 11.7-11.7v-.5c.8-.6 1.5-1.3 2-2Z"/></svg>
-                {%- when 'tiktok' -%}
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.6-.3-3.9-1.1v5.6c0 6.9-7.6 9.1-10.6 4.1-2-3.2-.8-8.8 5.5-9v2.7c-.5.1-1 .2-1.4.4-1.4.5-2.2 1.4-2 3 .4 3.1 6.1 4 5.6-2V3h2.9Z"/></svg>
-                {%- when 'youtube' -%}
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg>
-                {%- when 'pinterest' -%}
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.6-1.8-4.4-4.5-4.4-3 0-4.8 2.3-4.8 4.6 0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.4-.6-2.2-2.6-2.2-4.2 0-3.4 2.5-6.6 7.2-6.6 3.8 0 6.7 2.7 6.7 6.3 0 3.7-2.4 6.8-5.6 6.8-1.1 0-2.2-.6-2.5-1.3l-.7 2.6c-.2 1-.9 2.2-1.4 2.9A10 10 0 1 0 12 2Z"/></svg>
-              {%- endcase -%}
-            </a>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-    </ul>
+{%- capture social_icons -%}
+  {%- for b in social_blocks -%}
+    {%- assign bs = b.settings -%}
+    <div class="ed-ft__social-row" {{ b.shopify_attributes }}>
+      {%- if bs.heading != blank -%}<p class="ed-ft__social-heading">{{ bs.heading | escape }}</p>{%- endif -%}
+      <ul class="ed-ft__social-list" role="list">
+        {%- for name in socials -%}
+          {%- assign key = 'social_' | append: name -%}
+          {%- if bs[key] != blank -%}
+            <li>
+              <a href="{{ bs[key] }}" class="ed-ft__social-link" target="_blank" rel="noopener" aria-label="{{ bs.heading | default: shop.name | escape }} – {{ name | capitalize }}">
+                {%- render 'ed-social-icon', name: name -%}
+              </a>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+
+<footer class="ed-ft" role="contentinfo" data-ed-footer>
+  {%- if image_block and image_block.settings.show_mobile -%}
+    <div class="ed-ft__img ed-ft__img--mobile">{{ image_html }}</div>
   {%- endif -%}
 
-  {%- if s.menu != blank -%}
-    <ul class="ed-footer__links" role="list">
-      {%- for link in s.menu.links -%}
-        <li><a href="{{ link.url }}" class="ed-footer__link">{{ link.title }}</a></li>
-      {%- endfor -%}
-    </ul>
-  {%- endif -%}
+  {%- comment -%} LEFT PANEL {%- endcomment -%}
+  <div class="ed-ft__panel">
+    {%- if s.show_newsletter -%}
+      <div class="ed-ft__news">
+        {%- if s.news_heading != blank -%}<h2 class="ed-ft__heading">{{ s.news_heading | escape }}</h2>{%- endif -%}
+        {%- if s.news_text != blank -%}<div class="ed-ft__news-text">{{ s.news_text }}</div>{%- endif -%}
 
-  {%- if s.legal_menu != blank -%}
-    <ul class="ed-footer__legal" role="list">
-      {%- for link in s.legal_menu.links -%}
-        <li><a href="{{ link.url }}" class="ed-footer__legal-link">{{ link.title }}</a></li>
-      {%- endfor -%}
-    </ul>
-  {%- endif -%}
+        {%- form 'customer', id: news_form_id, class: 'ed-ft__news-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="ed-ft__news-msg" role="status" tabindex="-1" autofocus>{% if s.success_message != blank %}{{ s.success_message | escape }}{% else %}{{ 'newsletter.success' | t }}{% endif %}</p>
+          {%- else -%}
+            <div class="ed-ft__field">
+              <label class="ed-visually-hidden" for="{{ news_form_id }}-email">{{ 'newsletter.email_label' | t }}</label>
+              <input
+                id="{{ news_form_id }}-email"
+                type="email"
+                name="contact[email]"
+                value="{{ form.email }}"
+                placeholder="{{ s.email_placeholder | escape }}"
+                autocomplete="email"
+                autocapitalize="off"
+                autocorrect="off"
+                required
+                {% if form.errors %}aria-invalid="true" aria-describedby="{{ news_form_id }}-error"{% endif %}
+              >
+              <button type="submit" class="ed-ft__field-btn" aria-label="{{ 'newsletter.subscribe' | t }}">
+                <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 7h16.5M10.5 1l6 6-6 6"/></svg>
+              </button>
+            </div>
+            {%- if s.show_phone -%}
+              <div class="ed-ft__field">
+                <label class="ed-visually-hidden" for="{{ news_form_id }}-phone">{{ 'newsletter.phone_label' | t }}</label>
+                <input
+                  id="{{ news_form_id }}-phone"
+                  type="tel"
+                  name="contact[phone]"
+                  placeholder="{{ s.phone_placeholder | escape }}"
+                  autocomplete="tel"
+                >
+                <button type="submit" class="ed-ft__field-btn" aria-label="{{ 'newsletter.subscribe' | t }}">
+                  <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 7h16.5M10.5 1l6 6-6 6"/></svg>
+                </button>
+              </div>
+            {%- endif -%}
+            {%- if form.errors -%}
+              <p class="ed-ft__news-msg ed-ft__news-msg--err" id="{{ news_form_id }}-error">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
 
-  <p class="ed-footer__copy">
-    &copy; {{ 'now' | date: '%Y' }} {{ s.copyright_text | default: shop.name }}
-    {%- if s.show_powered_by %} &middot; {{ powered_by_link }}{% endif -%}
-  </p>
+        {%- if s.news_terms != blank -%}<div class="ed-ft__terms">{{ s.news_terms }}</div>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="ed-ft__logo">
+      {%- if s.logo_image != blank -%}
+        {%- assign logo_alt = s.logo_image.alt | default: shop.name | escape -%}
+        <a href="{{ routes.root_url }}" class="ed-ft__logo-link">
+          {{ s.logo_image | image_url: width: 600 | image_tag: class: 'ed-ft__logo-img', loading: 'lazy', alt: logo_alt, widths: '200, 400, 600' }}
+        </a>
+      {%- else -%}
+        <a href="{{ routes.root_url }}" class="ed-ft__logo-link ed-ft__logo-text">{{ logo_text | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} RIGHT PANEL {%- endcomment -%}
+  <div class="ed-ft__main">
+    <div class="ed-ft__top">
+      <div class="ed-ft__cols">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'column' -%}
+            {%- assign bs = block.settings -%}
+            {%- assign col_id = 'EdFtCol-' | append: block.id -%}
+            {%- assign col_title = bs.heading | escape -%}
+            <div class="ed-ft__col" data-ed-ft-col {{ block.shopify_attributes }}>
+              <h2 class="ed-ft__col-heading">
+                <button type="button" class="ed-ft__col-toggle" aria-expanded="false" aria-controls="{{ col_id }}" data-ed-ft-toggle>
+                  <span>{{ col_title }}</span>
+                  <span class="ed-ft__col-icon" aria-hidden="true"></span>
+                </button>
+              </h2>
+              <div class="ed-ft__col-body" id="{{ col_id }}">
+                {%- if bs.text != blank -%}<div class="ed-ft__col-text">{{ bs.text }}</div>{%- endif -%}
+                {%- if bs.menu.links.size > 0 -%}
+                  <ul class="ed-ft__links" role="list">
+                    {%- for link in bs.menu.links -%}
+                      <li><a href="{{ link.url }}" class="ed-ft__link">{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if image_block -%}
+        <div class="ed-ft__img ed-ft__img--desktop" {{ image_block.shopify_attributes }}>{{ image_html }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if social_blocks.size > 0 -%}
+      <div class="ed-ft__social">{{ social_icons }}</div>
+    {%- endif -%}
+
+    <div class="ed-ft__bottom">
+      {%- if s.show_localization and localization.available_countries.size > 0 -%}
+        {%- form 'localization', id: loc_form_id, class: 'ed-ft__loc-form' -%}
+          <details class="ed-ft__loc" data-ed-ft-loc>
+            <summary class="ed-ft__loc-toggle" aria-label="{{ 'accessibility.country_language' | t }}">
+              <span class="ed-ft__flag" style="background-image: url({{ localization.country | image_url: width: 40 }});" aria-hidden="true"></span>
+              <span>{{ localization.country.name }}{% if localization.available_languages.size > 0 %} | {{ localization.language.endonym_name | capitalize }}{% endif %}</span>
+              <svg class="ed-ft__chev" width="11" height="7" viewBox="0 0 11 7" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m1 1 4.5 4.5L10 1"/></svg>
+            </summary>
+            <div class="ed-ft__loc-panel">
+              <label class="ed-ft__loc-label" for="{{ loc_form_id }}-country">{{ 'accessibility.country' | t }}</label>
+              <select id="{{ loc_form_id }}-country" name="country_code" class="ed-ft__select" onchange="this.form.submit()">
+                {%- for country in localization.available_countries -%}
+                  <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                    {{- country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol -}})
+                  </option>
+                {%- endfor -%}
+              </select>
+              {%- if localization.available_languages.size > 1 -%}
+                <label class="ed-ft__loc-label" for="{{ loc_form_id }}-lang">{{ 'accessibility.language' | t }}</label>
+                <select id="{{ loc_form_id }}-lang" name="language_code" class="ed-ft__select" onchange="this.form.submit()">
+                  {%- for language in localization.available_languages -%}
+                    <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+                      {{- language.endonym_name | capitalize -}}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              {%- endif -%}
+            </div>
+          </details>
+        {%- endform -%}
+      {%- endif -%}
+
+      {%- if s.legal_menu.links.size > 0 -%}
+        <ul class="ed-ft__legal" role="list">
+          {%- for link in s.legal_menu.links -%}
+            <li><a href="{{ link.url }}" class="ed-ft__legal-link">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
 </footer>
 
 {% stylesheet %}
-  .ed-footer { background: var(--ft-bg); color: var(--ft-text); padding: var(--ft-pt) 20px var(--ft-pb); text-align: center; }
-  .ed-footer__social { display: flex; justify-content: center; gap: var(--ft-icon-gap); margin-bottom: 40px; }
-  .ed-footer__social-link { display: inline-flex; width: var(--ft-icon); height: var(--ft-icon); transition: opacity .2s ease; }
-  .ed-footer__social-link svg { width: 100%; height: 100%; }
-  .ed-footer__social-link:hover { opacity: .6; }
-  .ed-footer__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-bottom: 34px; }
-  .ed-footer__link { font-size: var(--ft-link-size); text-transform: lowercase; }
-  .ed-footer__link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .ed-footer__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-bottom: 8px; }
-  .ed-footer__legal-link { font-size: var(--ft-legal-size); text-decoration: underline; text-underline-offset: 2px; text-transform: lowercase; }
-  .ed-footer__copy { font-size: var(--ft-copy-size); text-transform: lowercase; }
-  .ed-footer__copy a { text-decoration: underline; }
+  .ed-ft {
+    display: grid;
+    grid-template-columns: var(--ft-panel-w) minmax(0, 1fr);
+    background: var(--ft-bg);
+    color: var(--ft-text);
+    font-size: var(--ft-text-size);
+    line-height: 1.45;
+  }
+  .ed-ft a { color: inherit; }
+  .ed-ft__heading,
+  .ed-ft__col-heading,
+  .ed-ft__social-heading {
+    margin: 0;
+    font-family: var(--ft-heading-font);
+    font-weight: var(--ft-heading-weight);
+    font-size: var(--ft-heading-size);
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  /* Left panel */
+  .ed-ft__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: var(--ft-pt) 40px var(--ft-pb);
+    background: var(--ft-panel-bg);
+  }
+  .ed-ft__news-text { margin: 18px 0 20px; }
+  .ed-ft__news-text p { margin: 0; }
+  .ed-ft__news-form { display: grid; gap: 15px; }
+  .ed-ft__field {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    border: 1px solid var(--ft-field-border);
+    border-radius: 3px;
+    transition: box-shadow .2s ease;
+  }
+  .ed-ft__field:focus-within { box-shadow: 0 0 0 1px var(--ft-field-border); }
+  .ed-ft__field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 20px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: 0;
+  }
+  .ed-ft__field input::placeholder { color: inherit; opacity: 1; }
+  .ed-ft__field-btn { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 100%; color: inherit; }
+  .ed-ft__field-btn svg { transition: transform .2s ease; }
+  .ed-ft__field-btn:hover svg { transform: translateX(3px); }
+  .ed-ft__news-msg { margin: 0; }
+  .ed-ft__news-msg--err { color: #ff8a80; }
+  .ed-ft__terms { margin-top: 26px; font-size: calc(var(--ft-text-size) - 1px); line-height: 1.5; opacity: .9; }
+  .ed-ft__terms p { margin: 0; }
+  .ed-ft__terms a { text-decoration: underline; }
+  .ed-ft__logo { margin-top: auto; }
+  .ed-ft__logo-link { display: inline-block; }
+  .ed-ft__logo-img { display: block; width: var(--ft-logo-w); max-width: 100%; height: auto; }
+  .ed-ft__logo-text {
+    font-size: var(--ft-logo-size);
+    line-height: 1;
+    letter-spacing: var(--ft-logo-spacing);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Right panel */
+  .ed-ft__main { display: flex; flex-direction: column; min-width: 0; padding: var(--ft-pt) 40px var(--ft-pb); }
+  .ed-ft__top { display: flex; gap: var(--ft-col-gap); }
+  .ed-ft__cols { flex: 1; display: flex; gap: var(--ft-col-gap); min-width: 0; }
+  .ed-ft__col { flex: 1 1 0; min-width: 0; }
+  .ed-ft__col-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; color: inherit; font: inherit; text-align: left; text-transform: inherit; cursor: default; }
+  .ed-ft__col-icon { display: none; }
+  .ed-ft__col-body { padding-top: 18px; }
+  .ed-ft__col-text { margin-bottom: 26px; }
+  .ed-ft__col-text p { margin: 0 0 1em; }
+  .ed-ft__col-text p:last-child { margin: 0; }
+  .ed-ft__links { display: grid; gap: 19px; margin: 0; padding: 0; list-style: none; font-size: var(--ft-link-size); }
+  .ed-ft__link:hover, .ed-ft__legal-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ed-ft__img--desktop { flex: 0 0 var(--ft-img-w); }
+  .ed-ft__img--mobile { display: none; }
+  .ed-ft__img-link { display: block; }
+  .ed-ft__img-el { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+
+  .ed-ft__social { display: grid; gap: 14px; margin-top: 40px; }
+  .ed-ft__social-row { display: flex; align-items: center; gap: 20px; }
+  .ed-ft__social-heading { display: none; }
+  .ed-ft__social-list { display: flex; align-items: center; gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .ed-ft__social-link { display: inline-flex; width: 18px; height: 18px; transition: opacity .2s ease; }
+  .ed-ft__social-link:hover { opacity: .7; }
+  .ed-ft__social-link svg { width: 100%; height: 100%; }
+
+  .ed-ft__bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-top: auto; padding-top: 48px; }
+  .ed-ft__loc-form { position: relative; }
+  .ed-ft__loc-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ft-legal-size); font-weight: 600; list-style: none; cursor: pointer; }
+  .ed-ft__loc-toggle::-webkit-details-marker { display: none; }
+  .ed-ft__flag { display: inline-block; width: 20px; height: 14px; background-size: cover; background-position: center; border-radius: 1px; }
+  .ed-ft__chev { transition: transform .2s ease; }
+  .ed-ft__loc[open] .ed-ft__chev { transform: rotate(180deg); }
+  .ed-ft__loc-panel {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 10px);
+    z-index: 5;
+    display: grid;
+    gap: 6px;
+    width: 280px;
+    padding: 16px;
+    border-radius: 4px;
+    background: #fff;
+    color: #111;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  }
+  .ed-ft__loc-label { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+  .ed-ft__select { width: 100%; height: 40px; margin-bottom: 6px; padding: 0 10px; border: 1px solid #999; border-radius: 2px; background: #fff; color: #111; font-size: 14px; }
+  .ed-ft__legal { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 20px; margin: 0; padding: 0; list-style: none; font-size: var(--ft-legal-size); font-weight: 600; }
+
+  @media (max-width: 1199px) and (min-width: 990px) {
+    .ed-ft__panel, .ed-ft__main { padding-left: 28px; padding-right: 28px; }
+    .ed-ft__img--desktop { flex-basis: calc(var(--ft-img-w) * .7); }
+  }
+
+  /* Mobile + tablet */
+  @media (max-width: 989px) {
+    .ed-ft { display: block; padding: 20px 14px var(--ft-pb); }
+    .ed-ft__img--desktop { display: none; }
+    .ed-ft__img--mobile { display: block; margin-bottom: 40px; }
+    .ed-ft__img--mobile .ed-ft__img-el { aspect-ratio: 16 / 9.4; }
+    .ed-ft__panel { gap: 0; padding: 0; background: transparent; }
+    .ed-ft__logo { display: none; }
+    .ed-ft__main { padding: 0; }
+    .ed-ft__news { margin-bottom: 40px; }
+    .ed-ft__news-text { margin: 14px 0 26px; }
+    .ed-ft__news-form { gap: 15px; }
+
+    .ed-ft__top, .ed-ft__cols { display: block; }
+    .ed-ft__col { border-top: 1px solid var(--ft-divider); }
+    .ed-ft__col-toggle { min-height: 60px; cursor: pointer; }
+    .ed-ft__col-icon { position: relative; display: block; width: 14px; height: 14px; flex: 0 0 14px; }
+    .ed-ft__col-icon::before, .ed-ft__col-icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; background: currentColor; transform: translateY(-50%); transition: transform .25s ease; }
+    .ed-ft__col-icon::after { transform: translateY(-50%) rotate(90deg); }
+    .ed-ft__col.is-open .ed-ft__col-icon::after { transform: translateY(-50%) rotate(0deg); }
+    .ed-ft__col-body { display: none; padding: 0 0 22px; }
+    .ed-ft__col.is-open .ed-ft__col-body { display: block; }
+    .ed-ft__links { gap: 16px; }
+
+    .ed-ft__social { gap: 0; margin-top: 0; }
+    .ed-ft__social-row { justify-content: space-between; min-height: 58px; padding: 10px 0; border-top: 1px solid var(--ft-divider); }
+    .ed-ft__social-heading { display: block; }
+    .ed-ft__social-list { gap: 16px; }
+
+    .ed-ft__bottom { flex-direction: column; justify-content: center; gap: 40px; margin-top: 0; padding-top: 40px; }
+    .ed-ft__loc-panel { left: 50%; transform: translateX(-50%); width: min(300px, 90vw); }
+    .ed-ft__legal { justify-content: center; }
+  }
 {% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var mq = window.matchMedia('(max-width: 989px)');
+
+    function setup(root) {
+      if (!root || root.dataset.edFtReady) return;
+      root.dataset.edFtReady = '1';
+      var cols = root.querySelectorAll('[data-ed-ft-col]');
+
+      function apply() {
+        cols.forEach(function (col) {
+          var btn = col.querySelector('[data-ed-ft-toggle]');
+          if (mq.matches) {
+            btn.removeAttribute('tabindex');
+            btn.removeAttribute('aria-hidden');
+            btn.setAttribute('aria-expanded', col.classList.contains('is-open') ? 'true' : 'false');
+          } else {
+            // Desktop: columns always open, heading acts as plain text
+            btn.setAttribute('tabindex', '-1');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      }
+
+      cols.forEach(function (col) {
+        var btn = col.querySelector('[data-ed-ft-toggle]');
+        btn.addEventListener('click', function () {
+          if (!mq.matches) return;
+          var open = col.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      });
+
+      var loc = root.querySelector('[data-ed-ft-loc]');
+      if (loc) {
+        document.addEventListener('click', function (e) { if (loc.open && !loc.contains(e.target)) loc.open = false; });
+        loc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { loc.open = false; loc.querySelector('summary').focus(); } });
+      }
+
+      if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
+      apply();
+    }
+
+    function boot() { document.querySelectorAll('[data-ed-footer]').forEach(setup); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+    document.addEventListener('shopify:block:select', function (e) {
+      var col = e.target.closest && e.target.closest('[data-ed-ft-col]');
+      if (col && mq.matches) { col.classList.add('is-open'); col.querySelector('[data-ed-ft-toggle]').setAttribute('aria-expanded', 'true'); }
+    });
+  })();
+{% endjavascript %}
 
 {% schema %}
 {
@@ -101,30 +463,80 @@
   "tag": "div",
   "class": "ed-footer-section",
   "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 8,
   "settings": [
-    { "type": "header", "content": "Social links" },
-    { "type": "url", "id": "social_facebook", "label": "Facebook" },
-    { "type": "url", "id": "social_instagram", "label": "Instagram" },
-    { "type": "url", "id": "social_twitter", "label": "X / Twitter" },
-    { "type": "url", "id": "social_tiktok", "label": "TikTok" },
-    { "type": "url", "id": "social_youtube", "label": "YouTube" },
-    { "type": "url", "id": "social_pinterest", "label": "Pinterest" },
-    { "type": "range", "id": "icon_size", "label": "Icon size", "min": 14, "max": 40, "step": 1, "unit": "px", "default": 22 },
-    { "type": "range", "id": "icon_gap", "label": "Icon spacing", "min": 8, "max": 60, "step": 1, "unit": "px", "default": 30 },
-    { "type": "header", "content": "Menus" },
-    { "type": "link_list", "id": "menu", "label": "Main links", "default": "footer" },
-    { "type": "link_list", "id": "legal_menu", "label": "Legal links" },
-    { "type": "range", "id": "link_size", "label": "Main link size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 13 },
-    { "type": "range", "id": "legal_size", "label": "Legal link size", "min": 9, "max": 16, "step": 1, "unit": "px", "default": 11 },
-    { "type": "header", "content": "Copyright" },
-    { "type": "text", "id": "copyright_text", "label": "Copyright name", "info": "Defaults to store name." },
-    { "type": "range", "id": "copyright_size", "label": "Copyright size", "min": 8, "max": 16, "step": 1, "unit": "px", "default": 10 },
-    { "type": "checkbox", "id": "show_powered_by", "label": "Show 'Powered by Shopify'", "default": false },
-    { "type": "header", "content": "Colors & spacing" },
-    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F8F1F3" },
-    { "type": "color", "id": "text_color", "label": "Text", "default": "#333333" },
-    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 30 },
-    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 30 }
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter", "default": true },
+    { "type": "text", "id": "news_heading", "label": "Heading", "default": "Stay in the know" },
+    { "type": "richtext", "id": "news_text", "label": "Text", "default": "<p>New launches, offers and beauty news, straight to your inbox.</p>" },
+    { "type": "text", "id": "email_placeholder", "label": "Email placeholder", "default": "Email address" },
+    { "type": "checkbox", "id": "show_phone", "label": "Show phone field", "default": true, "info": "The phone number is sent with the email sign-up. For SMS marketing, connect an SMS app." },
+    { "type": "text", "id": "phone_placeholder", "label": "Phone placeholder", "default": "Phone number" },
+    { "type": "richtext", "id": "news_terms", "label": "Consent text", "default": "<p>By subscribing you agree to receive marketing messages. Consent is not a condition of any purchase. View our <a href=\"/policies/terms-of-service\">Terms</a> and <a href=\"/policies/privacy-policy\">Privacy Policy</a>. You can unsubscribe at any time.</p>" },
+    { "type": "text", "id": "success_message", "label": "Success message" },
+    { "type": "header", "content": "Logo" },
+    { "type": "image_picker", "id": "logo_image", "label": "Logo image", "info": "Shown at the bottom of the left panel on desktop. Leave empty to use the logo text." },
+    { "type": "range", "id": "logo_width", "label": "Logo image width", "min": 100, "max": 500, "step": 10, "unit": "px", "default": 330 },
+    { "type": "text", "id": "logo_text", "label": "Logo text", "info": "Defaults to the store name." },
+    { "type": "range", "id": "logo_size", "label": "Logo text size", "min": 14, "max": 60, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "logo_spacing", "label": "Logo letter spacing", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
+    { "type": "header", "content": "Bottom row" },
+    { "type": "checkbox", "id": "show_localization", "label": "Show country / language selector", "default": true, "info": "Countries come from Settings > Markets." },
+    { "type": "link_list", "id": "legal_menu", "label": "Legal links menu" },
+    { "type": "header", "content": "Typography" },
+    { "type": "select", "id": "heading_font", "label": "Heading font", "default": "body", "options": [{ "value": "body", "label": "Body font, bold" }, { "value": "heading", "label": "Heading font" }] },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 12, "max": 30, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 10, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "link_size", "label": "Link size", "min": 10, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "legal_size", "label": "Bottom row text size", "min": 10, "max": 16, "step": 1, "unit": "px", "default": 12 },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "panel_width", "label": "Left panel width (desktop)", "min": 20, "max": 50, "step": 1, "unit": "%", "default": 33 },
+    { "type": "range", "id": "image_width", "label": "Image width (desktop)", "min": 200, "max": 480, "step": 4, "unit": "px", "default": 356 },
+    { "type": "range", "id": "column_gap", "label": "Column spacing", "min": 10, "max": 100, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "panel_bg", "label": "Left panel background (desktop)", "default": "#2D2928" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" },
+    { "type": "color", "id": "field_border", "label": "Field border", "default": "#FFFFFF" },
+    { "type": "color", "id": "divider_color", "label": "Divider lines (mobile)", "default": "#5A5A5A" }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Link column",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Customer service" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 1,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "checkbox", "id": "show_mobile", "label": "Show at top on mobile", "default": true }
+      ]
+    },
+    {
+      "type": "social",
+      "name": "Social links",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading (mobile)", "default": "Follow us" },
+        { "type": "url", "id": "social_tiktok", "label": "TikTok" },
+        { "type": "url", "id": "social_instagram", "label": "Instagram" },
+        { "type": "url", "id": "social_facebook", "label": "Facebook" },
+        { "type": "url", "id": "social_twitter", "label": "X / Twitter" },
+        { "type": "url", "id": "social_youtube", "label": "YouTube" },
+        { "type": "url", "id": "social_pinterest", "label": "Pinterest" }
+      ]
+    }
   ]
 }
 {% endschema %}

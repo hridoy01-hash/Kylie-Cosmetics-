@@ -2,20 +2,51 @@
   "type": "footer",
   "name": "Footer group",
   "sections": {
-    "newsletter": {
-      "type": "ed-newsletter",
-      "settings": {}
-    },
     "footer": {
       "type": "ed-footer",
+      "blocks": {
+        "col_service": {
+          "type": "column",
+          "settings": {
+            "heading": "Customer service",
+            "text": "<p>Questions about an order, shade or product? Our team is happy to help.</p>",
+            "menu": "footer"
+          }
+        },
+        "col_about": {
+          "type": "column",
+          "settings": {
+            "heading": "About",
+            "text": "<p>Beauty made for every skin tone, type and texture.</p>",
+            "menu": "main-menu"
+          }
+        },
+        "image": {
+          "type": "image",
+          "settings": {
+            "show_mobile": true
+          }
+        },
+        "social": {
+          "type": "social",
+          "settings": {
+            "heading": "Follow us",
+            "social_tiktok": "https://tiktok.com",
+            "social_instagram": "https://instagram.com",
+            "social_facebook": "https://facebook.com",
+            "social_twitter": "https://x.com",
+            "social_youtube": "https://youtube.com"
+          }
+        }
+      },
+      "block_order": ["col_service", "col_about", "image", "social"],
       "settings": {
-        "menu": "footer",
-        "social_facebook": "https://facebook.com",
-        "social_instagram": "https://instagram.com",
-        "social_twitter": "https://x.com",
-        "social_tiktok": "https://tiktok.com"
+        "show_newsletter": true,
+        "show_phone": true,
+        "show_localization": true,
+        "legal_menu": "footer"
       }
     }
   },
-  "order": ["newsletter", "footer"]
+  "order": ["footer"]
 }
