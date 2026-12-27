@@ -17,6 +17,9 @@
     position: {% if section.settings.sticky %}sticky{% else %}relative{% endif %};
     top: 0;
     z-index: 40;
+  }
+  html.ed-menu-open #shopify-section-{{ section.id }} {
+    z-index: 200;
     {%- if is_transparent %}
       margin-bottom: calc(var(--ed-header-h, 110px) * -1);
     {%- endif %}
@@ -919,9 +922,9 @@
   }
 
   /* Drawer */
-  .ed-drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; }
+  .ed-drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; transition: visibility 0s linear .45s; }
   .ed-drawer::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .35); opacity: 0; transition: opacity .3s ease; }
-  .ed-drawer.is-open { visibility: visible; pointer-events: auto; }
+  .ed-drawer.is-open { visibility: visible; pointer-events: auto; transition: visibility 0s; }
   .ed-drawer.is-open::before { opacity: 1; }
   .ed-drawer__panel {
     position: absolute;
@@ -937,8 +940,11 @@
     transition: transform .4s cubic-bezier(.22, .8, .24, 1);
   }
   .ed-drawer.is-open .ed-drawer__panel { transform: none; }
-  .ed-drawer__head { flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 18px 20px 18px; }
-  .ed-drawer__close { display: inline-flex; color: inherit; }
+  .ed-drawer__head { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; min-height: 58px; padding: 10px 14px; }
+  .ed-drawer__close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -6px; color: inherit; }
+  @media (max-width: 749px) {
+    .ed-drawer__panel { width: 100vw; }
+  }
   .ed-drawer__scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 
   /* Promo cards */
@@ -1363,6 +1369,9 @@
 
       toggleDrawer(open) {
         if (!this.drawer) return;
+        clearTimeout(this.drawerTimer);
+        if (open) document.documentElement.classList.add('ed-menu-open');
+        else this.drawerTimer = setTimeout(() => document.documentElement.classList.remove('ed-menu-open'), 450);
         this.drawer.classList.toggle('is-open', open);
         this.drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
         this.burger?.setAttribute('aria-expanded', open ? 'true' : 'false');

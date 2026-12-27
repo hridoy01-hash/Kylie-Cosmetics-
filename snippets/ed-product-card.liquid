@@ -79,7 +79,7 @@
   assign wish_remove = 'products.remove_from_favorites' | t: product: product.title
 -%}
 
-<ed-product-card class="ed-card{% if settings.card_show_wishlist %} ed-card--wish{% endif %}" data-product-id="{{ product.id }}" style="--card-ratio: {{ image_ratio | default: '1 / 1' }};">
+<ed-product-card class="ed-card{% if settings.card_show_wishlist %} ed-card--wish{% endif %}{% if show_quick_add %} ed-card--quick{% endif %}" data-product-id="{{ product.id }}" style="--card-ratio: {{ image_ratio | default: '1 / 1' }};">
   <div class="ed-card__media">
   <a href="{{ current_variant.url | default: product.url }}" class="ed-card__media-link" data-ed-card-link aria-label="{{ card_alt }}">
     {%- if media != blank -%}
@@ -183,7 +183,7 @@
             -%}
             <button
               type="button"
-              class="ed-card__swatch{% if value == current_variant.options[swatch_index] %} is-active{% endif %}"
+              class="ed-card__swatch{% if value == current_variant.options[swatch_index] %} is-active{% endif %}{% if forloop.index > 5 %} is-extra{% endif %}"
               style="{{ swatch_style }}"
               role="radio"
               aria-checked="{% if value == current_variant.options[swatch_index] %}true{% else %}false{% endif %}"
@@ -197,6 +197,11 @@
               {%- endif -%}
             </button>
           {%- endfor -%}
+          {%- if swatch_option.values.size > 5 -%}
+            <a href="{{ product.url }}" class="ed-card__swatch-more{% if swatch_option.values.size > 10 %} is-desktop{% endif %}" aria-label="{{ 'products.choose_options' | t }}: {{ product.title | escape }}">
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10M5 0v10" stroke="currentColor" stroke-width="1.2"/></svg>
+            </a>
+          {%- endif -%}
         </div>
       {%- endif -%}
 
@@ -438,10 +443,46 @@
       transition: opacity .25s ease, transform .25s ease, visibility 0s;
     }
   }
+  .ed-card__swatch-more {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border: 1px solid var(--card-title);
+    border-radius: 50%;
+    color: var(--card-title);
+  }
+  .ed-card__swatch-more.is-desktop { display: inline-flex; }
+
+  /* Mobile, tablet and touch screens: details + add to cart always visible (no hover) */
+  @media (max-width: 989px), (hover: none) {
+    .ed-card--quick .ed-card__info { display: none; }
+    .ed-card--quick .ed-card__hover {
+      position: static;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 15px 15px;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: none;
+    }
+    .ed-card--quick .ed-card__hover-meta { margin-bottom: auto; }
+    .ed-card--quick .ed-card__count { top: auto; bottom: 11px; left: 11px; font-size: 12px; font-weight: 500; }
+    .ed-card__swatch.is-extra { display: none; }
+    .ed-card__swatch-more { display: inline-flex; }
+    .ed-card__swatches { gap: 7px; margin-bottom: 8px; }
+    .ed-card__swatch, .ed-card__swatch-more { width: 24px; height: 24px; }
+    .ed-card--quick .ed-card__qty { display: none; }
+    .ed-card--quick .ed-card__form { margin-top: 12px; }
+    .ed-card--quick .ed-card__atc { height: 40px; border-radius: 4px; font-size: 14px; }
+  }
   @media (max-width: 989px) {
-    .ed-card__hover { display: none; }
     .ed-card__info { padding: 12px; }
     .ed-card__title, .ed-card__subtitle { font-size: 14px; }
-    .ed-card__price { font-size: 14px; flex-direction: column; align-items: flex-end; gap: 0; }
+    .ed-card__price { font-size: 15px; }
+    .ed-card__price-was { font-size: 13px; }
   }
 {% endstylesheet %}
