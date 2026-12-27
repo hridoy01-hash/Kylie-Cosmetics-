@@ -17,8 +17,8 @@
     --fc-width: {{ s.content_width }}px;
     --fc-gap: {{ s.gap }}px;
     --fc-per: {{ s.per_view }};
-    --fc-per-t: {{ s.per_view_tablet }};
-    --fc-per-m: {{ s.per_view_mobile }};
+    --fc-w-t: {{ s.card_width_tablet }}%;
+    --fc-w-m: {{ s.card_width_mobile }}%;
     --fc-heading-color: {{ s.heading_color }};
     --fc-heading-size: {{ s.heading_size }}px;
     --fc-arrow-bg: {{ s.arrow_bg }};
@@ -152,13 +152,13 @@
     .ed-fc__arrow--next { right: -8px; }
   }
   @media (max-width: 1199px) {
-    .ed-fc__slide { flex-basis: calc((100% - var(--fc-gap) * (var(--fc-per-t) - 1)) / var(--fc-per-t)); }
+    .ed-fc__slide { flex-basis: var(--fc-w-t); }
   }
   @media (max-width: 749px) {
     .ed-fc { padding: var(--fc-pt-m) 0 var(--fc-pb-m); }
     .ed-fc__container { padding: 0 0 0 16px; }
     .ed-fc__track { gap: 10px; padding-right: 16px; scroll-padding-left: 0; }
-    .ed-fc__slide { flex-basis: calc((100% - 10px * (var(--fc-per-m) - 1)) / var(--fc-per-m)); }
+    .ed-fc__slide { flex-basis: var(--fc-w-m); }
     .ed-fc__arrow { display: none; }
   }
 {% endstylesheet %}
@@ -227,8 +227,8 @@
     { "type": "checkbox", "id": "show_quick_add", "label": "Show quick add on hover", "default": true },
     { "type": "header", "content": "Slider" },
     { "type": "range", "id": "per_view", "label": "Cards per view (desktop)", "min": 2, "max": 6, "step": 1, "default": 4 },
-    { "type": "range", "id": "per_view_tablet", "label": "Cards per view (tablet)", "min": 1.5, "max": 4, "step": 0.5, "default": 2.5 },
-    { "type": "range", "id": "per_view_mobile", "label": "Cards per view (mobile)", "min": 1, "max": 2.5, "step": 0.1, "default": 1.5 },
+    { "type": "range", "id": "card_width_tablet", "label": "Card width (tablet)", "min": 20, "max": 70, "step": 1, "unit": "%", "default": 38 },
+    { "type": "range", "id": "card_width_mobile", "label": "Card width (mobile)", "min": 35, "max": 100, "step": 1, "unit": "%", "default": 66 },
     { "type": "range", "id": "gap", "label": "Card gap", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 17 },
     { "type": "range", "id": "content_width", "label": "Content width", "min": 900, "max": 1900, "step": 10, "unit": "px", "default": 1480 },
     { "type": "header", "content": "Colors" },
