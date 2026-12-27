@@ -44,6 +44,47 @@
       endif
     endfor
   endif
+
+  comment
+    Free gift with purchase (Theme settings > Cart & free shipping)
+  endcomment
+  assign gift_products = settings.free_gift_products
+  assign gift_products_count = gift_products | size
+  assign show_gift = false
+  if settings.free_gift_enable and gift_products_count > 0
+    assign show_gift = true
+  endif
+  assign gift_threshold = settings.free_gift_threshold | default: 0 | times: 100 | round
+  assign gift_tag = settings.free_gift_tag | default: 'FREE' | strip | downcase
+  assign gift_tag_needle = ',' | append: gift_tag | append: ','
+  assign gift_count = 0
+  assign gift_paid_total = 0
+  assign gift_keys = ''
+  for item in cart.items
+    assign item_tags = item.product.tags | join: ',' | downcase | prepend: ',' | append: ','
+    if item_tags contains gift_tag_needle
+      assign gift_count = gift_count | plus: item.quantity
+      assign gift_keys = gift_keys | append: item.key | append: '|' | append: item.quantity | append: ','
+    else
+      assign gift_paid_total = gift_paid_total | plus: item.final_line_price
+    endif
+  endfor
+  assign gift_remaining = gift_threshold | minus: gift_paid_total
+  if gift_remaining < 0
+    assign gift_remaining = 0
+  endif
+  assign gift_unlocked = false
+  if gift_remaining == 0 and gift_paid_total > 0
+    assign gift_unlocked = true
+  endif
+  assign gift_percent = 100
+  if gift_threshold > 0
+    assign gift_percent = gift_paid_total | times: 100.0 | divided_by: gift_threshold | round
+    if gift_percent > 100
+      assign gift_percent = 100
+    endif
+  endif
+  assign gift_remaining_money = gift_remaining | money_without_trailing_zeros
 -%}
 
 {% style %}
@@ -118,7 +159,10 @@
           {%- comment -%} LINE ITEMS {%- endcomment -%}
           <ul class="ed-cd__items" role="list">
             {%- for item in cart.items -%}
-              <li class="ed-cd__item" data-key="{{ item.key }}">
+              {%- assign item_tags = item.product.tags | join: ',' | downcase | prepend: ',' | append: ',' -%}
+              {%- assign is_gift = false -%}
+              {%- if item_tags contains gift_tag_needle -%}{%- assign is_gift = true -%}{%- endif -%}
+              <li class="ed-cd__item{% if is_gift %} ed-cd__item--gift{% endif %}" data-key="{{ item.key }}">
                 <a href="{{ item.url }}" class="ed-cd__item-img">
                   {%- if item.image -%}
                     {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: item.product.title, width: 100, height: 100 }}
@@ -147,11 +191,15 @@
                   {%- endfor -%}
 
                   <div class="ed-cd__item-bottom">
+                    {%- if is_gift -%}
+                      <span class="ed-cd__gift-tag">{{ settings.free_gift_title | escape }}</span>
+                    {%- else -%}
                     <div class="ed-cd__qty">
                       <button type="button" class="ed-cd__qty-btn" data-ed-cd-qty="{{ item.quantity | minus: 1 }}" data-key="{{ item.key }}" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</button>
                       <span class="ed-cd__qty-val" aria-label="{{ 'accessibility.quantity' | t }}">{{ item.quantity }}</span>
                       <button type="button" class="ed-cd__qty-btn" data-ed-cd-qty="{{ item.quantity | plus: 1 }}" data-key="{{ item.key }}" aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
                     </div>
+                    {%- endif -%}
                     <p class="ed-cd__item-price">
                       {%- if item.original_line_price > item.final_line_price -%}
                         <s>{{ item.original_line_price | money_without_trailing_zeros }}</s>
@@ -163,6 +211,98 @@
               </li>
             {%- endfor -%}
           </ul>
+
+          {%- comment -%} FREE GIFT WITH PURCHASE {%- endcomment -%}
+          {%- if show_gift -%}
+            <details
+              class="ed-cd__acc ed-cd__gift{% if gift_unlocked %} is-unlocked{% endif %}"
+              data-acc="gift"
+              data-ed-cd-gift
+              data-threshold="{{ gift_threshold }}"
+              data-paid="{{ gift_paid_total }}"
+              data-count="{{ gift_count }}"
+              data-max="{{ settings.free_gift_max }}"
+              data-keys="{{ gift_keys }}"
+              data-msg-locked="{{ settings.free_gift_locked_message | escape }}"
+              data-msg-unlocked="{{ settings.free_gift_unlocked_message | escape }}"
+              data-msg-limit="{{ settings.free_gift_limit_message | escape }}"
+              data-label-add="{{ s.add_label | escape }}"
+              data-label-locked="{{ settings.free_gift_locked_label | escape }}"
+              {% if settings.free_gift_open %}open{% endif %}
+            >
+              <summary class="ed-cd__acc-head">
+                <span>{{ settings.free_gift_title }}</span>
+                <svg class="ed-cd__chev" width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg>
+              </summary>
+              <div class="ed-cd__gift-status">
+                <p class="ed-cd__gift-msg" data-ed-cd-gift-msg aria-live="polite">
+                  {%- if gift_unlocked == false -%}
+                    {{ settings.free_gift_locked_message | replace: '[amount]', gift_remaining_money }}
+                  {%- elsif gift_count >= settings.free_gift_max -%}
+                    {{ settings.free_gift_limit_message }}
+                  {%- else -%}
+                    {{ settings.free_gift_unlocked_message }}
+                  {%- endif -%}
+                </p>
+                <div class="ed-cd__bar ed-cd__gift-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ gift_percent }}">
+                  <span class="ed-cd__bar-fill" data-ed-cd-gift-bar style="width: {{ gift_percent }}%;"></span>
+                </div>
+              </div>
+              <div class="ed-cd__rail-wrap" data-ed-cd-rail>
+                <ul class="ed-cd__rail" role="list" data-ed-cd-rail-track>
+                  {%- for product in gift_products -%}
+                    {%- liquid
+                      assign p_tags = product.tags | join: ',' | downcase | prepend: ',' | append: ','
+                      assign skip = true
+                      if p_tags contains gift_tag_needle
+                        assign skip = false
+                      endif
+                      assign v = product.selected_or_first_available_variant
+                      assign needle = ',' | append: product.id | append: ','
+                      assign in_cart = false
+                      if cart_product_ids contains needle
+                        assign in_cart = true
+                      endif
+                    -%}
+                    {%- unless skip -%}
+                    <li class="ed-cd__mini">
+                      <div class="ed-cd__mini-img">
+                        {%- if product.featured_media -%}
+                          {{ product.featured_media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: product.title, width: 80, height: 80 }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder' }}
+                        {%- endif -%}
+                        <span class="ed-cd__gift-lock" aria-hidden="true">
+                          <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="7" width="12" height="8" rx="1.5"/><path d="M3.5 7V4.8a3.5 3.5 0 0 1 7 0V7"/></svg>
+                        </span>
+                      </div>
+                      <p class="ed-cd__mini-title">{{ product.title }}</p>
+                      <p class="ed-cd__mini-price">{{ s.free_label }}</p>
+                      {%- if in_cart -%}
+                        <span class="ed-cd__mini-btn is-added">{{ s.added_label }}</span>
+                      {%- elsif v.available == false -%}
+                        <span class="ed-cd__mini-btn is-disabled">{{ 'products.sold_out' | t }}</span>
+                      {%- else -%}
+                        <button
+                          type="button"
+                          class="ed-cd__mini-btn"
+                          data-ed-cd-add="{{ v.id }}"
+                          data-ed-cd-gift-btn
+                          {% unless gift_unlocked and gift_count < settings.free_gift_max %}disabled{% endunless %}
+                        >
+                          {%- if gift_unlocked -%}{{ s.add_label }}{%- else -%}{{ settings.free_gift_locked_label }}{%- endif -%}
+                        </button>
+                      {%- endif -%}
+                    </li>
+                    {%- endunless -%}
+                  {%- endfor -%}
+                </ul>
+                <button type="button" class="ed-cd__rail-next" data-ed-cd-rail-next aria-label="{{ 'accessibility.next' | t }}">
+                  <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m1 1 5.5 5.5L1 12"/></svg>
+                </button>
+              </div>
+            </details>
+          {%- endif -%}
 
           {%- comment -%} FREE SAMPLES {%- endcomment -%}
           {%- if s.samples_collection != blank and s.samples_collection.products_count > 0 -%}
@@ -424,6 +564,45 @@
   }
   .ed-cd__rail-next[hidden] { display: none; }
 
+  /* Free gift */
+  .ed-cd__gift-status { padding: 18px 0 0; }
+  .ed-cd__gift-msg { margin: 0 0 10px; font-size: 13px; text-transform: var(--cd-transform); letter-spacing: .02em; }
+  .ed-cd__gift .ed-cd__rail-wrap { padding-top: 22px; }
+  .ed-cd__gift.is-unlocked .ed-cd__gift-bar .ed-cd__bar-fill { background: var(--cd-bar-done); }
+  .ed-cd__gift .ed-cd__mini-img { position: relative; }
+  .ed-cd__gift-lock {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--cd-bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+    color: var(--cd-text);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .ed-cd__gift.is-unlocked .ed-cd__gift-lock { opacity: 0; transform: scale(.6); }
+  .ed-cd__gift:not(.is-unlocked) .ed-cd__mini-img img { opacity: .55; filter: grayscale(.4); }
+  .ed-cd__mini-btn[disabled] { opacity: .35; cursor: not-allowed; }
+  .ed-cd__gift.is-unlocked .ed-cd__mini { animation: ed-gift-in .4s ease both; }
+  @keyframes ed-gift-in { from { transform: translateY(6px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .ed-cd__gift-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--cd-accent);
+    color: var(--cd-accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: var(--cd-transform);
+  }
+
   /* Empty */
   .ed-cd__empty { padding: 70px 0; text-align: center; }
   .ed-cd__empty-text { margin-bottom: 20px; font-size: 14px; }
@@ -484,6 +663,7 @@
 
         this.initRails();
         this.localizeShipping();
+        this.localizeGift();
       }
 
       disconnectedCallback() {
@@ -517,6 +697,7 @@
         if (qty) { this.change(qty.dataset.key, Number(qty.dataset.edCdQty)); return; }
 
         const add = e.target.closest('[data-ed-cd-add]');
+        if (add && add.disabled) return;
         if (add) {
           this.classList.add('is-loading');
           EdTheme.addToCart(add.dataset.edCdAdd, 1)
@@ -572,12 +753,15 @@
         const oldBar = current.querySelector('[data-ed-cd-bar]');
         const oldWidth = oldBar ? oldBar.style.width : '0%';
         const wasDone = !!current.querySelector('.ed-cd__ship.is-done');
+        const oldGiftBar = current.querySelector('[data-ed-cd-gift-bar]');
+        const oldGiftWidth = oldGiftBar ? oldGiftBar.style.width : undefined;
 
         current.replaceWith(fresh);
         const newBody = fresh.querySelector('.ed-cd__body');
         if (newBody) newBody.scrollTop = scroll;
 
         this.localizeShipping(oldWidth, wasDone);
+        this.localizeGift(oldGiftWidth);
         this.initRails();
       }
 
@@ -616,6 +800,68 @@
           void ship.offsetWidth;
           ship.classList.add('is-celebrate');
         }
+      }
+
+      /* Free gift: unlock in the visitor's currency, and keep gifts within the rules */
+      localizeGift(fromWidth) {
+        const gift = this.querySelector('[data-ed-cd-gift]');
+        const rate = (window.Shopify && Shopify.currency && Number(Shopify.currency.rate)) || 1;
+        const keys = gift ? (gift.dataset.keys || '').split(',').filter(Boolean).map((x) => { const p = x.split('|'); return { key: p[0], qty: Number(p[1]) || 0 }; }) : [];
+        if (!gift) return;
+
+        const threshold = Math.round(Number(gift.dataset.threshold) * rate);
+        const paid = Number(gift.dataset.paid) || 0;
+        const count = Number(gift.dataset.count) || 0;
+        const max = Number(gift.dataset.max) || 1;
+        const remaining = Math.max(0, threshold - paid);
+        const unlocked = remaining === 0 && paid > 0;
+        const pct = threshold > 0 ? Math.min(100, Math.round((paid / threshold) * 100)) : 100;
+
+        const msg = gift.querySelector('[data-ed-cd-gift-msg]');
+        if (!unlocked) msg.innerHTML = gift.dataset.msgLocked.replace('[amount]', EdTheme.formatMoney(remaining));
+        else msg.innerHTML = count >= max ? gift.dataset.msgLimit : gift.dataset.msgUnlocked;
+        gift.classList.toggle('is-unlocked', unlocked);
+
+        gift.querySelectorAll('[data-ed-cd-gift-btn]').forEach((btn) => {
+          btn.disabled = !unlocked || count >= max;
+          btn.textContent = unlocked ? gift.dataset.labelAdd : gift.dataset.labelLocked;
+        });
+
+        const bar = gift.querySelector('[data-ed-cd-gift-bar]');
+        if (bar) {
+          bar.parentNode.setAttribute('aria-valuenow', pct);
+          if (fromWidth !== undefined) { bar.style.transition = 'none'; bar.style.width = fromWidth; void bar.offsetWidth; bar.style.transition = ''; }
+          requestAnimationFrame(() => { bar.style.width = pct + '%'; });
+        }
+
+        /* Enforce: no gifts below the amount, never more than the allowed number */
+        if (this.enforcing) return;
+        const updates = {};
+        let allowed = unlocked ? max : 0;
+        keys.forEach((k) => {
+          const keep = Math.min(k.qty, allowed);
+          allowed -= keep;
+          if (keep !== k.qty) updates[k.key] = keep;
+        });
+        if (Object.keys(updates).length) this.applyUpdates(updates);
+      }
+
+      applyUpdates(updates) {
+        this.enforcing = true;
+        this.classList.add('is-loading');
+        fetch(EdTheme.routes.cartUpdate + '.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ updates: updates, sections: [this.sectionId], sections_url: window.location.pathname })
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.sections && data.sections[this.sectionId]) this.render(data.sections[this.sectionId]);
+            this.enforcing = false;
+            EdTheme.updateCartCount();
+          })
+          .catch(() => { this.enforcing = false; })
+          .finally(() => this.classList.remove('is-loading'));
       }
 
       initRails() {
