@@ -17,12 +17,12 @@
     position: {% if section.settings.sticky %}sticky{% else %}relative{% endif %};
     top: 0;
     z-index: 40;
-  }
-  html.ed-menu-open #shopify-section-{{ section.id }} {
-    z-index: 200;
     {%- if is_transparent %}
       margin-bottom: calc(var(--ed-header-h, 110px) * -1);
     {%- endif %}
+  }
+  html.ed-menu-open #shopify-section-{{ section.id }} {
+    z-index: 200;
   }
   #shopify-section-{{ section.id }} .ed-header {
     --hdr-bg: {{ section.settings.bg_color }};
