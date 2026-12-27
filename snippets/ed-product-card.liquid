@@ -1,34 +1,48 @@
 {%- comment -%}
   ED Product card
-  Order: image (heart top-right) → product name → reviews → "ADD TO BAG - $price".
-  Behaviour (reviews source, variant action, heart colors...) comes from Theme settings > Product card.
-
   Accepts:
   - product: {Object} product
-  - swatch_options: {String} comma separated option names counted as shades (default "color,colour,shade")
-  - label_shades: {String} e.g. "shades"  (image label "+8 shades")
-  - label_sizes: {String} e.g. "sizes"    (image label "+4 sizes")
-  - image_ratio: {String} CSS aspect ratio, e.g. "1 / 1"
+  - swatch_options: {String} comma separated option names treated as color swatches (e.g. "color,colour,shade")
+  - label_shades: {String} label for swatch variants count (e.g. "shades")
+  - label_sizes: {String} label for other variants count (e.g. "sizes")
+  - show_rating: {Boolean}
+  - show_quick_add: {Boolean}
+  - title_mode: {String} 'variant' (bold variant, product as subtitle) | 'product' (bold product, type as subtitle)
+  - image_ratio: {String} CSS aspect ratio value, e.g. "1 / 1"
   - lazy: {Boolean}
+  Heart (favorites) and review source come from Theme settings > Product card.
 {%- endcomment -%}
 
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
   assign swatch_names = swatch_options | default: 'color,colour,shade' | downcase
   assign swatch_option = nil
+  assign swatch_index = 0
   for option in product.options_with_values
     assign opt_name = option.name | downcase
     if swatch_names contains opt_name
       assign swatch_option = option
+      assign swatch_index = forloop.index0
       break
     endif
   endfor
+
+  assign bold_title = product.title
+  assign sub_title = product.type
+  if title_mode != 'product' and product.has_only_default_variant == false
+    if swatch_option
+      assign bold_title = current_variant.options[swatch_index]
+    else
+      assign bold_title = current_variant.title
+    endif
+    assign sub_title = product.title
+  endif
 
   assign count_label = ''
   if product.variants.size > 1
     if swatch_option
       assign count_label = '+' | append: swatch_option.values.size | append: ' ' | append: label_shades
-    elsif label_sizes != blank
+    else
       assign count_label = '+' | append: product.variants.size | append: ' ' | append: label_sizes
     endif
   endif
@@ -47,62 +61,45 @@
   endif
 
   assign media = current_variant.featured_media | default: product.featured_media
-  assign hover_media = nil
-  if settings.card_hover_image and product.media.size > 1
-    for m in product.media
-      if m.id != media.id
-        assign hover_media = m
-        break
-      endif
-    endfor
-  endif
-
+  assign rating = product.metafields.reviews.rating.value.rating | default: 0
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+  assign rating_round = rating | round
   assign card_alt = product.title | escape
   assign img_loading = 'lazy'
   if lazy == false
     assign img_loading = 'eager'
   endif
-
-  assign go_to_product = false
-  if settings.card_variant_action == 'link' and product.has_only_default_variant == false
-    assign go_to_product = true
+  assign show_reviews = false
+  if show_rating and settings.card_show_rating
+    assign show_reviews = true
   endif
-
+  assign jm_badge = product.metafields.judgeme.badge
   assign wish_add = 'products.add_to_favorites' | t: product: product.title
   assign wish_remove = 'products.remove_from_favorites' | t: product: product.title
 -%}
 
-<ed-product-card class="ed-card{% if settings.card_button_uppercase %} ed-card--upper{% endif %}" data-product-id="{{ product.id }}" style="--card-ratio: {{ image_ratio | default: '1 / 1' }};">
+<ed-product-card class="ed-card{% if settings.card_show_wishlist %} ed-card--wish{% endif %}" data-product-id="{{ product.id }}" style="--card-ratio: {{ image_ratio | default: '1 / 1' }};">
   <div class="ed-card__media">
-    <a href="{{ product.url }}" class="ed-card__media-link" aria-label="{{ card_alt }}">
-      {%- if media != blank -%}
-        {{ media.preview_image | image_url: width: 720 | image_tag:
-          class: 'ed-card__img',
-          widths: '360, 540, 720',
-          sizes: '(min-width: 1200px) 360px, (min-width: 750px) 45vw, 80vw',
-          loading: img_loading,
-          alt: card_alt
-        }}
-        {%- if hover_media -%}
-          {{ hover_media.preview_image | image_url: width: 720 | image_tag:
-            class: 'ed-card__img ed-card__img--hover',
-            widths: '360, 540, 720',
-            sizes: '(min-width: 1200px) 360px, (min-width: 750px) 45vw, 80vw',
-            loading: 'lazy',
-            alt: ''
-          }}
-        {%- endif -%}
-      {%- else -%}
-        {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder ed-card__img' }}
-      {%- endif -%}
-    </a>
-
-    {%- if count_label != '' or badge != blank -%}
-      <div class="ed-card__labels">
-        {%- if count_label != '' -%}<span class="ed-card__count">{{ count_label }}</span>{%- endif -%}
-        {%- if badge != blank -%}<span class="ed-card__badge">{{ badge }}</span>{%- endif -%}
-      </div>
+  <a href="{{ current_variant.url | default: product.url }}" class="ed-card__media-link" data-ed-card-link aria-label="{{ card_alt }}">
+    {%- if media != blank -%}
+      {{ media.preview_image | image_url: width: 720 | image_tag:
+        class: 'ed-card__img',
+        widths: '360, 540, 720',
+        sizes: '(min-width: 1200px) 360px, (min-width: 750px) 45vw, 80vw',
+        loading: img_loading,
+        alt: card_alt
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'ed-placeholder ed-card__img' }}
     {%- endif -%}
+
+    {%- if count_label != '' -%}
+      <span class="ed-card__count">{{ count_label }}</span>
+    {%- endif -%}
+    {%- if badge != blank -%}
+      <span class="ed-card__badge">{{ badge }}</span>
+    {%- endif -%}
+  </a>
 
     {%- if settings.card_show_wishlist -%}
       <button
@@ -119,69 +116,137 @@
     {%- endif -%}
   </div>
 
-  <div class="ed-card__info">
-    {%- comment -%} 1. Product name {%- endcomment -%}
-    <a href="{{ product.url }}" class="ed-card__title">{{ product.title }}</a>
-
-    {%- comment -%} 2. Reviews {%- endcomment -%}
-    {%- if settings.card_show_rating -%}
-      {%- liquid
-        assign jm_badge = product.metafields.judgeme.badge
-        assign rating = product.metafields.reviews.rating.value.rating | default: 0
-        assign rating_count = product.metafields.reviews.rating_count.value | default: 0
-        assign rating_round = rating | round
-      -%}
-      <div class="ed-card__rating">
-        {%- if settings.card_rating_source == 'judgeme' and jm_badge != blank -%}
-          <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}" data-template="manual-installation">{{ jm_badge }}</div>
-        {%- elsif settings.card_rating_source == 'judgeme' -%}
-          {%- comment -%} Judge.me app embed fills this in on the storefront {%- endcomment -%}
-          <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}" data-template="manual-installation">
-            {%- if rating_count > 0 -%}
-              <span class="ed-card__stars" aria-label="{{ 'accessibility.rating' | t: rating: rating }}">
-                {%- for i in (1..5) -%}<span aria-hidden="true"{% if i > rating_round %} class="is-empty"{% endif %}>★</span>{%- endfor -%}
-              </span>
-              <span class="ed-card__rating-count">({{ rating_count }})</span>
-            {%- endif -%}
-          </div>
-        {%- elsif rating_count > 0 -%}
-          <span class="ed-card__stars" aria-label="{{ 'accessibility.rating' | t: rating: rating }}">
-            {%- for i in (1..5) -%}<span aria-hidden="true"{% if i > rating_round %} class="is-empty"{% endif %}>★</span>{%- endfor -%}
+  {%- capture meta -%}
+    {%- if show_reviews -%}
+      {%- capture native_stars -%}
+        {%- if rating_count > 0 -%}
+          <span class="ed-card__stars" aria-hidden="true">
+            {%- for i in (1..5) -%}{%- if i <= rating_round -%}★{%- else -%}☆{%- endif -%}{%- endfor -%}
           </span>
           <span class="ed-card__rating-count">({{ rating_count }})</span>
         {%- endif -%}
-      </div>
-    {%- endif -%}
-
-    {%- comment -%} 3. ADD TO BAG - $ {%- endcomment -%}
-    {%- capture price_html -%}
-      {%- if current_variant.compare_at_price > current_variant.price -%}
-        <span class="ed-card__atc-sale">{{ current_variant.price | money_without_trailing_zeros }}</span>
-        <s class="ed-card__atc-was">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</s>
-      {%- else -%}
-        <span>{{ current_variant.price | money_without_trailing_zeros }}</span>
+      {%- endcapture -%}
+      {%- if settings.card_rating_source == 'judgeme' -%}
+        {%- comment -%} Judge.me app embed fills this badge with stars on the storefront {%- endcomment -%}
+        <div class="ed-card__rating">
+          <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}" data-template="manual-installation">
+            {%- if jm_badge != blank -%}{{ jm_badge }}{%- else -%}{{ native_stars }}{%- endif -%}
+          </div>
+        </div>
+      {%- elsif rating_count > 0 -%}
+        <div class="ed-card__rating" aria-label="{{ 'accessibility.rating' | t: rating: rating }}">{{ native_stars }}</div>
       {%- endif -%}
-    {%- endcapture -%}
-
-    {%- if go_to_product -%}
-      <a href="{{ product.url }}" class="ed-card__atc">
-        <span>{{ 'products.choose_options' | t }} - {{ price_html }}</span>
+    {%- endif -%}
+    <div class="ed-card__row">
+      <a href="{{ product.url }}" class="ed-card__titles">
+        <span class="ed-card__title" data-ed-card-title>{{ bold_title }}</span>
+        {%- if sub_title != blank -%}<span class="ed-card__subtitle">{{ sub_title }}</span>{%- endif -%}
       </a>
-    {%- else -%}
+      <div class="ed-card__price" data-ed-card-price>
+        <span class="ed-card__price-now">{{ current_variant.price | money_without_trailing_zeros }}</span>
+        {%- if current_variant.compare_at_price > current_variant.price -%}
+          <s class="ed-card__price-was">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</s>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endcapture -%}
+
+  <div class="ed-card__info">
+    {{ meta }}
+  </div>
+
+  {%- if show_quick_add -%}
+    <div class="ed-card__hover" data-ed-card-hover>
+      {%- if swatch_option and swatch_option.values.size > 1 -%}
+        <div class="ed-card__swatches" role="radiogroup" aria-label="{{ swatch_option.name | escape }}">
+          {%- for value in swatch_option.values limit: 10 -%}
+            {%- liquid
+              assign value_variant = value.variant
+              if value_variant == blank
+                for v in product.variants
+                  if v.options[swatch_index] == value
+                    assign value_variant = v
+                    break
+                  endif
+                endfor
+              endif
+              assign swatch_style = ''
+              if value.swatch.image
+                assign swatch_img = value.swatch.image | image_url: width: 60
+                assign swatch_style = 'background-image: url(' | append: swatch_img | append: ');'
+              elsif value.swatch.color
+                assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+              else
+                assign swatch_style = 'background-color: ' | append: value | handleize | replace: '-', '' | append: ';'
+              endif
+            -%}
+            <button
+              type="button"
+              class="ed-card__swatch{% if value == current_variant.options[swatch_index] %} is-active{% endif %}"
+              style="{{ swatch_style }}"
+              role="radio"
+              aria-checked="{% if value == current_variant.options[swatch_index] %}true{% else %}false{% endif %}"
+              aria-label="{{ value | escape }}"
+              title="{{ value | escape }}"
+              data-variant-id="{{ value_variant.id }}"
+              {% if value_variant.available == false %}data-unavailable{% endif %}
+            >
+              {%- if value_variant.metafields.custom.swatch_badge != blank -%}
+                <span class="ed-card__swatch-tag">{{ value_variant.metafields.custom.swatch_badge }}</span>
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="ed-card__hover-meta">{{ meta }}</div>
+
       <form class="ed-card__form" data-ed-card-form novalidate>
-        <input type="hidden" name="id" value="{{ current_variant.id }}">
-        <button type="submit" class="ed-card__atc" data-ed-card-atc {% unless current_variant.available %}disabled{% endunless %}>
+        <input type="hidden" name="id" value="{{ current_variant.id }}" data-ed-card-variant>
+        <div class="ed-card__qty">
+          <button type="button" class="ed-card__qty-btn" data-ed-qty="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}">
+            <svg width="10" height="2" viewBox="0 0 10 2" aria-hidden="true"><path d="M0 1h10" stroke="currentColor" stroke-width="1"/></svg>
+          </button>
+          <input class="ed-card__qty-input" type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="{{ 'accessibility.quantity' | t }}" data-ed-qty-input>
+          <button type="button" class="ed-card__qty-btn" data-ed-qty="1" aria-label="{{ 'accessibility.increase_quantity' | t }}">
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10M5 0v10" stroke="currentColor" stroke-width="1"/></svg>
+          </button>
+        </div>
+        <button type="submit" class="ed-card__atc" data-ed-card-atc data-add-label="{{ 'products.add_to_cart' | t }}"{% unless current_variant.available %}disabled{% endunless %}>
           <span data-ed-atc-label>
             {%- if current_variant.available -%}
-              {{ 'products.add_to_bag' | t }} - {{ price_html }}
+              {{ 'products.add_to_cart' | t }} -
+              {% if current_variant.compare_at_price > current_variant.price -%}
+                <span class="ed-card__atc-sale">{{ current_variant.price | money_without_trailing_zeros }}</span>
+                <s class="ed-card__atc-was">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</s>
+              {%- else -%}
+                {{ current_variant.price | money_without_trailing_zeros }}
+              {%- endif -%}
             {%- else -%}
               {{ 'products.sold_out' | t }}
             {%- endif -%}
           </span>
         </button>
       </form>
-    {%- endif -%}
-  </div>
+    </div>
+
+    <script type="application/json" data-ed-card-json>
+      [
+        {%- for v in product.variants -%}
+          {
+            "id": {{ v.id }},
+            "title": {{ v.title | json }},
+            "label": {% if swatch_option %}{{ v.options[swatch_index] | json }}{% else %}{{ v.title | json }}{% endif %},
+            "price": {{ v.price }},
+            "compare": {{ v.compare_at_price | default: 0 }},
+            "available": {{ v.available }},
+            "url": {{ v.url | json }},
+            "image": {% if v.featured_media %}{{ v.featured_media.preview_image | image_url: width: 720 | json }}{% else %}null{% endif %}
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    </script>
+  {%- endif -%}
 </ed-product-card>
 
 {% stylesheet %}
@@ -198,7 +263,8 @@
     --card-btn-text: #fff;
     --card-sale: var(--ed-color-sale, #F4694A);
     --card-title-size: 15px;
-    --card-price-size: 14px;
+    --card-sub-size: 15px;
+    --card-price-size: 16px;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -209,19 +275,30 @@
     overflow: hidden;
     color: var(--card-text);
   }
-
-  /* Image */
-  .ed-card__media { position: relative; aspect-ratio: var(--card-ratio); background: var(--card-image-bg); overflow: hidden; }
-  .ed-card__media-link { display: block; width: 100%; height: 100%; }
-  .ed-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s ease, transform .6s ease; }
-  .ed-card__img--hover { opacity: 0; }
-  @media (hover: hover) {
-    .ed-card:hover .ed-card__img--hover { opacity: 1; }
+  .ed-card__media {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    aspect-ratio: var(--card-ratio);
+    background: var(--card-image-bg);
+    overflow: hidden;
   }
-  .ed-card__labels { position: absolute; top: 10px; left: 10px; right: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; pointer-events: none; }
-  .ed-card__count { font-size: 13px; font-weight: 600; line-height: 1; color: var(--card-title); }
+  .ed-card__media-link { display: block; width: 100%; height: 100%; }
+  .ed-card__img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s ease; }
+  .ed-card__count {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--card-title);
+  }
   .ed-card__badge {
-    padding: 5px 9px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 6px 10px;
     border-radius: 4px;
     background: var(--card-badge-bg);
     color: var(--card-badge-text);
@@ -229,18 +306,19 @@
     line-height: 1;
     text-transform: lowercase;
   }
+  .ed-card--wish .ed-card__badge { right: 48px; }
 
-  /* Heart: plain purple outline -> gold fill when saved */
+  /* Heart: purple outline -> gold fill when saved */
   .ed-card__wish {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    z-index: 2;
+    top: 3px;
+    right: 4px;
+    z-index: 3;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     color: var(--ed-heart, #6A2C91);
     transition: transform .2s ease;
@@ -251,59 +329,119 @@
   .ed-card__wish.is-pop { animation: ed-heart-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes ed-heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
-  /* Info: name -> reviews -> button */
-  .ed-card__info { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 15px 15px; }
-  .ed-card__title {
-    display: -webkit-box;
-    font-size: var(--card-title-size);
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--card-title);
-    text-transform: lowercase;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .ed-card__rating { min-height: 18px; display: flex; align-items: center; gap: 4px; line-height: 1; }
-  .ed-card__rating .jdgm-widget { margin: 0; }
-  .ed-card__rating .jdgm-prev-badge { display: flex !important; align-items: center; gap: 4px; }
-  .ed-card__rating .jdgm-star { color: var(--card-title) !important; font-size: 14px !important; padding: 0 1px !important; }
-  .ed-card__rating .jdgm-prev-badge__text { font-size: 11px; color: var(--card-muted); }
-  .ed-card__stars { display: inline-flex; gap: 1px; font-size: 15px; color: var(--card-title); }
-  .ed-card__stars .is-empty { opacity: .25; }
+  .ed-card__info { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 15px 16px 15px; }
+  .ed-card__rating { display: flex; align-items: center; gap: 2px; margin-bottom: 2px; line-height: 1; }
+  .ed-card__stars { font-size: 15px; letter-spacing: 1px; color: var(--card-title); }
   .ed-card__rating-count { font-size: 11px; color: var(--card-muted); }
+  .ed-card__rating .jdgm-widget { margin: 0; }
+  .ed-card__rating .jdgm-prev-badge { display: flex !important; align-items: center; gap: 2px; }
+  .ed-card__rating .jdgm-star { color: var(--card-title) !important; font-size: 14px !important; padding: 0 1px 0 0 !important; }
+  .ed-card__rating .jdgm-prev-badge__text { font-size: 11px; color: var(--card-muted); }
+  .ed-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ed-card__titles { display: flex; flex-direction: column; min-width: 0; color: inherit; }
+  .ed-card__title { font-size: var(--card-title-size); font-weight: 600; line-height: 1.3; color: var(--card-title); text-transform: lowercase; }
+  .ed-card__subtitle { font-size: var(--card-sub-size); line-height: 1.3; text-transform: lowercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-card__price { flex: 0 0 auto; display: flex; align-items: baseline; gap: 4px; font-size: var(--card-price-size); font-weight: 500; white-space: nowrap; }
+  .ed-card__price-was { font-size: calc(var(--card-price-size) - 3px); font-weight: 400; color: var(--card-muted); }
 
-  .ed-card__form { margin-top: auto; }
-  .ed-card__atc {
+  /* Hover panel */
+  .ed-card__hover {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 14px 15px 13px;
+    background: var(--card-bg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  }
+  .ed-card__hover-meta { padding: 0 0 0; }
+  .ed-card__swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .ed-card__swatch {
+    position: relative;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background-color: #ddd;
+    background-size: cover;
+    background-position: center;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+    transition: box-shadow .2s ease;
+  }
+  .ed-card__swatch.is-active, .ed-card__swatch:hover { box-shadow: 0 0 0 1px #fff, 0 0 0 2px #333; }
+  .ed-card__swatch[data-unavailable]::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: #333; transform: rotate(45deg); }
+  .ed-card__swatch-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    padding: 1px 3px;
+    border-radius: 6px;
+    background: #222;
+    color: #fff;
+    font-size: 6px;
+    line-height: 1;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+
+  .ed-card__form { display: flex; gap: 10px; margin-top: 14px; }
+  .ed-card__qty {
+    flex: 0 0 110px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 100%;
+    justify-content: space-between;
     height: 40px;
-    margin-top: auto;
+    border: 1px solid #333;
+    border-radius: 3px;
+  }
+  .ed-card__qty-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 100%; color: #666; }
+  .ed-card__qty-input {
+    width: 30px;
+    border: 0;
+    background: none;
+    text-align: center;
+    font-size: 14px;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .ed-card__qty-input::-webkit-outer-spin-button, .ed-card__qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ed-card__atc {
+    flex: 1;
+    height: 40px;
     padding: 0 10px;
     border-radius: 3px;
     background: var(--card-btn-bg);
     color: var(--card-btn-text);
-    font-size: var(--card-price-size);
+    font-size: 14px;
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     transition: opacity .2s ease;
   }
-  .ed-card--upper .ed-card__atc { text-transform: uppercase; letter-spacing: .04em; font-size: calc(var(--card-price-size) - 1px); }
-  .ed-card__atc:hover { opacity: .88; }
+  .ed-card__atc:hover { opacity: .9; }
   .ed-card__atc[disabled] { opacity: .5; cursor: not-allowed; }
   .ed-card__atc-sale { color: var(--card-sale); }
-  .ed-card__atc-was { margin-left: 4px; opacity: .75; }
+  .ed-card__atc-was { margin-left: 2px; }
 
-  @media (max-width: 749px) {
-    .ed-card__info { padding: 12px; gap: 6px; }
-    .ed-card__title { font-size: 14px; }
-    .ed-card__atc { height: 38px; font-size: 12px; }
-    .ed-card--upper .ed-card__atc { font-size: 11px; letter-spacing: .02em; }
+  @media (hover: hover) and (min-width: 990px) {
+    .ed-card:hover .ed-card__hover,
+    .ed-card:focus-within .ed-card__hover {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .25s ease, transform .25s ease, visibility 0s;
+    }
+  }
+  @media (max-width: 989px) {
+    .ed-card__hover { display: none; }
+    .ed-card__info { padding: 12px; }
+    .ed-card__title, .ed-card__subtitle { font-size: 14px; }
+    .ed-card__price { font-size: 14px; flex-direction: column; align-items: flex-end; gap: 0; }
   }
 {% endstylesheet %}
 
@@ -312,10 +450,69 @@
     customElements.define('ed-product-card', class EdProductCard extends HTMLElement {
       connectedCallback() {
         if (window.EdTheme && EdTheme.wishlist) EdTheme.wishlist.sync(this);
+        const json = this.querySelector('[data-ed-card-json]');
+        this.variants = json ? JSON.parse(json.textContent) : [];
         this.form = this.querySelector('[data-ed-card-form]');
         if (!this.form) return;
+
+        this.qtyInput = this.form.querySelector('[data-ed-qty-input]');
+        this.variantInput = this.form.querySelector('[data-ed-card-variant]');
         this.atc = this.form.querySelector('[data-ed-card-atc]');
+
+        this.form.querySelectorAll('[data-ed-qty]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = Math.max(1, (parseInt(this.qtyInput.value, 10) || 1) + Number(btn.dataset.edQty));
+            this.qtyInput.value = next;
+          });
+        });
+
+        this.querySelectorAll('.ed-card__swatch').forEach((sw) => {
+          sw.addEventListener('click', () => this.selectVariant(Number(sw.dataset.variantId), sw));
+        });
+
         this.form.addEventListener('submit', (e) => this.onSubmit(e));
+      }
+
+      money(cents) { return window.EdTheme ? EdTheme.formatMoney(cents) : (cents / 100).toFixed(2); }
+
+      selectVariant(id, swatch) {
+        const v = this.variants.find((x) => x.id === id);
+        if (!v) return;
+        this.current = v;
+        this.variantInput.value = v.id;
+
+        this.querySelectorAll('.ed-card__swatch').forEach((s) => {
+          const on = s === swatch;
+          s.classList.toggle('is-active', on);
+          s.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+
+        this.querySelectorAll('[data-ed-card-title]').forEach((el) => { el.textContent = v.label; });
+
+        const priceHtml = '<span class="ed-card__price-now">' + this.money(v.price) + '</span>' +
+          (v.compare > v.price ? '<s class="ed-card__price-was">' + this.money(v.compare) + '</s>' : '');
+        this.querySelectorAll('[data-ed-card-price]').forEach((el) => { el.innerHTML = priceHtml; });
+
+        if (v.image) {
+          const img = this.querySelector('.ed-card__img');
+          if (img) { img.removeAttribute('srcset'); img.src = v.image; }
+        }
+        this.querySelectorAll('[data-ed-card-link]').forEach((a) => { a.href = v.url; });
+        this.renderAtc(v);
+      }
+
+      renderAtc(v) {
+        const label = this.atc.querySelector('[data-ed-atc-label]');
+        const add = this.atc.dataset.addLabel || 'add to cart';
+        if (!v.available) {
+          this.atc.disabled = true;
+          label.textContent = (window.EdTheme && EdTheme.strings.soldOut) || 'sold out';
+          return;
+        }
+        this.atc.disabled = false;
+        label.innerHTML = add + ' - ' + (v.compare > v.price
+          ? '<span class="ed-card__atc-sale">' + this.money(v.price) + '</span> <s class="ed-card__atc-was">' + this.money(v.compare) + '</s>'
+          : this.money(v.price));
       }
 
       onSubmit(e) {
@@ -325,11 +522,11 @@
         const original = label.innerHTML;
         this.atc.disabled = true;
         label.textContent = EdTheme.strings.adding;
-        EdTheme.addToCart(this.form.querySelector('[name="id"]').value, 1)
+        EdTheme.addToCart(this.variantInput.value, this.qtyInput.value)
           .then(() => { label.textContent = EdTheme.strings.added; })
           .catch((err) => { label.textContent = err.message; })
           .finally(() => {
-            setTimeout(() => { label.innerHTML = original; this.atc.disabled = false; }, 1400);
+            setTimeout(() => { label.innerHTML = original; this.atc.disabled = false; }, 1600);
           });
       }
     });

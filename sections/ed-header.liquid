@@ -122,7 +122,8 @@
       {%- comment -%} RIGHT ICONS {%- endcomment -%}
       <div class="ed-header__right">
         {%- if section.settings.show_wishlist -%}
-          {%- assign wish_href = settings.wishlist_url | default: section.settings.wishlist_url | default: '#' -%}
+          {%- assign wish_default = routes.search_url | append: '?view=wishlist' -%}
+          {%- assign wish_href = settings.wishlist_url | default: section.settings.wishlist_url | default: wish_default -%}
           <a href="{{ wish_href }}" class="ed-header__icon ed-header__wishlist" aria-label="{{ 'accessibility.wishlist' | t }}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-9.3-9.3C1.4 7.4 3.7 3.8 7.3 3.8c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.6 0 5.9 3.6 4.6 7.2-1.7 4.8-9.3 9.3-9.3 9.3Z"/></svg>
             <span class="ed-header__count" data-ed-wishlist-count hidden>0</span>

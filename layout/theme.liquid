@@ -14,7 +14,7 @@
     {%- endif -%}
 
     <title>
-      {{ page_title }}
+      {%- if template.name == 'search' and template.suffix == 'wishlist' -%}{{ 'wishlist.title' | t | capitalize }}{%- else -%}{{ page_title }}{%- endif -%}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}

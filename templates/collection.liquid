@@ -8,7 +8,7 @@
     <ul class="ed-listing__grid" role="list">
       {%- for product in collection.products -%}
         <li>
-          {% render 'ed-product-card', product: product, swatch_options: 'color,colour,shade', label_shades: 'shades', label_sizes: 'sizes', image_ratio: '1 / 1', lazy: true %}
+          {% render 'ed-product-card', product: product, swatch_options: 'color,colour,shade', label_shades: 'shades', label_sizes: 'sizes', show_rating: true, show_quick_add: true, title_mode: 'variant', image_ratio: '1 / 1', lazy: true %}
         </li>
       {%- else -%}
         <li class="ed-listing__empty">{{ 'general.no_results' | t: terms: collection.title }}</li>
