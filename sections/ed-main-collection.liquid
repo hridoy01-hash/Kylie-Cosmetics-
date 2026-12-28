@@ -1,0 +1,637 @@
+{%- comment -%}
+  ED Collection page — banner, other collections, product grid with load more, sort and filter drawer.
+  Collection metafields (namespace custom):
+  - desktop_banner, mobile_banner: images
+  - sub_collections: collections shown under the banner (empty: the other collections of the store)
+  - parent_collection: used in the breadcrumb
+  Filters come from Shopify (Search & Discovery app) through collection.filters.
+  Sorting, filtering and load more fetch this section again, so the page does not reload.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign desktop_banner = collection.metafields.custom.desktop_banner.value
+  assign mobile_banner = collection.metafields.custom.mobile_banner.value
+  if desktop_banner == blank
+    assign desktop_banner = mobile_banner
+  endif
+  if mobile_banner == blank
+    assign mobile_banner = desktop_banner
+  endif
+  assign current_sort = collection.sort_by | default: collection.default_sort_by
+  assign tiles = collection.metafields.custom.sub_collections.value
+  assign parent = collection.metafields.custom.parent_collection.value
+  assign grandparent = parent.metafields.custom.parent_collection.value
+-%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-mc {
+    --mc-overlay: {{ s.banner_overlay | divided_by: 100.0 }};
+    --mc-title: {{ s.title_color }};
+    --mc-cols: {{ s.columns_desktop }};
+    padding-bottom: {{ s.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<ed-collection class="ed-mc" data-section-id="{{ section.id }}">
+  {%- if desktop_banner != blank -%}
+    <div class="ed-mc__banner">
+      <picture>
+        <source
+          media="(max-width: 749px)"
+          srcset="{{ mobile_banner | image_url: width: 480 }} 480w, {{ mobile_banner | image_url: width: 800 }} 800w, {{ mobile_banner | image_url: width: 1200 }} 1200w"
+          sizes="100vw"
+        >
+        {{ desktop_banner | image_url: width: 2880 | image_tag: widths: '1000, 1440, 1920, 2880', sizes: '100vw', loading: 'eager', fetchpriority: 'high', class: 'ed-mc__banner-img', alt: '' }}
+      </picture>
+      <div class="ed-mc__banner-text ed-container">
+        <h1 class="ed-mc__title ed-heading">{{ collection.title }}</h1>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="ed-mc__container ed-container">
+    <div class="ed-mc__top">
+      <nav class="ed-mc__crumbs" aria-label="{{ 'collection.breadcrumb' | t }}">
+        <a href="{{ routes.root_url }}">{{ 'collection.home' | t }}</a>
+        {%- if grandparent != blank %}<span aria-hidden="true">/</span><a href="{{ grandparent.url }}">{{ grandparent.title }}</a>{% endif -%}
+        {%- if parent != blank %}<span aria-hidden="true">/</span><a href="{{ parent.url }}">{{ parent.title }}</a>{% endif -%}
+        <span aria-hidden="true">/</span><span aria-current="page">{{ collection.title }}</span>
+      </nav>
+
+      {%- capture tile_items -%}
+        {%- if s.show_collections -%}
+          {%- if tiles != blank -%}
+            {%- for item in tiles limit: s.collections_limit -%}
+              {%- render 'ed-collection-tile', item: item -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- assign shown = 0 -%}
+            {%- for item in collections -%}
+              {%- if item.handle == collection.handle or item.handle == 'all' or item.handle == 'frontpage' or item.all_products_count == 0 -%}{%- continue -%}{%- endif -%}
+              {%- render 'ed-collection-tile', item: item -%}
+              {%- assign shown = shown | plus: 1 -%}
+              {%- if shown >= s.collections_limit -%}{%- break -%}{%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- assign tile_items = tile_items | strip -%}
+      <div class="ed-mc__top-main">
+        {%- if desktop_banner == blank -%}
+          <h1 class="ed-mc__title ed-mc__title--plain ed-heading">{{ collection.title }}</h1>
+        {%- endif -%}
+        {%- if tile_items != blank -%}
+          <ul class="ed-mc__tiles" role="list" aria-label="{{ 'collection.more_collections' | t }}">{{ tile_items }}</ul>
+        {%- endif -%}
+        {%- if s.show_description and collection.description != blank -%}
+          <div class="ed-mc__desc ed-rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <p class="ed-visually-hidden" role="status" data-ed-mc-status></p>
+
+    {%- paginate collection.products by s.products_per_page -%}
+      {%- liquid
+        assign shown_count = paginate.current_offset | plus: collection.products.size
+        assign active_count = 0
+        for filter in collection.filters
+          if filter.type == 'price_range'
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign active_count = active_count | plus: 1
+            endif
+          else
+            assign active_count = active_count | plus: filter.active_values.size
+          endif
+        endfor
+        assign color_map = '|'
+        for product in collection.products
+          for entry in product.metafields.shopify['color-pattern'].value
+            assign color_key = entry.label.value | downcase | strip | prepend: '|' | append: ':'
+            unless color_map contains color_key
+              assign color_key = color_key | remove_first: '|'
+              assign color_map = color_map | append: color_key | append: entry.color.value | append: '|'
+            endunless
+          endfor
+        endfor
+      -%}
+
+      <div data-ed-mc-results data-status="{{ 'collection.products' | t: count: collection.products_count }}">
+        <div class="ed-mc__bar">
+          <p class="ed-mc__bar-title ed-heading" aria-hidden="true">{{ collection.title }}</p>
+          <p class="ed-mc__count">{{ 'collection.products' | t: count: collection.products_count }}</p>
+          <div class="ed-mc__tools">
+            <div class="ed-mc__sort">
+              <label class="ed-visually-hidden" for="EdSort-{{ section.id }}">{{ 'collection.sort_by' | t }}</label>
+              <span class="ed-mc__sort-short" aria-hidden="true">{{ 'collection.sort' | t }}</span>
+              <select id="EdSort-{{ section.id }}" data-ed-mc-sort data-default="{{ collection.default_sort_by }}">
+                {%- for option in collection.sort_options -%}
+                  <option value="{{ option.value }}"{% if option.value == current_sort %} selected{% endif %}>{{ option.name | downcase }}</option>
+                {%- endfor -%}
+              </select>
+              <svg width="16" height="9" viewBox="0 0 16 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m1 1 7 7 7-7"/></svg>
+            </div>
+            {%- if collection.filters.size > 0 -%}
+              <button type="button" class="ed-mc__btn ed-mc__filter-btn" data-ed-mc-open aria-haspopup="dialog">
+                {{ 'collection.filter' | t }}{% if active_count > 0 %} ({{ active_count }}){% endif %}
+              </button>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <ul class="ed-mc__grid" role="list" data-ed-mc-grid>
+          {%- for product in collection.products -%}
+            {%- liquid
+              assign lazy = true
+              if forloop.index <= 4 and paginate.current_page == 1
+                assign lazy = false
+              endif
+            -%}
+            <li class="ed-mc__item">
+              {% render 'ed-product-card',
+                product: product,
+                swatch_options: s.swatch_options,
+                label_shades: s.label_shades,
+                label_sizes: s.label_sizes,
+                show_rating: true,
+                show_quick_add: true,
+                title_mode: s.title_mode,
+                image_ratio: '1 / 1',
+                lazy: lazy
+              %}
+            </li>
+          {%- else -%}
+            <li class="ed-mc__empty">
+              <p>{{ 'collection.empty' | t }}</p>
+              {%- if active_count > 0 -%}
+                <button type="button" class="ed-mc__btn" data-ed-mc-clear>{{ 'collection.clear_all' | t }}</button>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        <div class="ed-mc__more" data-ed-mc-more-wrap>
+          {%- if collection.products_count > 0 -%}
+            <p class="ed-mc__progress">{{ shown_count }} / {{ 'collection.products' | t: count: collection.products_count }}</p>
+          {%- endif -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="ed-mc__btn ed-mc__more-btn" data-ed-mc-more>{{ 'collection.load_more' | t }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <dialog class="ed-cf" data-ed-mc-dialog aria-label="{{ 'collection.filter' | t }}">
+        <form class="ed-cf__inner" data-ed-mc-form novalidate>
+          <div class="ed-cf__head">
+            <h2 class="ed-cf__title">{{ 'collection.filter' | t }}</h2>
+            <button type="button" class="ed-cf__close" data-ed-mc-close aria-label="{{ 'accessibility.close' | t }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 3 18 18M21 3 3 21"/></svg>
+            </button>
+          </div>
+
+          <div class="ed-cf__body" data-ed-mc-facets>
+            {%- if active_count > 0 -%}
+              <ul class="ed-cf__chips" role="list">
+                {%- for filter in collection.filters -%}
+                  {%- if filter.type == 'price_range' -%}
+                    {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                      <li>
+                        <a class="ed-cf__chip" href="{{ filter.url_to_remove }}" data-ed-mc-remove aria-label="{{ 'collection.remove_filter' | t }} {{ filter.label | escape }}">
+                          {{ filter.min_value.value | default: 0 | money_without_trailing_zeros }} - {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros }}
+                          <svg width="9" height="9" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m1 1 12 12M13 1 1 13"/></svg>
+                        </a>
+                      </li>
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- for value in filter.active_values -%}
+                      <li>
+                        <a class="ed-cf__chip" href="{{ value.url_to_remove }}" data-ed-mc-remove aria-label="{{ 'collection.remove_filter' | t }} {{ value.label | escape }}">
+                          {{ value.label }}
+                          <svg width="9" height="9" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m1 1 12 12M13 1 1 13"/></svg>
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            {%- for filter in collection.filters -%}
+              {%- liquid
+                assign filter_index = forloop.index0
+                assign filter_key = filter.param_name | downcase
+                assign is_color = false
+                if filter.presentation == 'swatch' or filter_key contains 'color' or filter_key contains 'colour' or filter_key contains 'shade'
+                  assign is_color = true
+                endif
+              -%}
+              <details class="ed-cf__group" data-key="{{ filter.param_name | escape }}"{% if forloop.index <= 3 or filter.active_values.size > 0 %} open{% endif %}>
+                <summary class="ed-cf__summary">
+                  <span>{{ filter.label }}{% if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}</span>
+                  <svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg>
+                </summary>
+                {%- if filter.type == 'price_range' -%}
+                  {%- assign range_max = filter.range_max | divided_by: 100.0 | ceil -%}
+                  <div class="ed-cf__price">
+                    <label class="ed-cf__price-field">
+                      <span class="ed-cf__price-label">{{ 'collection.price_from' | t }}</span>
+                      <span class="ed-cf__price-box">
+                        <span aria-hidden="true">{{ cart.currency.symbol }}</span>
+                        <input type="number" inputmode="decimal" min="0" max="{{ range_max }}" step="any" placeholder="0" id="EdFilter-{{ section.id }}-{{ filter_index }}-min" name="{{ filter.min_value.param_name }}"{% if filter.min_value.value != nil %} value="{{ filter.min_value.value | divided_by: 100.0 }}"{% endif %}>
+                      </span>
+                    </label>
+                    <label class="ed-cf__price-field">
+                      <span class="ed-cf__price-label">{{ 'collection.price_to' | t }}</span>
+                      <span class="ed-cf__price-box">
+                        <span aria-hidden="true">{{ cart.currency.symbol }}</span>
+                        <input type="number" inputmode="decimal" min="0" max="{{ range_max }}" step="any" placeholder="{{ range_max }}" id="EdFilter-{{ section.id }}-{{ filter_index }}-max" name="{{ filter.max_value.param_name }}"{% if filter.max_value.value != nil %} value="{{ filter.max_value.value | divided_by: 100.0 }}"{% endif %}>
+                      </span>
+                    </label>
+                  </div>
+                {%- else -%}
+                  <ul class="ed-cf__list" role="list">
+                    {%- for value in filter.values -%}
+                      {%- liquid
+                        assign value_color = value.swatch.color
+                        if is_color and value_color == blank
+                          assign color_key = value.label | downcase | strip | prepend: '|' | append: ':'
+                          if color_map contains color_key
+                            assign value_color = color_map | split: color_key | last | split: '|' | first
+                          endif
+                        endif
+                        assign value_image = value.swatch.image | default: value.image
+                      -%}
+                      <li>
+                        <label class="ed-cf__value{% if value.count == 0 and value.active == false %} is-off{% endif %}">
+                          <input type="checkbox" id="EdFilter-{{ section.id }}-{{ filter_index }}-{{ forloop.index0 }}" name="{{ value.param_name }}" value="{{ value.value | escape }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}>
+                          <span class="ed-cf__check" aria-hidden="true">
+                            <svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m1 4 2.7 2.7L9 1"/></svg>
+                          </span>
+                          {%- if value_image != blank -%}
+                            <span class="ed-cf__dot">{{ value_image | image_url: width: 60 | image_tag: loading: 'lazy', alt: '' }}</span>
+                          {%- elsif value_color != blank -%}
+                            <span class="ed-cf__dot" style="background: {{ value_color }};"></span>
+                          {%- endif -%}
+                          <span class="ed-cf__label">{{ value.label }}</span>
+                          <span class="ed-cf__num">({{ value.count }})</span>
+                        </label>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </details>
+            {%- endfor -%}
+          </div>
+
+          <div class="ed-cf__foot">
+            <button type="button" class="ed-mc__btn" data-ed-mc-clear>{{ 'collection.clear_all' | t }}</button>
+            <button type="button" class="ed-mc__btn ed-mc__btn--dark" data-ed-mc-close data-ed-mc-view>{{ 'collection.view_products' | t: count: collection.products_count }}</button>
+          </div>
+        </form>
+      </dialog>
+    {%- endpaginate -%}
+  </div>
+</ed-collection>
+
+{% stylesheet %}
+  .ed-mc { display: block; }
+
+  /* Banner */
+  .ed-mc__banner { position: relative; overflow: hidden; background: #E9DDE0; }
+  .ed-mc__banner-img { width: 100%; height: auto; aspect-ratio: 1920 / 494; object-fit: cover; }
+  .ed-mc__banner::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--mc-overlay); pointer-events: none; }
+  .ed-mc__banner-text { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 1; }
+  .ed-mc__title { color: var(--mc-title); font-size: 36px; }
+  .ed-mc__title--plain { margin-bottom: 22px; color: var(--ed-color-accent); }
+
+  /* Breadcrumb and collections */
+  .ed-mc__top { display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: space-between; gap: 30px; padding-top: 24px; }
+  .ed-mc__top-main { flex: 1; min-width: 0; }
+  .ed-mc__crumbs { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px; max-width: 50%; font-size: 14px; line-height: 1.3; text-transform: lowercase; }
+  .ed-mc__crumbs a:hover { text-decoration: underline; }
+  .ed-mc__tiles { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding: 0 4px 4px; }
+  .ed-mc__tiles::-webkit-scrollbar { display: none; }
+  .ed-mc__tile { flex: 0 0 100px; }
+  .ed-mc__tile a { display: block; color: var(--ed-color-accent); font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; text-transform: lowercase; }
+  .ed-mc__tile-img { display: block; aspect-ratio: 1 / 1; margin-bottom: 9px; border-radius: 4px; overflow: hidden; background: #E4E4E4; }
+  .ed-mc__tile-img img, .ed-mc__tile-img svg { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .ed-mc__tile a:hover img { transform: scale(1.05); }
+  .ed-mc__desc { max-width: 720px; margin-top: 20px; }
+
+  /* Count, sort, filter */
+  .ed-mc__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 56px 0 30px; }
+  .ed-mc__bar-title { display: none; min-width: 0; color: var(--ed-color-accent); font-size: 28px; }
+  .ed-mc__tools { display: flex; gap: 15px; }
+  .ed-mc__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 18px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1;
+    text-transform: lowercase;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .ed-mc__btn:hover, .ed-mc__btn--dark { background: #333; color: #fff; }
+  .ed-mc__btn--dark:hover { background: #111; }
+  .ed-mc__filter-btn { min-width: 137px; min-height: 32px; }
+  .ed-mc__sort { position: relative; width: 207px; height: 32px; border: 1px solid #333; border-radius: 4px; }
+  .ed-mc__sort select { width: 100%; height: 100%; padding: 0 36px 0 10px; border: 0; border-radius: 4px; background: transparent; font-size: 14px; text-transform: lowercase; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .ed-mc__sort svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .ed-mc__sort-short { display: none; }
+
+  /* Products */
+  .ed-mc__grid { display: grid; grid-template-columns: repeat(var(--mc-cols), minmax(0, 1fr)); gap: 21px 20px; transition: opacity .2s ease; }
+  .ed-mc.is-loading .ed-mc__grid { opacity: .45; pointer-events: none; }
+  .ed-mc__empty { grid-column: 1 / -1; padding: 60px 0; text-align: center; }
+  .ed-mc__empty .ed-mc__btn { margin-top: 16px; }
+  .ed-mc .ed-card { --card-btn-bg: #fff; --card-btn-text: #333; }
+  .ed-mc .ed-card .ed-card__atc { border: 1px solid #333; }
+  .ed-mc .ed-card .ed-card__atc:not([disabled]):hover { background: #333; color: #fff; opacity: 1; }
+
+  .ed-mc__more { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 58px; }
+  .ed-mc__progress { display: none; }
+  .ed-mc__more-btn { min-width: 100px; }
+  .ed-mc__more-btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+
+  /* Filter drawer */
+  .ed-cf {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(420px, 90vw);
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: var(--ed-color-text);
+    overflow: hidden;
+  }
+  .ed-cf[open] { animation: ed-cf-in .38s cubic-bezier(.22, .8, .24, 1); }
+  .ed-cf[open]::backdrop { background: rgba(0, 0, 0, .45); animation: ed-cf-fade .3s ease; }
+  .ed-cf.is-closing { transform: translateX(100%); transition: transform .28s ease; animation: none; }
+  .ed-cf.is-closing::backdrop { opacity: 0; transition: opacity .28s ease; }
+  @keyframes ed-cf-in { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes ed-cf-fade { from { opacity: 0; } to { opacity: 1; } }
+  .ed-cf__inner { display: flex; flex-direction: column; height: 100%; }
+  .ed-cf__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--ed-color-border); }
+  .ed-cf__title { font-size: 20px; font-weight: 600; line-height: 1.2; text-transform: lowercase; }
+  .ed-cf__close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; }
+  .ed-cf__body { flex: 1; padding: 0 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  .ed-cf__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 4px; }
+  .ed-cf__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--ed-color-bg); font-size: 13px; text-transform: lowercase; }
+  .ed-cf__group { border-bottom: 1px solid var(--ed-color-border); }
+  .ed-cf__summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 0; font-weight: 600; text-transform: lowercase; list-style: none; cursor: pointer; }
+  .ed-cf__summary::-webkit-details-marker { display: none; }
+  .ed-cf__summary svg { transition: transform .2s ease; }
+  .ed-cf__group[open] .ed-cf__summary svg { transform: rotate(180deg); }
+  .ed-cf__list { max-height: 290px; margin-bottom: 14px; overflow-y: auto; }
+  .ed-cf__value { position: relative; display: flex; align-items: center; gap: 10px; min-height: 38px; text-transform: lowercase; cursor: pointer; }
+  .ed-cf__value.is-off { opacity: .4; cursor: not-allowed; }
+  .ed-cf__value input { position: absolute; width: 18px; height: 18px; margin: 0; opacity: 0; cursor: inherit; }
+  .ed-cf__check { flex: 0 0 18px; display: inline-flex; align-items: center; justify-content: center; height: 18px; border: 1px solid #333; border-radius: 3px; color: transparent; }
+  .ed-cf__value input:checked + .ed-cf__check { background: #333; color: #fff; }
+  .ed-cf__value input:focus-visible + .ed-cf__check { outline: 2px solid var(--ed-color-text); outline-offset: 2px; }
+  .ed-cf__dot { flex: 0 0 22px; height: 22px; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+  .ed-cf__dot img { width: 100%; height: 100%; object-fit: cover; }
+  .ed-cf__num { color: #666; font-size: 13px; }
+  .ed-cf__price { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 20px; }
+  .ed-cf__price-label { display: block; margin-bottom: 5px; font-size: 13px; text-transform: lowercase; }
+  .ed-cf__price-box { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border: 1px solid #333; border-radius: 4px; }
+  .ed-cf__price-box:focus-within { outline: 2px solid var(--ed-color-text); outline-offset: 1px; }
+  .ed-cf__price-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; font-size: 16px; -moz-appearance: textfield; appearance: textfield; }
+  .ed-cf__price-box input::-webkit-outer-spin-button, .ed-cf__price-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ed-cf__foot { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; padding: 16px 22px; border-top: 1px solid var(--ed-color-border); }
+  .ed-cf__foot .ed-mc__btn { min-height: 44px; padding: 0 8px; }
+
+  @media (max-width: 1199px) {
+    .ed-mc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 749px) {
+    .ed-mc__banner-img { aspect-ratio: 394 / 245; }
+    .ed-mc__banner::after { display: none; }
+    /* The title sits next to sort and filter on phones; the h1 stays for screen readers */
+    .ed-mc .ed-mc__title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .ed-mc__container.ed-container { padding: 0 14px; }
+    .ed-mc__top { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 20px; }
+    .ed-mc__top-main { width: 100%; }
+    .ed-mc__crumbs { max-width: none; font-size: 12px; }
+    .ed-mc__tiles { gap: 12px; margin-right: -14px; padding: 0 14px 0 0; }
+    .ed-mc__tile { flex-basis: 59px; }
+    .ed-mc__tile a { font-size: 12px; font-weight: 500; line-height: 1.25; }
+    .ed-mc__bar { gap: 10px; margin: 40px 0 20px; }
+    .ed-mc__bar-title { display: block; overflow-wrap: anywhere; }
+    .ed-mc__count { display: none; }
+    .ed-mc__tools { flex: 0 0 auto; gap: 10px; }
+    .ed-mc__filter-btn { min-width: 82px; min-height: 36px; padding: 0 10px; }
+    .ed-mc__sort { display: flex; align-items: center; width: 80px; height: 36px; padding-left: 10px; }
+    .ed-mc__sort-short { display: block; font-size: 14px; }
+    .ed-mc__sort select { position: absolute; inset: 0; padding: 0; opacity: 0; font-size: 16px; }
+    .ed-mc__sort:focus-within { outline: 2px solid var(--ed-color-text); outline-offset: 2px; }
+    .ed-mc__sort svg { right: 14px; }
+    .ed-mc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .ed-mc__more { margin-top: 32px; }
+    .ed-mc__progress { display: block; font-size: 14px; }
+
+    /* Compact cards: the price is inside the button */
+    .ed-mc .ed-card .ed-card__hover { padding: 9px 10px 10px; }
+    .ed-mc .ed-card .ed-card__price { display: none; }
+    .ed-mc .ed-card .ed-card__swatches { flex-wrap: nowrap; gap: 4px; margin-bottom: 7px; }
+    .ed-mc .ed-card .ed-card__swatch, .ed-mc .ed-card .ed-card__swatch-more { flex: 0 1 22px; width: auto; min-width: 0; height: auto; aspect-ratio: 1 / 1; }
+    .ed-mc .ed-card .ed-card__titles { width: 100%; }
+    .ed-mc .ed-card .ed-card__form { margin-top: 8px; }
+    .ed-mc .ed-card .ed-card__atc { padding: 0 4px; font-size: 13px; }
+    .ed-mc .ed-card .ed-card__badge { padding: 6px 8px; font-size: 11px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('ed-collection')) {
+    customElements.define('ed-collection', class EdCollection extends HTMLElement {
+      connectedCallback() {
+        if (this.ready) return;
+        this.ready = true;
+        this.dialog = this.querySelector('[data-ed-mc-dialog]');
+        this.form = this.querySelector('[data-ed-mc-form]');
+        this.status = this.querySelector('[data-ed-mc-status]');
+
+        this.addEventListener('click', (e) => this.onClick(e));
+        this.addEventListener('change', (e) => {
+          if (e.target.closest('[data-ed-mc-sort]') || this.form.contains(e.target)) this.apply();
+        });
+        this.form.addEventListener('submit', (e) => { e.preventDefault(); this.apply(); });
+        this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); this.closeDrawer(); });
+
+        this.onPop = () => this.load(new URLSearchParams(window.location.search), false);
+        window.addEventListener('popstate', this.onPop);
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('popstate', this.onPop);
+        document.documentElement.style.overflow = '';
+        this.ready = false;
+      }
+
+      onClick(e) {
+        const hit = (name) => e.target.closest('[data-ed-mc-' + name + ']');
+        if (hit('open')) return this.openDrawer();
+        if (e.target === this.dialog || hit('close')) return this.closeDrawer();
+        if (hit('clear')) return this.load(this.baseParams(), true);
+        const link = hit('remove') || hit('more');
+        if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (link.hasAttribute('data-ed-mc-more')) this.loadMore(link);
+        else this.load(new URL(link.href).searchParams, true);
+      }
+
+      openDrawer() {
+        this.dialog.classList.remove('is-closing');
+        this.dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      }
+
+      closeDrawer() {
+        if (!this.dialog.open || this.dialog.classList.contains('is-closing')) return;
+        this.dialog.classList.add('is-closing');
+        setTimeout(() => {
+          this.dialog.close();
+          this.dialog.classList.remove('is-closing');
+          document.documentElement.style.overflow = '';
+          /* The button is new after filtering, so focus is set by hand */
+          const button = this.querySelector('[data-ed-mc-open]');
+          if (button) button.focus({ preventScroll: true });
+        }, 280);
+      }
+
+      /* Sort order and the vendor/type query stay when filters change */
+      baseParams() {
+        const params = new URLSearchParams();
+        const q = new URLSearchParams(window.location.search).get('q');
+        if (q) params.set('q', q);
+        const sort = this.querySelector('[data-ed-mc-sort]');
+        if (sort && sort.value !== sort.dataset.default) params.set('sort_by', sort.value);
+        return params;
+      }
+
+      apply() {
+        const params = this.baseParams();
+        new FormData(this.form).forEach((value, key) => { if (value !== '') params.append(key, value); });
+        this.load(params, true);
+      }
+
+      fetchPage(params, signal) {
+        const query = new URLSearchParams(params);
+        query.set('section_id', this.dataset.sectionId);
+        return fetch(window.location.pathname + '?' + query, { signal })
+          .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then((html) => {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            /* Shopify repeats section_id in the links of a fetched section */
+            doc.querySelectorAll('a[href*="section_id="]').forEach((a) => {
+              a.setAttribute('href', a.getAttribute('href').replace(/([?&])section_id=[^&]*(&|$)/, (m, start, end) => (end ? start : '')));
+            });
+            return doc;
+          });
+      }
+
+      load(source, push) {
+        const params = new URLSearchParams(source);
+        params.delete('page');
+        params.delete('section_id');
+        const query = params.toString();
+        const url = window.location.pathname + (query ? '?' + query : '');
+
+        if (this.request) this.request.abort();
+        const request = this.request = new AbortController();
+        this.classList.add('is-loading');
+
+        this.fetchPage(params, request.signal).then((doc) => {
+          if (this.request !== request) return;
+          this.render(doc);
+          if (push) history.pushState({}, '', url);
+          this.classList.remove('is-loading');
+        }).catch((err) => {
+          if (err.name !== 'AbortError') window.location.href = url;
+        });
+      }
+
+      render(doc) {
+        const focusId = document.activeElement && this.contains(document.activeElement) ? document.activeElement.id : '';
+        const results = this.querySelector('[data-ed-mc-results]');
+        const facets = this.querySelector('[data-ed-mc-facets]');
+        const open = {};
+        facets.querySelectorAll('details').forEach((d) => { open[d.dataset.key] = d.open; });
+        const scroll = facets.scrollTop;
+
+        const newResults = doc.querySelector('[data-ed-mc-results]');
+        results.replaceWith(newResults);
+        facets.innerHTML = doc.querySelector('[data-ed-mc-facets]').innerHTML;
+        facets.querySelectorAll('details').forEach((d) => { if (d.dataset.key in open) d.open = open[d.dataset.key]; });
+        facets.scrollTop = scroll;
+        this.querySelector('[data-ed-mc-view]').textContent = doc.querySelector('[data-ed-mc-view]').textContent;
+        this.status.textContent = newResults.dataset.status;
+
+        const focus = focusId && document.getElementById(focusId);
+        if (focus) focus.focus({ preventScroll: true });
+        else if (this.dialog.open && !this.dialog.contains(document.activeElement)) this.dialog.querySelector('[data-ed-mc-close]').focus();
+      }
+
+      loadMore(link) {
+        if (link.getAttribute('aria-disabled') === 'true') return;
+        link.setAttribute('aria-disabled', 'true');
+        const params = new URL(link.href).searchParams;
+        const current = this.querySelector('[data-ed-mc-results]');
+
+        this.fetchPage(params).then((doc) => {
+          /* A filter was changed while this page was loading */
+          if (current !== this.querySelector('[data-ed-mc-results]')) return;
+          const items = Array.from(doc.querySelectorAll('[data-ed-mc-grid] > .ed-mc__item'));
+          this.querySelector('[data-ed-mc-grid]').append(...items);
+          this.querySelector('[data-ed-mc-more-wrap]').replaceWith(doc.querySelector('[data-ed-mc-more-wrap]'));
+          const first = items[0] && items[0].querySelector('a');
+          if (first) first.focus({ preventScroll: true });
+        }).catch(() => { window.location.href = link.href; });
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "ED Collection page",
+  "tag": "section",
+  "settings": [
+    { "type": "header", "content": "Banner", "info": "Images come from the collection metafields Desktop banner and Mobile banner." },
+    { "type": "color", "id": "title_color", "label": "Title color on banner", "default": "#FFFFFF" },
+    { "type": "range", "id": "banner_overlay", "label": "Banner darkness (desktop)", "min": 0, "max": 60, "step": 5, "unit": "%", "default": 20 },
+    { "type": "header", "content": "Collections below banner" },
+    { "type": "checkbox", "id": "show_collections", "label": "Show collections", "default": true, "info": "Uses the metafield Collections below banner. When it is empty, your other collections are shown." },
+    { "type": "range", "id": "collections_limit", "label": "Maximum collections", "min": 2, "max": 12, "step": 1, "default": 8 },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": false },
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "products_per_page", "label": "Products before load more", "min": 4, "max": 48, "step": 4, "default": 24 },
+    { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 3, "max": 5, "step": 1, "default": 4 },
+    { "type": "text", "id": "swatch_options", "label": "Swatch option names", "default": "color,colour,shade", "info": "Comma separated option names shown as color swatches." },
+    { "type": "text", "id": "label_shades", "label": "Label for shades", "default": "shades" },
+    { "type": "text", "id": "label_sizes", "label": "Label for sizes", "default": "sizes" },
+    {
+      "type": "select",
+      "id": "title_mode",
+      "label": "Bold text on card",
+      "options": [
+        { "value": "variant", "label": "Shade name" },
+        { "value": "product", "label": "Product title" }
+      ],
+      "default": "variant"
+    },
+    { "type": "range", "id": "padding_bottom", "label": "Space at the bottom", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 100 }
+  ]
+}
+{% endschema %}

@@ -56,9 +56,32 @@
     "adding": "adding...",
     "added": "added!",
     "sold_out": "sold out",
+    "out_of_stock": "out of stock",
     "sale": "sale",
     "error": "Something went wrong, please try again.",
     "unavailable": "unavailable"
+  },
+  "collection": {
+    "home": "home",
+    "breadcrumb": "Breadcrumb",
+    "more_collections": "More collections",
+    "products": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "view_products": {
+      "one": "view {{ count }} product",
+      "other": "view {{ count }} products"
+    },
+    "sort": "sort",
+    "sort_by": "Sort by",
+    "filter": "filter",
+    "clear_all": "clear all",
+    "remove_filter": "Remove filter:",
+    "price_from": "from",
+    "price_to": "to",
+    "load_more": "load more",
+    "empty": "No products found."
   },
   "cart": {
     "title": "your cart",

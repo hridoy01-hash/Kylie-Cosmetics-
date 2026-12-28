@@ -58,6 +58,9 @@
       endif
     endfor
   endif
+  if badge == blank and product.available == false
+    assign badge = 'products.out_of_stock' | t
+  endif
   if badge == blank and current_variant.compare_at_price > current_variant.price
     assign badge = 'products.sale' | t
   endif

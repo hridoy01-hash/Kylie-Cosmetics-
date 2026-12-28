@@ -1,0 +1,17 @@
+{%- comment -%}
+  Small collection link with image, used under the collection page banner.
+  Accepts:
+  - item: {Object} collection
+{%- endcomment -%}
+<li class="ed-mc__tile">
+  <a href="{{ item.url }}">
+    <span class="ed-mc__tile-img">
+      {%- if item.featured_image -%}
+        {{ item.featured_image | image_url: width: 200, height: 200, crop: 'center' | image_tag: loading: 'lazy', widths: '100, 200', sizes: '100px', alt: '' }}
+      {%- else -%}
+        {{ 'collection-1' | placeholder_svg_tag: 'ed-placeholder' }}
+      {%- endif -%}
+    </span>
+    {{ item.title }}
+  </a>
+</li>

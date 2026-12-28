@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "ed-main-collection",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}
