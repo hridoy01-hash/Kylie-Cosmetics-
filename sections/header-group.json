@@ -101,8 +101,10 @@
           "type": "mega",
           "settings": {
             "menu_item": "cosmetics",
+            "image_1": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+            "promo_image": "shopify://shop_images/946735003_18587815882072786_3148589426817034672_n.jpg",
             "promo_heading": "Makeup\nGift Sets",
-            "promo_link": "",
+            "promo_link": "shopify://collections",
             "promo_text_color": "#ffffff",
             "promo_text_size": 31,
             "promo_width": 447
