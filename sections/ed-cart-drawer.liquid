@@ -123,19 +123,16 @@
       {%- comment -%} HEADER: free shipping bar + close {%- endcomment -%}
       <div class="ed-cd__head">
         <div class="ed-cd__head-main">
-          {%- if show_ship -%}
+          {%- if show_ship and cart.item_count > 0 -%}
             <div
-              class="ed-cd__ship{% if remaining == 0 and cart.item_count > 0 %} is-done{% endif %}"
+              class="ed-cd__ship{% if remaining == 0 %} is-done{% endif %}"
               data-ed-cd-ship
               data-total="{{ cart.total_price }}"
               data-msg="{{ s.ship_message | escape }}"
               data-msg-done="{{ s.ship_success | escape }}"
-              data-msg-empty="{{ s.ship_empty | escape }}"
             >
               <p class="ed-cd__ship-msg" data-ed-cd-ship-msg aria-live="polite">
-                {%- if cart.item_count == 0 -%}
-                  {{ s.ship_empty | replace: '[amount]', remaining_money }}
-                {%- elsif remaining == 0 -%}
+                {%- if remaining == 0 -%}
                   {{ s.ship_success }}
                 {%- else -%}
                   {{ ship_text }}
@@ -145,7 +142,7 @@
                 <span class="ed-cd__bar-fill" data-ed-cd-bar style="width: {{ percent }}%;"></span>
               </div>
             </div>
-          {%- else -%}
+          {%- elsif show_ship == false -%}
             <p class="ed-cd__title">{{ s.title }} ({{ cart.item_count }})</p>
           {%- endif -%}
         </div>
@@ -604,7 +601,8 @@
   }
 
   /* Empty */
-  .ed-cd__empty { padding: 70px 0; text-align: center; }
+  /* bottom padding offsets the header, so the content sits in the middle of the whole drawer */
+  .ed-cd__empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; padding: 20px 0 72px; text-align: center; }
   .ed-cd__empty-text { margin-bottom: 20px; font-size: 14px; }
 
   /* Footer */
@@ -774,16 +772,14 @@
         const rate = (window.Shopify && Shopify.currency && Number(Shopify.currency.rate)) || 1;
         const threshold = Math.round(Number(this.dataset.threshold) * rate);
         const total = Number(ship.dataset.total) || 0;
-        const count = Number(this.querySelector('[data-ed-cd-inner]').dataset.count) || 0;
         const remaining = Math.max(0, threshold - total);
         const pct = threshold > 0 ? Math.min(100, Math.round((total / threshold) * 100)) : 100;
         const money = EdTheme.formatMoney(remaining);
 
-        if (count === 0) msg.innerHTML = ship.dataset.msgEmpty.replace('[amount]', money);
-        else if (remaining === 0) msg.innerHTML = ship.dataset.msgDone;
+        if (remaining === 0) msg.innerHTML = ship.dataset.msgDone;
         else msg.innerHTML = ship.dataset.msg.replace('[amount]', money);
 
-        const done = count > 0 && remaining === 0;
+        const done = remaining === 0;
         ship.classList.toggle('is-done', done);
         ship.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', pct);
 
@@ -838,7 +834,8 @@
         if (this.enforcing) return;
         const updates = {};
         let allowed = unlocked ? max : 0;
-        keys.forEach((k) => {
+        /* Cart lists newest first: go oldest first so the extra gift just added is the one dropped */
+        keys.reverse().forEach((k) => {
           const keep = Math.min(k.qty, allowed);
           allowed -= keep;
           if (keep !== k.qty) updates[k.key] = keep;
@@ -854,7 +851,7 @@
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ updates: updates, sections: [this.sectionId], sections_url: window.location.pathname })
         })
-          .then((r) => r.json())
+          .then((r) => { if (!r.ok) throw new Error(EdTheme.strings.error); return r.json(); })
           .then((data) => {
             if (data.sections && data.sections[this.sectionId]) this.render(data.sections[this.sectionId]);
             this.enforcing = false;
@@ -896,7 +893,6 @@
     { "type": "header", "content": "Free shipping messages" },
     { "type": "inline_richtext", "id": "ship_message", "label": "Progress message", "default": "[amount] away from <strong>free shipping</strong>", "info": "[amount] is replaced with the amount left." },
     { "type": "inline_richtext", "id": "ship_success", "label": "Unlocked message", "default": "you've unlocked <strong>free shipping!</strong>" },
-    { "type": "inline_richtext", "id": "ship_empty", "label": "Empty cart message", "default": "spend [amount] for <strong>free shipping</strong>" },
     { "type": "header", "content": "Free samples" },
     { "type": "collection", "id": "samples_collection", "label": "Samples collection", "info": "Use $0 products, or price them and create a discount." },
     { "type": "text", "id": "samples_title", "label": "Title", "default": "select two free samples" },

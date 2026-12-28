@@ -25,6 +25,7 @@
     "free_shipping_threshold": 75,
     "free_gift_enable": true,
     "free_gift_threshold": 75,
+    "free_gift_max": 3,
     "free_gift_products": [
       "sample"
     ],

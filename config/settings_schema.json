@@ -66,11 +66,11 @@
       { "type": "number", "id": "free_gift_threshold", "label": "Spend amount to unlock", "default": 1000, "info": "Amount in your store's default currency (e.g. 1000 = $1000). Free gifts don't count toward it." },
       { "type": "product_list", "id": "free_gift_products", "label": "Free gift products", "limit": 12, "info": "Choose $0 products tagged with the gift tag below." },
       { "type": "text", "id": "free_gift_tag", "label": "Gift product tag", "default": "FREE", "info": "Only products with this tag are treated as gifts (not case-sensitive)." },
-      { "type": "range", "id": "free_gift_max", "label": "Gifts a customer can choose", "min": 1, "max": 6, "step": 1, "default": 1 },
+      { "type": "range", "id": "free_gift_max", "label": "Max free gifts per cart", "min": 1, "max": 6, "step": 1, "default": 3 },
       { "type": "text", "id": "free_gift_title", "label": "Title", "default": "choose your free gift" },
       { "type": "inline_richtext", "id": "free_gift_locked_message", "label": "Locked message", "default": "spend [amount] more to unlock a <strong>free gift</strong>", "info": "[amount] is replaced with the amount left." },
       { "type": "inline_richtext", "id": "free_gift_unlocked_message", "label": "Unlocked message", "default": "you've unlocked a <strong>free gift!</strong> pick yours below" },
-      { "type": "inline_richtext", "id": "free_gift_limit_message", "label": "Gift chosen message", "default": "your <strong>free gift</strong> has been added" },
+      { "type": "inline_richtext", "id": "free_gift_limit_message", "label": "Limit reached message", "default": "you've added the maximum number of <strong>free gifts</strong>" },
       { "type": "text", "id": "free_gift_locked_label", "label": "Locked button label", "default": "locked" },
       { "type": "checkbox", "id": "free_gift_open", "label": "Open by default", "default": true }
     ]

@@ -1,11 +1,21 @@
-<div class="ed-cart ed-container">
+<div class="ed-cart ed-container" data-ed-cart-page>
   <h1 class="ed-cart__title ed-heading">{{ 'cart.title' | t }}</h1>
+  <p class="ed-cart__error" data-ed-cart-error role="alert" hidden></p>
 
+  <div class="ed-cart__content" data-ed-cart-content>
   {%- if cart.item_count > 0 -%}
     <form action="{{ routes.cart_url }}" method="post" class="ed-cart__form">
       <ul class="ed-cart__items" role="list">
         {%- for item in cart.items -%}
-          <li class="ed-cart__item">
+          {%- liquid
+            assign gift_needle = settings.free_gift_tag | default: 'FREE' | strip | downcase | prepend: ',' | append: ','
+            assign gift_tags = item.product.tags | join: ',' | downcase | prepend: ',' | append: ','
+            assign is_gift = false
+            if settings.free_gift_enable and gift_tags contains gift_needle
+              assign is_gift = true
+            endif
+          -%}
+          <li class="ed-cart__item" data-key="{{ item.key }}">
             <a href="{{ item.url }}" class="ed-cart__img">
               {%- if item.image -%}{{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}{%- endif -%}
             </a>
@@ -14,9 +24,21 @@
               {%- unless item.product.has_only_default_variant -%}<p class="ed-cart__variant">{{ item.variant.title }}</p>{%- endunless -%}
               <p class="ed-cart__price">{{ item.final_price | money_without_trailing_zeros }}</p>
             </div>
-            <input class="ed-cart__qty" type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="{{ 'accessibility.quantity' | t }}">
+            <div class="ed-cart__qty{% if is_gift %} ed-cart__qty--fixed{% endif %}">
+              {%- unless is_gift -%}
+                <button type="button" class="ed-cart__qty-btn" data-ed-cart-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}: {{ item.product.title | escape }}">
+                  <svg width="10" height="2" viewBox="0 0 10 2" aria-hidden="true"><path d="M0 1h10" stroke="currentColor" stroke-width="1.2"/></svg>
+                </button>
+              {%- endunless -%}
+              <input class="ed-cart__qty-input" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric" autocomplete="off" data-ed-cart-qty{% if is_gift %} readonly{% endif %} aria-label="{{ 'accessibility.quantity' | t }}: {{ item.product.title | escape }}">
+              {%- unless is_gift -%}
+                <button type="button" class="ed-cart__qty-btn" data-ed-cart-step="1" aria-label="{{ 'accessibility.increase_quantity' | t }}: {{ item.product.title | escape }}">
+                  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10M5 0v10" stroke="currentColor" stroke-width="1.2"/></svg>
+                </button>
+              {%- endunless -%}
+            </div>
             <p class="ed-cart__line">{{ item.final_line_price | money_without_trailing_zeros }}</p>
-            <a href="{{ item.url_to_remove }}" class="ed-cart__remove">{{ 'cart.remove' | t }}</a>
+            <a href="{{ item.url_to_remove }}" class="ed-cart__remove" data-ed-cart-remove>{{ 'cart.remove' | t }}</a>
           </li>
         {%- endfor -%}
       </ul>
@@ -25,7 +47,6 @@
         <p class="ed-cart__subtotal">{{ 'cart.subtotal' | t }}: <strong>{{ cart.total_price | money_without_trailing_zeros }}</strong></p>
         <p class="ed-cart__taxes">{{ 'cart.taxes' | t }}</p>
         <div class="ed-cart__actions">
-          <button type="submit" name="update" class="ed-cart__btn ed-cart__btn--ghost">{{ 'cart.update' | t }}</button>
           <button type="submit" name="checkout" class="ed-cart__btn">{{ 'cart.checkout' | t }}</button>
         </div>
       </div>
@@ -34,17 +55,154 @@
     <p class="ed-cart__empty">{{ 'cart.empty' | t }}</p>
     <p class="ed-cart__empty"><a href="{{ routes.all_products_collection_url }}" class="ed-cart__btn">{{ 'general.continue_shopping' | t }}</a></p>
   {%- endif -%}
+  </div>
 </div>
+
+<script>
+  /* Cart page: quantity and remove without a page reload, in sync with the cart drawer */
+  (function () {
+    var page = document.querySelector('[data-ed-cart-page]');
+    if (!page) return;
+    var content = page.querySelector('[data-ed-cart-content]');
+    var errorBox = page.querySelector('[data-ed-cart-error]');
+    var timers = {};
+    var queue = Promise.resolve();
+    var active = 0;
+    var refreshId = 0;
+
+    function idle() { return active === 0 && Object.keys(timers).length === 0; }
+    function rowOf(el) { return el.closest('.ed-cart__item'); }
+    function findRow(root, key) {
+      return Array.from(root.querySelectorAll('.ed-cart__item')).find(function (r) { return r.dataset.key === key; });
+    }
+    function showError(text) { errorBox.textContent = text || ''; errorBox.hidden = !text; }
+
+    /* Get the fresh cart from Shopify so prices, discounts and gifts are always right */
+    function refresh() {
+      var id = ++refreshId;
+      return fetch(EdTheme.routes.cart, { cache: 'no-store', headers: { Accept: 'text/html' } })
+        .then(function (r) { if (!r.ok) throw new Error(EdTheme.strings.error); return r.text(); })
+        .then(function (html) {
+          if (id !== refreshId || !idle()) return;
+          var fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-ed-cart-content]');
+          if (!fresh) return;
+
+          /* keep loaded images (no flicker) and keyboard focus */
+          fresh.querySelectorAll('.ed-cart__item').forEach(function (row) {
+            var old = findRow(content, row.dataset.key);
+            if (old) row.querySelector('.ed-cart__img').replaceWith(old.querySelector('.ed-cart__img'));
+          });
+          var focused = content.contains(document.activeElement) ? document.activeElement : null;
+          var focusKey = focused && rowOf(focused) ? rowOf(focused).dataset.key : null;
+          var focusSel = !focused ? '' : focused.dataset.edCartStep ? '[data-ed-cart-step="' + focused.dataset.edCartStep + '"]' : '[data-ed-cart-qty]';
+
+          content.replaceWith(fresh);
+          content = fresh;
+          if (focusKey) {
+            var row = findRow(content, focusKey);
+            var target = row && row.querySelector(focusSel);
+            if (target) target.focus({ preventScroll: true });
+          }
+        });
+    }
+
+    function send(key, quantity) {
+      active++;
+      content.classList.add('is-loading');
+      queue = queue.then(function () {
+        return fetch(EdTheme.routes.cartChange + '.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ id: key, quantity: quantity, sections: EdTheme.cartSectionIds(), sections_url: window.location.pathname })
+        })
+          .then(function (r) {
+            return r.json().then(function (data) {
+              if (!r.ok) throw new Error(data.description || data.message || EdTheme.strings.error);
+              return data;
+            });
+          })
+          .then(function (data) {
+            active--;
+            var drawer = document.querySelector('ed-cart-drawer');
+            var html = drawer && data.sections && data.sections[drawer.dataset.sectionId];
+            if (html && drawer.render) drawer.render(html);
+            return EdTheme.updateCartCount(); /* fires ed:cart:updated, which refreshes this page */
+          }, function (err) {
+            active--;
+            showError(err.message || EdTheme.strings.error);
+            return refresh();
+          })
+          .catch(function () { showError(EdTheme.strings.error); })
+          .then(function () { if (idle()) content.classList.remove('is-loading'); });
+      });
+    }
+
+    function setQty(row, quantity, delay) {
+      var key = row.dataset.key;
+      showError('');
+      row.querySelector('[data-ed-cart-qty]').value = quantity;
+      row.classList.toggle('is-removing', quantity === 0);
+      clearTimeout(timers[key]);
+      timers[key] = setTimeout(function () {
+        delete timers[key];
+        send(key, quantity);
+      }, delay);
+    }
+
+    page.addEventListener('click', function (e) {
+      var step = e.target.closest('[data-ed-cart-step]');
+      if (step) {
+        var row = rowOf(step);
+        var now = parseInt(row.querySelector('[data-ed-cart-qty]').value, 10) || 0;
+        setQty(row, Math.max(0, now + Number(step.dataset.edCartStep)), 300);
+        return;
+      }
+      var remove = e.target.closest('[data-ed-cart-remove]');
+      if (remove) { e.preventDefault(); setQty(rowOf(remove), 0, 0); }
+    });
+
+    page.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-ed-cart-qty]') || e.target.readOnly) return;
+      var value = parseInt(e.target.value, 10);
+      if (isNaN(value) || value < 0) { e.target.value = e.target.defaultValue; return; }
+      setQty(rowOf(e.target), value, 0);
+    });
+
+    /* Enter in the quantity box updates the quantity instead of going to checkout */
+    page.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.matches('[data-ed-cart-qty]')) { e.preventDefault(); e.target.blur(); }
+    });
+
+    /* Checkout sends the quantities on screen itself */
+    page.addEventListener('submit', function () {
+      Object.keys(timers).forEach(function (key) { clearTimeout(timers[key]); delete timers[key]; });
+    });
+
+    /* Any cart change (this page, the drawer, gift rules) */
+    document.addEventListener('ed:cart:updated', function () {
+      if (idle()) refresh().catch(function () { showError(EdTheme.strings.error); });
+    });
+  })();
+</script>
 
 <style>
   .ed-cart { max-width: 1000px; padding-top: 50px; padding-bottom: 80px; }
   .ed-cart__title { color: var(--ed-color-accent); font-size: 36px; text-align: center; margin-bottom: 30px; }
-  .ed-cart__item { display: grid; grid-template-columns: 90px 1fr 80px 100px 70px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--ed-color-border); }
+  .ed-cart__item { display: grid; grid-template-columns: 90px 1fr 116px 100px 70px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--ed-color-border); transition: opacity .25s ease; }
+  .ed-cart__item.is-removing { opacity: .35; pointer-events: none; }
+  .ed-cart__content.is-loading .ed-cart__line, .ed-cart__content.is-loading .ed-cart__subtotal strong { opacity: .45; }
+  .ed-cart__line, .ed-cart__subtotal strong { transition: opacity .2s ease; }
+  .ed-cart__error { margin-bottom: 16px; font-size: 14px; text-align: center; color: #b3261e; }
   .ed-cart__img { width: 90px; aspect-ratio: 1; border-radius: var(--ed-radius); overflow: hidden; background: #e4e4e4; }
   .ed-cart__img img { width: 100%; height: 100%; object-fit: cover; }
   .ed-cart__name { font-weight: 600; text-transform: lowercase; }
   .ed-cart__variant, .ed-cart__price { font-size: 13px; color: #666; }
-  .ed-cart__qty { width: 70px; height: 38px; border: 1px solid #333; border-radius: 3px; text-align: center; background: #fff; }
+  .ed-cart__qty { display: flex; align-items: center; justify-content: space-between; width: 116px; height: 40px; border: 1px solid #333; border-radius: 3px; background: #fff; }
+  .ed-cart__qty--fixed { justify-content: center; border-color: var(--ed-color-border); }
+  .ed-cart__qty-btn { flex: 0 0 38px; display: inline-flex; align-items: center; justify-content: center; height: 100%; color: #333; transition: opacity .2s ease; }
+  .ed-cart__qty-btn:hover { opacity: .55; }
+  .ed-cart__qty-input { flex: 1; min-width: 0; width: 38px; height: 100%; padding: 0; border: 0; background: none; text-align: center; font-size: 15px; -moz-appearance: textfield; appearance: textfield; }
+  .ed-cart__qty-input::-webkit-outer-spin-button, .ed-cart__qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .ed-cart__line { text-align: right; font-weight: 500; }
   .ed-cart__remove { font-size: 12px; text-decoration: underline; text-align: right; }
   .ed-cart__summary { margin-top: 28px; text-align: right; }
@@ -52,10 +210,14 @@
   .ed-cart__taxes { margin-top: 4px; font-size: 12px; color: #666; }
   .ed-cart__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
   .ed-cart__btn { display: inline-flex; align-items: center; justify-content: center; min-width: 160px; height: 44px; padding: 0 24px; border: 1px solid #333; border-radius: 3px; background: #333; color: #fff; text-transform: lowercase; }
-  .ed-cart__btn--ghost { background: transparent; color: #333; }
   .ed-cart__empty { text-align: center; margin-top: 16px; }
   @media (max-width: 749px) {
-    .ed-cart__item { grid-template-columns: 70px 1fr 64px; }
-    .ed-cart__line, .ed-cart__remove { grid-column: 2 / -1; text-align: left; }
+    .ed-cart__item { grid-template-columns: 70px 1fr auto; grid-template-areas: "img meta remove" "img qty line"; gap: 10px 14px; }
+    .ed-cart__img { grid-area: img; width: 70px; align-self: start; }
+    .ed-cart__meta { grid-area: meta; }
+    .ed-cart__qty { grid-area: qty; }
+    .ed-cart__line { grid-area: line; }
+    .ed-cart__remove { grid-area: remove; align-self: start; }
+    .ed-cart__actions .ed-cart__btn { width: 100%; }
   }
 </style>
