@@ -23,6 +23,9 @@ if (!customElements.get('ed-product-card')) {
         sw.addEventListener('click', () => this.selectVariant(Number(sw.dataset.variantId), sw));
       });
 
+      // Second image shows again on the next hover after a shade was picked
+      this.addEventListener('mouseleave', () => this.classList.remove('is-shade-picked'));
+
       this.form.addEventListener('submit', (e) => this.onSubmit(e));
     }
 
@@ -49,6 +52,7 @@ if (!customElements.get('ed-product-card')) {
       if (v.image) {
         const img = this.querySelector('.ed-card__img');
         if (img) { img.removeAttribute('srcset'); img.src = v.image; }
+        this.classList.add('is-shade-picked');
       }
       this.querySelectorAll('[data-ed-card-link]').forEach((a) => { a.href = v.url; });
       this.renderAtc(v);
