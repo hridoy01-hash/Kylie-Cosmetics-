@@ -157,31 +157,16 @@
                     {%- for value in option.values -%}
                       {%- liquid
                         assign input_id = section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0
-                        assign swatch_image = nil
                         assign swatch_color = ''
-                        if is_swatch
-                          assign value_variant = nil
-                          for v in product.variants
-                            if v.options[option_index] == value.name
-                              assign value_variant = v
-                              break
-                            endif
-                          endfor
-                          assign swatch_image = value.swatch.image | default: value_variant.metafields.custom.swatch_image.value
-                          if swatch_image == blank and value.swatch.color
-                            assign swatch_color = value.swatch.color
-                          elsif swatch_image == blank
-                            assign swatch_image = value_variant.featured_media.preview_image
-                          endif
+                        if is_swatch and value.swatch.color
+                          assign swatch_color = value.swatch.color
                         endif
                       -%}
                       <input class="ed-visually-hidden" type="radio" id="{{ input_id }}" name="option-{{ option_index }}-{{ section.id }}" value="{{ value.name | escape }}" {% if value.selected %}checked{% endif %}>
                       {%- if is_swatch -%}
                         <label class="ed-pdp__swatch" for="{{ input_id }}" title="{{ value.name | escape }}">
                           <span class="ed-pdp__swatch-in"{% if swatch_color != '' %} style="background: {{ swatch_color }};"{% endif %}>
-                            {%- if swatch_image != blank -%}
-                              {{ swatch_image | image_url: width: 260 | image_tag: loading: 'lazy', widths: '130, 260', sizes: '130px', alt: '' }}
-                            {%- elsif swatch_color == '' -%}
+                            {%- if swatch_color == '' -%}
                               <span class="ed-pdp__swatch-text">{{ value.name }}</span>
                             {%- endif -%}
                           </span>
@@ -458,12 +443,11 @@
   .ed-pdp__legend { padding: 0; font-size: 16px; }
   .ed-pdp__family { margin-top: 2px; font-size: 13px; }
   .ed-pdp__swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
-  .ed-pdp__swatch { position: relative; display: block; aspect-ratio: 1 / 1; padding: 7px; border: 1px solid var(--pdp-border); background: #F5F5F5; opacity: .45; cursor: pointer; transition: opacity .2s ease, border-color .2s ease; }
-  .ed-pdp__swatch:hover { opacity: .8; }
+  .ed-pdp__swatch { position: relative; display: block; aspect-ratio: 1 / 1; padding: 7px; border: 1px solid var(--pdp-border); background: #fff; cursor: pointer; transition: border-color .2s ease; }
+  .ed-pdp__swatch:hover { border-color: #999; }
   .ed-pdp__swatch-in { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
-  .ed-pdp__swatch-in img { width: 100%; height: 100%; object-fit: cover; }
   .ed-pdp__swatch-text { padding: 4px; font-size: 13px; line-height: 1.2; text-align: center; }
-  input:checked + .ed-pdp__swatch { opacity: 1; border-color: #999; }
+  input:checked + .ed-pdp__swatch { border-color: #333; box-shadow: inset 0 0 0 1px #333; }
   .ed-pdp__pills { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; }
   .ed-pdp__pill { position: relative; display: inline-flex; align-items: center; min-height: 38px; padding: 6px 18px; border: 1px solid var(--pdp-border); font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: border-color .2s ease; }
   .ed-pdp__pill:hover, input:checked + .ed-pdp__pill { border-color: var(--pdp-text); }
@@ -811,7 +795,7 @@
     {
       "type": "variant_picker", "name": "Variant picker", "limit": 1,
       "settings": [
-        { "type": "text", "id": "swatch_options", "label": "Options shown as image swatches", "default": "color,colour,shade,scent", "info": "Comma separated option names. Image used: option swatch, then variant metafield custom.swatch_image, then the variant image." }
+        { "type": "text", "id": "swatch_options", "label": "Options shown as color swatches", "default": "color,colour,shade,scent", "info": "Comma separated option names. The color comes from the option value's swatch in Shopify; without one, the name is shown." }
       ]
     },
     {

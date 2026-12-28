@@ -11,6 +11,7 @@
   - image_ratio: {String} CSS aspect ratio value, e.g. "1 / 1"
   - lazy: {Boolean}
   Heart (favorites) and review source come from Theme settings > Product card.
+  Swatch look: the option swatch color, then the color name.
   Behaviour (swatches, quantity, add to cart) lives in assets/ed-product-card.js.
 {%- endcomment -%}
 
@@ -179,17 +180,14 @@
               assign value_variant = value.variant
               if value_variant == blank
                 for v in product.variants
-                  if v.options[swatch_index] == value
+                  if v.options[swatch_index] == value.name
                     assign value_variant = v
                     break
                   endif
                 endfor
               endif
               assign swatch_style = ''
-              if value.swatch.image
-                assign swatch_img = value.swatch.image | image_url: width: 60
-                assign swatch_style = 'background-image: url(' | append: swatch_img | append: ');'
-              elsif value.swatch.color
+              if value.swatch.color
                 assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
               else
                 assign swatch_style = 'background-color: ' | append: value | handleize | replace: '-', '' | append: ';'
@@ -197,10 +195,10 @@
             -%}
             <button
               type="button"
-              class="ed-card__swatch{% if value == current_variant.options[swatch_index] %} is-active{% endif %}{% if forloop.index > 5 %} is-extra{% endif %}"
+              class="ed-card__swatch{% if value.name == current_variant.options[swatch_index] %} is-active{% endif %}{% if forloop.index > 5 %} is-extra{% endif %}"
               style="{{ swatch_style }}"
               role="radio"
-              aria-checked="{% if value == current_variant.options[swatch_index] %}true{% else %}false{% endif %}"
+              aria-checked="{% if value.name == current_variant.options[swatch_index] %}true{% else %}false{% endif %}"
               aria-label="{{ value | escape }}"
               title="{{ value | escape }}"
               data-variant-id="{{ value_variant.id }}"
