@@ -1,0 +1,21 @@
+{%- comment -%}
+  Prints the CSS color of a color option value, or nothing when no color is saved.
+  Order: the option value swatch, then the product's Color metafield (shopify.color-pattern) matched by name.
+  Accepts:
+  - product: {Object} product
+  - value: {Object} product option value
+{%- endcomment -%}
+{%- liquid
+  assign swatch_color = value.swatch.color
+  if swatch_color == blank
+    assign value_key = value.name | downcase | strip
+    for entry in product.metafields.shopify['color-pattern'].value
+      assign entry_key = entry.label.value | downcase | strip
+      if entry_key == value_key
+        assign swatch_color = entry.color.value
+        break
+      endif
+    endfor
+  endif
+  echo swatch_color
+-%}

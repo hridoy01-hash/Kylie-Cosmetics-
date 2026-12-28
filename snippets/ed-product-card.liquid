@@ -11,7 +11,7 @@
   - image_ratio: {String} CSS aspect ratio value, e.g. "1 / 1"
   - lazy: {Boolean}
   Heart (favorites) and review source come from Theme settings > Product card.
-  Swatch look: the option swatch color, then the color name.
+  Swatch look: the saved color (snippets/ed-swatch-color.liquid), then the color name.
   Behaviour (swatches, quantity, add to cart) lives in assets/ed-product-card.js.
 {%- endcomment -%}
 
@@ -176,7 +176,9 @@
       {%- if swatch_option and swatch_option.values.size > 1 -%}
         <div class="ed-card__swatches" role="radiogroup" aria-label="{{ swatch_option.name | escape }}">
           {%- for value in swatch_option.values limit: 10 -%}
+            {%- capture swatch_color -%}{%- render 'ed-swatch-color', product: product, value: value -%}{%- endcapture -%}
             {%- liquid
+              assign swatch_color = swatch_color | strip
               assign value_variant = value.variant
               if value_variant == blank
                 for v in product.variants
@@ -186,12 +188,10 @@
                   endif
                 endfor
               endif
-              assign swatch_style = ''
-              if value.swatch.color
-                assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
-              else
-                assign swatch_style = 'background-color: ' | append: value | handleize | replace: '-', '' | append: ';'
+              if swatch_color == blank
+                assign swatch_color = value.name | handleize | replace: '-', ''
               endif
+              assign swatch_style = 'background-color: ' | append: swatch_color | append: ';'
             -%}
             <button
               type="button"

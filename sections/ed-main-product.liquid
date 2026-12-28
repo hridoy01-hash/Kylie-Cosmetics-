@@ -157,11 +157,9 @@
                     {%- for value in option.values -%}
                       {%- liquid
                         assign input_id = section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0
-                        assign swatch_color = ''
-                        if is_swatch and value.swatch.color
-                          assign swatch_color = value.swatch.color
-                        endif
                       -%}
+                      {%- capture swatch_color -%}{%- if is_swatch -%}{%- render 'ed-swatch-color', product: product, value: value -%}{%- endif -%}{%- endcapture -%}
+                      {%- assign swatch_color = swatch_color | strip -%}
                       <input class="ed-visually-hidden" type="radio" id="{{ input_id }}" name="option-{{ option_index }}-{{ section.id }}" value="{{ value.name | escape }}" {% if value.selected %}checked{% endif %}>
                       {%- if is_swatch -%}
                         <label class="ed-pdp__swatch" for="{{ input_id }}" title="{{ value.name | escape }}">
