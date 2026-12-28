@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -191,34 +200,79 @@
         "image_5",
         "image_slider"
       ],
-      "settings": {}
+      "settings": {
+        "add_label": "add to bag",
+        "sticky_bar": true,
+        "title_size": 54,
+        "title_size_mobile": 40,
+        "bg_color": "#ffffff",
+        "text_color": "#000000",
+        "accent_color": "#e10600",
+        "button_text": "#ffffff",
+        "line_color": "#555555",
+        "border_color": "#d9d9d9",
+        "sticky_bg": "#f4efe6"
+      }
     },
     "related": {
       "type": "ed-related-products",
-      "settings": {}
+      "settings": {
+        "heading": "You Might Also Love...",
+        "limit": 4,
+        "add_label": "add to bag",
+        "swatch_options": "color,colour,shade,scent",
+        "heading_size": 52,
+        "heading_size_mobile": 38,
+        "bg_color": "#ffffff",
+        "text_color": "#000000",
+        "accent_color": "#cc0000",
+        "border_color": "#d9d9d9",
+        "padding_top": 80,
+        "padding_bottom": 0
+      }
     },
     "social": {
       "type": "ed-social-gallery",
       "blocks": {
         "image_1": {
           "type": "image",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/946599858_18588694216072786_7515907985464717691_n.jpg",
+            "link": "",
+            "new_tab": false
+          }
         },
         "image_2": {
           "type": "image",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/958297199_18589025422072786_5864802924597604707_n.jpg",
+            "link": "",
+            "new_tab": false
+          }
         },
         "image_3": {
           "type": "image",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/946735003_18587815882072786_3148589426817034672_n.jpg",
+            "link": "",
+            "new_tab": false
+          }
         },
         "image_4": {
           "type": "image",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/952328579_18590348059072786_177444789841246366_n.jpg",
+            "link": "",
+            "new_tab": false
+          }
         },
         "image_5": {
           "type": "image",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/950558154_18590647420072786_7698361810376728361_n.jpg",
+            "link": "",
+            "new_tab": false
+          }
         }
       },
       "block_order": [
@@ -229,7 +283,17 @@
         "image_5"
       ],
       "settings": {
-        "heading": "Show Us How You Glow"
+        "heading": "Show Us How You Glow",
+        "heading_link": "",
+        "columns": 5,
+        "columns_mobile": 3,
+        "gap": 2,
+        "heading_size": 66,
+        "heading_size_mobile": 40,
+        "bg_color": "#ffffff",
+        "text_color": "#000000",
+        "padding_top": 86,
+        "padding_bottom": 90
       }
     }
   },
