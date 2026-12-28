@@ -114,7 +114,25 @@
             "promo_link": "shopify://collections",
             "promo_text_color": "#ffffff",
             "promo_text_size": 31,
-            "promo_width": 447
+            "promo_width": 447,
+            "title_1": "new arrivals",
+            "link_1": "shopify://collections/all",
+            "links_1": "just dropped\nback in stock\ncoming soon\nlimited edition",
+            "title_2": "holiday shop",
+            "link_2": "shopify://collections/all",
+            "links_2": "gifts under $50\ngift sets\nstocking stuffers\nholiday exclusives",
+            "title_3": "fragrance",
+            "link_3": "shopify://collections/all",
+            "links_3": "eau de parfum\nperfume sets\ntravel sprays\nview all fragrance",
+            "title_4": "body",
+            "link_4": "shopify://collections/all",
+            "links_4": "body mists\nbody lotion\nbody wash\ncandles",
+            "title_5": "gift ideas",
+            "link_5": "shopify://collections/all",
+            "links_5": "for her\nfor best friends\nfor makeup lovers\ngift cards",
+            "title_6": "lip kits",
+            "link_6": "shopify://collections/cosmetics",
+            "links_6": "matte lip kits\nglossy lip kits\nvelvet lip kits\nlip liners | /products/lip-shade"
           }
         },
         "mega_7AhA8e": {

@@ -155,12 +155,27 @@
                 assign link_key = link.title | downcase | strip
                 assign mega_block = nil
                 for block in section.blocks
+                  if block.type != 'mega'
+                    continue
+                  endif
                   assign block_key = block.settings.menu_item | downcase | strip
                   if block_key == link_key
                     assign mega_block = block
                     break
                   endif
                 endfor
+                assign custom_columns = false
+                for i in (1..8)
+                  assign title_key = 'title_' | append: i
+                  if mega_block and mega_block.settings[title_key] != blank
+                    assign custom_columns = true
+                    break
+                  endif
+                endfor
+                assign has_mega = custom_columns
+                if link.links.size > 0
+                  assign has_mega = true
+                endif
                 assign has_sparkle = false
                 for s in sparkle_list
                   assign s_key = s | strip
@@ -169,11 +184,11 @@
                   endif
                 endfor
               -%}
-              <li class="ed-nav__item{% if link.links.size > 0 %} has-mega{% endif %}" {% if link.links.size > 0 %}data-ed-mega-item{% endif %}>
+              <li class="ed-nav__item{% if has_mega %} has-mega{% endif %}" {% if has_mega %}data-ed-mega-item{% endif %}>
                 <a
                   href="{{ link.url }}"
                   class="ed-nav__link{% if link.active or link.child_active %} is-active{% endif %}{% if has_sparkle %} has-sparkle{% endif %}"
-                  {% if link.links.size > 0 %}aria-haspopup="true" aria-expanded="false"{% endif %}
+                  {% if has_mega %}aria-haspopup="true" aria-expanded="false"{% endif %}
                 >
                   {%- if has_sparkle -%}
                     <svg class="ed-nav__sparkle ed-nav__sparkle--tr" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0v12M0 6h12" stroke="currentColor" stroke-width="1.1"/></svg>
@@ -182,39 +197,43 @@
                   <span>{{ link.title }}</span>
                 </a>
 
-                {%- if link.links.size > 0 -%}
+                {%- if has_mega -%}
                   <div class="ed-mega" data-ed-mega {% if mega_block %}{{ mega_block.shopify_attributes }}{% endif %}>
                     <div class="ed-mega__inner">
-                      {%- for child in link.links -%}
-                        {%- liquid
-                          assign img_key = 'image_' | append: forloop.index
-                          assign col_image = nil
-                          if mega_block
-                            assign col_image = mega_block.settings[img_key]
-                          endif
-                          if col_image == blank
-                            assign col_image = child.object.featured_image | default: child.object.image
-                          endif
-                        -%}
-                        <div class="ed-mega__col">
-                          <a href="{{ child.url }}" class="ed-mega__media" tabindex="-1" aria-hidden="true">
-                            {%- if col_image != blank -%}
-                              {%- assign col_alt = child.title | escape -%}
-                              {{ col_image | image_url: width: 400 | image_tag: loading: 'lazy', sizes: '200px', alt: col_alt, class: 'ed-mega__img' }}
-                            {%- else -%}
-                              {{ 'collection-1' | placeholder_svg_tag: 'ed-placeholder' }}
+                      {%- if custom_columns -%}
+                        {%- render 'ed-mega-columns', block: mega_block, item_url: link.url, layout: 'panel' -%}
+                      {%- else -%}
+                        {%- for child in link.links -%}
+                          {%- liquid
+                            assign img_key = 'image_' | append: forloop.index
+                            assign col_image = nil
+                            if mega_block
+                              assign col_image = mega_block.settings[img_key]
+                            endif
+                            if col_image == blank
+                              assign col_image = child.object.featured_image | default: child.object.image
+                            endif
+                          -%}
+                          <div class="ed-mega__col">
+                            <a href="{{ child.url }}" class="ed-mega__media" tabindex="-1" aria-hidden="true">
+                              {%- if col_image != blank -%}
+                                {%- assign col_alt = child.title | escape -%}
+                                {{ col_image | image_url: width: 400 | image_tag: loading: 'lazy', sizes: '200px', alt: col_alt, class: 'ed-mega__img' }}
+                              {%- else -%}
+                                {{ 'collection-1' | placeholder_svg_tag: 'ed-placeholder' }}
+                              {%- endif -%}
+                            </a>
+                            <a href="{{ child.url }}" class="ed-mega__title">{{ child.title }}</a>
+                            {%- if child.links.size > 0 -%}
+                              <ul class="ed-mega__links">
+                                {%- for grandchild in child.links -%}
+                                  <li><a href="{{ grandchild.url }}" class="ed-mega__link">{{ grandchild.title }}</a></li>
+                                {%- endfor -%}
+                              </ul>
                             {%- endif -%}
-                          </a>
-                          <a href="{{ child.url }}" class="ed-mega__title">{{ child.title }}</a>
-                          {%- if child.links.size > 0 -%}
-                            <ul class="ed-mega__links">
-                              {%- for grandchild in child.links -%}
-                                <li><a href="{{ grandchild.url }}" class="ed-mega__link">{{ grandchild.title }}</a></li>
-                              {%- endfor -%}
-                            </ul>
-                          {%- endif -%}
-                        </div>
-                      {%- endfor -%}
+                          </div>
+                        {%- endfor -%}
+                      {%- endif -%}
 
                       {%- if mega_block and mega_block.settings.promo_image != blank -%}
                         {% style %}
@@ -398,8 +417,40 @@
           {%- if menu != blank -%}
             <ul class="ed-drawer__list">
               {%- for link in menu.links -%}
+                {%- liquid
+                  assign link_key = link.title | downcase | strip
+                  assign mega_block = nil
+                  for block in section.blocks
+                    if block.type != 'mega'
+                      continue
+                    endif
+                    assign block_key = block.settings.menu_item | downcase | strip
+                    if block_key == link_key
+                      assign mega_block = block
+                      break
+                    endif
+                  endfor
+                  assign custom_columns = false
+                  for i in (1..8)
+                    assign title_key = 'title_' | append: i
+                    if mega_block and mega_block.settings[title_key] != blank
+                      assign custom_columns = true
+                      break
+                    endif
+                  endfor
+                -%}
                 <li class="ed-drawer__item">
-                  {%- if link.links.size > 0 -%}
+                  {%- if custom_columns -%}
+                    <details class="ed-drawer__acc">
+                      <summary class="ed-drawer__link">
+                        <span>{{ link.title }}</span>
+                        <span class="ed-drawer__plus" aria-hidden="true"></span>
+                      </summary>
+                      <ul class="ed-drawer__sub">
+                        {%- render 'ed-mega-columns', block: mega_block, item_url: link.url, layout: 'drawer' -%}
+                      </ul>
+                    </details>
+                  {%- elsif link.links.size > 0 -%}
                     <details class="ed-drawer__acc">
                       <summary class="ed-drawer__link">
                         <span>{{ link.title }}</span>
@@ -758,6 +809,8 @@
     right: 0;
     top: 100%;
     z-index: 3;
+    max-height: calc(100vh - var(--ed-header-h, 110px));
+    overflow-y: auto;
     background: var(--mega-bg);
     color: var(--mega-link);
     border-top: 1px solid var(--hdr-border);
@@ -777,12 +830,12 @@
     display: flex;
     align-items: flex-start;
     gap: var(--mega-gap);
-    max-width: var(--mega-width);
+    max-width: calc(var(--mega-width) + 40px);
     margin: 0 auto;
-    padding: var(--mega-pad) 0;
+    padding: var(--mega-pad) 20px;
     text-align: left;
   }
-  .ed-mega__col { flex: 0 0 var(--mega-col); width: var(--mega-col); }
+  .ed-mega__col { flex: 0 1 var(--mega-col); width: var(--mega-col); min-width: 0; }
   .ed-mega__media { display: block; aspect-ratio: 1 / 1; border-radius: 4px; overflow: hidden; background: #f1eef0; }
   .ed-mega__img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
   .ed-mega__col:hover .ed-mega__img { transform: scale(1.04); }
@@ -797,8 +850,8 @@
   .ed-mega__links li + li { margin-top: 9px; }
   .ed-mega__link { display: inline-block; font-size: var(--mega-link-size); line-height: 1.45; color: var(--mega-link); }
   .ed-mega__link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .ed-mega__promo { position: relative; flex: 0 0 var(--promo-w); width: var(--promo-w); border-radius: 4px; overflow: hidden; display: block; }
-  .ed-mega__promo-img { width: 100%; height: auto; transition: transform .6s ease; }
+  .ed-mega__promo { position: relative; flex: 0 1 var(--promo-w); width: var(--promo-w); min-width: 0; margin-left: auto; border-radius: 4px; overflow: hidden; display: block; }
+  .ed-mega__promo-img { width: 100%; height: auto; max-height: 470px; object-fit: cover; transition: transform .6s ease; }
   .ed-mega__promo:hover .ed-mega__promo-img { transform: scale(1.03); }
   .ed-mega__promo-heading {
     position: absolute;
@@ -1560,7 +1613,7 @@
       "id": "menu",
       "label": "Menu",
       "default": "main-menu",
-      "info": "Menu items with sub-items open a mega menu. 2nd level = columns, 3rd level = links."
+      "info": "Add a \"Mega menu\" block to open a mega menu on a menu item. Menu items with sub-items open one too."
     },
     {
       "type": "range",
@@ -1953,54 +2006,211 @@
     },
     {
       "type": "mega",
-      "name": "Mega menu images",
+      "name": "Mega menu",
       "settings": [
         {
           "type": "text",
           "id": "menu_item",
           "label": "Menu item title",
           "default": "cosmetics",
-          "info": "Must match the top-level menu item title. Column images fall back to the linked collection image."
+          "info": "Must match the name of a main menu item. The mega menu opens on that item."
+        },
+        {
+          "type": "paragraph",
+          "content": "A column shows when it has a title. If no column has a title, the sub-items of your Shopify menu are used."
+        },
+        {
+          "type": "header",
+          "content": "Column 1"
         },
         {
           "type": "image_picker",
           "id": "image_1",
-          "label": "Column 1 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_1",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_1",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_1",
+          "label": "Links",
+          "info": "One per line. To set a link, write: name | /collections/lips. Without it, the column link is used."
+        },
+        {
+          "type": "header",
+          "content": "Column 2"
         },
         {
           "type": "image_picker",
           "id": "image_2",
-          "label": "Column 2 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_2",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_2",
+          "label": "Links"
+        },
+        {
+          "type": "header",
+          "content": "Column 3"
         },
         {
           "type": "image_picker",
           "id": "image_3",
-          "label": "Column 3 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_3",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_3",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_3",
+          "label": "Links"
+        },
+        {
+          "type": "header",
+          "content": "Column 4"
         },
         {
           "type": "image_picker",
           "id": "image_4",
-          "label": "Column 4 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_4",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_4",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_4",
+          "label": "Links"
+        },
+        {
+          "type": "header",
+          "content": "Column 5"
         },
         {
           "type": "image_picker",
           "id": "image_5",
-          "label": "Column 5 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_5",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_5",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_5",
+          "label": "Links"
+        },
+        {
+          "type": "header",
+          "content": "Column 6"
         },
         {
           "type": "image_picker",
           "id": "image_6",
-          "label": "Column 6 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_6",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_6",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_6",
+          "label": "Links"
+        },
+        {
+          "type": "header",
+          "content": "Column 7"
         },
         {
           "type": "image_picker",
           "id": "image_7",
-          "label": "Column 7 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_7",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_7",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_7",
+          "label": "Links"
+        },
+        {
+          "type": "header",
+          "content": "Column 8"
         },
         {
           "type": "image_picker",
           "id": "image_8",
-          "label": "Column 8 image"
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title_8",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link_8",
+          "label": "Link"
+        },
+        {
+          "type": "textarea",
+          "id": "links_8",
+          "label": "Links"
         },
         {
           "type": "header",

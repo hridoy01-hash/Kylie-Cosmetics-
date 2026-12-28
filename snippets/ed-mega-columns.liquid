@@ -1,0 +1,60 @@
+{%- comment -%}
+  Columns of a "Mega menu" block, for the desktop panel or the mobile menu drawer. A column without a title is skipped.
+  Accepts:
+  - block: {Object} header block of type mega
+  - item_url: {String} link of the main menu item, used when a column has no link
+  - layout: {String} 'panel' | 'drawer'
+{%- endcomment -%}
+{%- for i in (1..8) -%}
+  {%- liquid
+    assign title_key = 'title_' | append: i
+    assign img_key = 'image_' | append: i
+    assign link_field = 'link_' | append: i
+    assign lines_key = 'links_' | append: i
+    assign col_title = block.settings[title_key]
+    if col_title == blank
+      continue
+    endif
+    assign col_image = block.settings[img_key]
+    assign col_url = block.settings[link_field] | default: item_url
+    assign col_lines = block.settings[lines_key] | strip | newline_to_br | split: '<br />'
+  -%}
+  {%- if layout == 'drawer' -%}
+    <li>
+      {%- if col_lines.size > 0 -%}
+        <details class="ed-drawer__acc ed-drawer__acc--deep">
+          <summary class="ed-drawer__sublink">
+            <span>{{ col_title | escape }}</span>
+            <span class="ed-drawer__plus ed-drawer__plus--sm" aria-hidden="true"></span>
+          </summary>
+          <ul class="ed-drawer__sub ed-drawer__sub--deep">
+            {%- for line in col_lines -%}
+              {%- render 'ed-mega-line', line: line, fallback: col_url, link_class: 'ed-drawer__sublink' -%}
+            {%- endfor -%}
+            <li><a class="ed-drawer__sublink" href="{{ col_url }}">{{ 'general.view_all' | t }}</a></li>
+          </ul>
+        </details>
+      {%- else -%}
+        <a class="ed-drawer__sublink" href="{{ col_url }}">{{ col_title | escape }}</a>
+      {%- endif -%}
+    </li>
+  {%- else -%}
+    <div class="ed-mega__col">
+      <a href="{{ col_url }}" class="ed-mega__media" tabindex="-1" aria-hidden="true">
+        {%- if col_image != blank -%}
+          {{ col_image | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200, 400', sizes: '200px', alt: '', class: 'ed-mega__img' }}
+        {%- else -%}
+          {{ 'collection-1' | placeholder_svg_tag: 'ed-placeholder' }}
+        {%- endif -%}
+      </a>
+      <a href="{{ col_url }}" class="ed-mega__title">{{ col_title | escape }}</a>
+      {%- if col_lines.size > 0 -%}
+        <ul class="ed-mega__links">
+          {%- for line in col_lines -%}
+            {%- render 'ed-mega-line', line: line, fallback: col_url, link_class: 'ed-mega__link' -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endfor -%}
