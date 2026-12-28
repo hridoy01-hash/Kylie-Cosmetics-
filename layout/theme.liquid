@@ -32,6 +32,7 @@
     {% style %}
       {{ settings.type_heading_font | font_face: font_display: 'swap' }}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {%- if template.name == 'product' -%}{{ settings.type_display_font | font_face: font_display: 'swap' }}{%- endif -%}
       {%- if body_font_medium -%}{{ body_font_medium | font_face: font_display: 'swap' }}{%- endif -%}
       {%- if body_font_bold -%}{{ body_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
 
@@ -39,6 +40,8 @@
         --ed-font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
         --ed-font-heading-weight: {{ settings.type_heading_font.weight }};
         --ed-font-heading-style: {{ settings.type_heading_font.style }};
+        --ed-font-display: {{ settings.type_display_font.family }}, {{ settings.type_display_font.fallback_families }};
+        --ed-font-display-weight: {{ settings.type_display_font.weight }};
         --ed-font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
         --ed-font-body-weight: {{ settings.type_body_font.weight }};
         --ed-font-body-size: {{ settings.body_font_size }}px;
@@ -180,12 +183,13 @@
         return Array.from(document.querySelectorAll('[data-ed-cart-section]')).map(function (el) { return el.dataset.sectionId; });
       };
 
-      EdTheme.addToCart = function (variantId, quantity) {
+      /* extra: optional line item fields, e.g. { selling_plan, properties } */
+      EdTheme.addToCart = function (variantId, quantity, extra) {
         return fetch(EdTheme.routes.cartAdd + '.js', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            items: [{ id: Number(variantId), quantity: Number(quantity) || 1 }],
+            items: [Object.assign({ id: Number(variantId), quantity: Number(quantity) || 1 }, extra || {})],
             sections: EdTheme.cartSectionIds(),
             sections_url: window.location.pathname
           })

@@ -1,0 +1,241 @@
+{
+  "sections": {
+    "main": {
+      "type": "ed-main-product",
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "metafield": "custom.eyebrow",
+            "show_rating": true
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "short_description": {
+          "type": "short_description",
+          "settings": {
+            "metafield": "custom.short_description"
+          }
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "swatch_options": "color,colour,shade,scent"
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity": false,
+            "show_dynamic_checkout": false,
+            "show_payment_terms": true
+          }
+        },
+        "points": {
+          "type": "points",
+          "disabled": true,
+          "settings": {
+            "text": "Earn [points] points with our VIP Club.",
+            "points_per_unit": 1,
+            "link_label": "Sign In or Sign Up"
+          }
+        },
+        "promo": {
+          "type": "promo",
+          "settings": {
+            "heading": "Buy More, Save More",
+            "text": "15% off $50+ with code 15OFF | 25% off $75+ with code 25OFF"
+          }
+        },
+        "ritual": {
+          "type": "ritual",
+          "settings": {
+            "heading": "Complete your ritual",
+            "metafield": "custom.ritual_products"
+          }
+        },
+        "tab_scent_notes": {
+          "type": "tab",
+          "settings": {
+            "heading": "Scent notes",
+            "source": "metafield",
+            "metafield": "custom.scent_notes",
+            "open": false,
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "tab_details": {
+          "type": "tab",
+          "settings": {
+            "heading": "Details",
+            "source": "description",
+            "metafield": "",
+            "open": false,
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "tab_how_to_use": {
+          "type": "tab",
+          "settings": {
+            "heading": "How to use",
+            "source": "metafield",
+            "metafield": "custom.how_to_use",
+            "open": false,
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "tab_ingredients": {
+          "type": "tab",
+          "settings": {
+            "heading": "Ingredients",
+            "source": "metafield",
+            "metafield": "custom.ingredients",
+            "open": false,
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "tab_clean_standards": {
+          "type": "tab",
+          "settings": {
+            "heading": "Clean standards",
+            "source": "metafield",
+            "metafield": "custom.clean_standards",
+            "open": false,
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "tab_reviews": {
+          "type": "tab",
+          "settings": {
+            "heading": "Reviews",
+            "source": "metafield",
+            "metafield": "custom.review_highlight",
+            "open": true,
+            "link_label": "View all reviews",
+            "link": ""
+          }
+        },
+        "image_1": {
+          "type": "image",
+          "settings": {
+            "metafield": "custom.image_1"
+          }
+        },
+        "notes": {
+          "type": "notes",
+          "settings": {
+            "subtitle_metafield": "custom.notes_subtitle",
+            "title_metafield": "custom.notes_title",
+            "metafield": "custom.notes_description"
+          }
+        },
+        "image_2": {
+          "type": "image",
+          "settings": {
+            "metafield": "custom.image_2"
+          }
+        },
+        "image_3": {
+          "type": "image",
+          "settings": {
+            "metafield": "custom.image_3"
+          }
+        },
+        "image_4": {
+          "type": "image",
+          "settings": {
+            "metafield": "custom.image_4"
+          }
+        },
+        "image_5": {
+          "type": "image",
+          "settings": {
+            "metafield": "custom.image_5"
+          }
+        },
+        "image_slider": {
+          "type": "image_slider",
+          "settings": {
+            "metafield": "custom.slider_images"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "title",
+        "short_description",
+        "variant_picker",
+        "buy_buttons",
+        "points",
+        "promo",
+        "ritual",
+        "tab_scent_notes",
+        "tab_details",
+        "tab_how_to_use",
+        "tab_ingredients",
+        "tab_clean_standards",
+        "tab_reviews",
+        "image_1",
+        "notes",
+        "image_2",
+        "image_3",
+        "image_4",
+        "image_5",
+        "image_slider"
+      ],
+      "settings": {}
+    },
+    "related": {
+      "type": "ed-related-products",
+      "settings": {}
+    },
+    "social": {
+      "type": "ed-social-gallery",
+      "blocks": {
+        "image_1": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_2": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_3": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_4": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_5": {
+          "type": "image",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "image_1",
+        "image_2",
+        "image_3",
+        "image_4",
+        "image_5"
+      ],
+      "settings": {
+        "heading": "Show Us How You Glow"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "related",
+    "social"
+  ]
+}

@@ -1,0 +1,38 @@
+{%- comment -%}
+  Heart rating with review count.
+  Reads Shopify review metafields first, then the Judge.me badge metafield. Prints nothing without reviews.
+  Accepts:
+  - product: {Object} product
+{%- endcomment -%}
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value.rating | default: 0 | times: 1.0
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | times: 1
+  assign jm_badge = product.metafields.judgeme.badge | append: '' | replace: '"', "'"
+  if rating_count == 0 and jm_badge contains "data-average-rating='"
+    assign rating = jm_badge | split: "data-average-rating='" | last | split: "'" | first | times: 1.0
+    assign rating_count = jm_badge | split: "data-number-of-reviews='" | last | split: "'" | first | times: 1
+  endif
+  assign rating_width = rating | times: 20 | round
+-%}
+{%- if rating_count > 0 -%}
+  <span class="ed-hearts" role="img" aria-label="{{ 'accessibility.rating' | t: rating: rating }} ({{ rating_count }})">
+    <span class="ed-hearts__icons" aria-hidden="true">
+      <span class="ed-hearts__row">
+        {%- for i in (1..5) -%}<svg viewBox="0 0 16 15" fill="none" stroke="currentColor" stroke-width=".7"><path d="M8 14 1.6 7.6a3.9 3.9 0 0 1 5.5-5.5L8 3l.9-.9a3.9 3.9 0 0 1 5.5 5.5Z"/></svg>{%- endfor -%}
+      </span>
+      <span class="ed-hearts__row ed-hearts__row--fill" style="width: {{ rating_width }}%;">
+        {%- for i in (1..5) -%}<svg viewBox="0 0 16 15" fill="currentColor"><path d="M8 14 1.6 7.6a3.9 3.9 0 0 1 5.5-5.5L8 3l.9-.9a3.9 3.9 0 0 1 5.5 5.5Z"/></svg>{%- endfor -%}
+      </span>
+    </span>
+    <span class="ed-hearts__count" aria-hidden="true">({{ rating_count }})</span>
+  </span>
+{%- endif -%}
+
+{% stylesheet %}
+  .ed-hearts { display: inline-flex; align-items: center; gap: 9px; line-height: 1; }
+  .ed-hearts__icons { position: relative; display: inline-block; }
+  .ed-hearts__row { display: flex; }
+  .ed-hearts__row svg { flex: 0 0 auto; width: 18px; height: 15px; padding: 0 1px; }
+  .ed-hearts__row--fill { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .ed-hearts__count { font-size: 12px; }
+{% endstylesheet %}

@@ -1,0 +1,125 @@
+{%- comment -%}
+  ED Related products — uses Shopify product recommendations.
+  The first page load prints an empty shell; the products are fetched from
+  /recommendations/products, which renders this same section with the recommendations object filled.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-rel {
+    --rel-bg: {{ s.bg_color }};
+    --rel-text: {{ s.text_color }};
+    --rel-accent: {{ s.accent_color }};
+    --rel-border: {{ s.border_color }};
+    --rel-size: {{ s.heading_size }}px;
+    --rel-size-m: {{ s.heading_size_mobile }}px;
+    --rel-pt: {{ s.padding_top }}px;
+    --rel-pb: {{ s.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<ed-related-products
+  class="ed-rel"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ s.limit }}&intent=related"
+  {% unless recommendations.performed and recommendations.products_count > 0 %}hidden{% endunless %}
+>
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    {%- if s.heading != blank -%}<h2 class="ed-rel__heading">{{ s.heading }}</h2>{%- endif -%}
+    <ul class="ed-rel__list" role="list">
+      {%- for item in recommendations.products limit: s.limit -%}
+        <li class="ed-rel__item">
+          {% render 'ed-related-card', product: item, add_label: s.add_label, swatch_options: s.swatch_options %}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</ed-related-products>
+
+{% stylesheet %}
+  .ed-rel { display: block; padding: var(--rel-pt) 0 var(--rel-pb); background: var(--rel-bg); color: var(--rel-text); }
+  .ed-rel__heading { padding: 0 20px; margin-bottom: 44px; font-family: var(--ed-font-display); font-weight: var(--ed-font-display-weight); font-size: var(--rel-size); line-height: 1.1; text-align: center; }
+  .ed-rel__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 25%;
+    overflow-x: auto;
+    border: solid var(--rel-border);
+    border-width: 1px 0;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .ed-rel__list::-webkit-scrollbar { display: none; }
+  .ed-rel__item { border-right: 1px solid var(--rel-border); scroll-snap-align: start; }
+  .ed-rcard { display: flex; flex-direction: column; height: 100%; }
+  .ed-rcard__media { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; }
+  .ed-rcard__img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s ease; }
+  .ed-rcard:hover .ed-rcard__img { transform: scale(1.03); }
+  .ed-rcard__badge { position: absolute; top: 17px; left: 16px; padding: 5px 8px; background: #FFFBEA; font-size: 11px; font-weight: 700; line-height: 1; text-transform: uppercase; }
+  .ed-rcard__award { position: absolute; top: 18px; right: 18px; width: 74px; height: auto; }
+  .ed-rcard__info { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 22px 16px 24px; text-align: center; }
+  .ed-rcard__sub { font-size: 13px; line-height: 1.35; }
+  .ed-rcard__sub--muted { opacity: .7; }
+  .ed-rcard__title { margin: auto 0; padding: 10px 0; font-size: 15px; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
+  .ed-rcard__rating { min-height: 15px; }
+  .ed-rcard__add { margin-top: 14px; padding: 4px 0 3px; border-bottom: 1px solid currentColor; color: var(--rel-accent); font-size: 15px; font-weight: 700; line-height: 1.2; text-transform: uppercase; transition: opacity .2s ease; }
+  .ed-rcard__add:hover { opacity: .7; }
+  .ed-rcard__add[disabled] { opacity: .5; cursor: not-allowed; }
+  @media (max-width: 989px) {
+    .ed-rel { padding-top: 40px; }
+    .ed-rel__heading { margin-bottom: 24px; font-size: var(--rel-size-m); }
+    .ed-rel__list { grid-auto-columns: 38%; gap: 10px; padding: 0 20px 16px; scroll-padding: 0 20px; border-width: 0 0 1px; }
+    .ed-rel__item { border: 1px solid var(--rel-border); }
+    .ed-rcard__badge { top: 12px; left: 10px; font-size: 10px; }
+    .ed-rcard__award { top: 10px; right: 10px; width: 46px; }
+  }
+  @media (max-width: 749px) {
+    .ed-rel__list { grid-auto-columns: 270px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('ed-related-products')) {
+    customElements.define('ed-related-products', class EdRelatedProducts extends HTMLElement {
+      connectedCallback() {
+        if (this.children.length || this.loaded) return;
+        this.loaded = true;
+        fetch(this.dataset.url)
+          .then((r) => { if (!r.ok) throw new Error('Recommendations failed: ' + r.status); return r.text(); })
+          .then((html) => {
+            const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('ed-related-products');
+            if (!fresh || !fresh.children.length) return;
+            this.innerHTML = fresh.innerHTML;
+            this.hidden = false;
+          })
+          .catch((err) => console.warn(err));
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "ED Related products",
+  "tag": "section",
+  "class": "ed-related-products-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "paragraph", "content": "Products are picked by Shopify. Change them per product with the free Shopify Search & Discovery app." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You Might Also Love..." },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 10, "step": 1, "default": 4 },
+    { "type": "text", "id": "add_label", "label": "Add button", "default": "add to bag" },
+    { "type": "text", "id": "swatch_options", "label": "Option shown above the title", "default": "color,colour,shade,scent", "info": "Comma separated option names." },
+    { "type": "header", "content": "Style" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 20, "max": 90, "step": 1, "unit": "px", "default": 52 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 20, "max": 60, "step": 1, "unit": "px", "default": 38 },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#000000" },
+    { "type": "color", "id": "accent_color", "label": "Add button", "default": "#CC0000" },
+    { "type": "color", "id": "border_color", "label": "Borders", "default": "#D9D9D9" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "ED Related products" }]
+}
+{% endschema %}

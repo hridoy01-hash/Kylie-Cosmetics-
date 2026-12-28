@@ -88,3 +88,16 @@ if (!customElements.get('ed-product-card')) {
     }
   });
 }
+
+/* Simple add buttons: <button data-ed-quick-add="{variant id}"> (complete your ritual, related products) */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-ed-quick-add]');
+  if (!btn || btn.disabled || !window.EdTheme) return;
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = EdTheme.strings.adding;
+  EdTheme.addToCart(btn.dataset.edQuickAdd, 1)
+    .then(() => { btn.textContent = EdTheme.strings.added; })
+    .catch((err) => { btn.textContent = err.message; })
+    .finally(() => { setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 1400); });
+});

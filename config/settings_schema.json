@@ -21,6 +21,7 @@
     "name": "Typography",
     "settings": [
       { "type": "font_picker", "id": "type_heading_font", "label": "Heading font", "default": "oswald_n6", "info": "Condensed bold fonts match the reference best." },
+      { "type": "font_picker", "id": "type_display_font", "label": "Product page heading font", "default": "cormorant_n3" },
       { "type": "font_picker", "id": "type_body_font", "label": "Body font", "default": "jost_n4" },
       { "type": "range", "id": "body_font_size", "label": "Body font size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 }
     ]

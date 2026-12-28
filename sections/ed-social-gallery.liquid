@@ -1,0 +1,104 @@
+{%- comment -%}
+  ED Social gallery — "Show us how you..." heading with one row of square images.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-sg {
+    --sg-bg: {{ s.bg_color }};
+    --sg-text: {{ s.text_color }};
+    --sg-size: {{ s.heading_size }}px;
+    --sg-size-m: {{ s.heading_size_mobile }}px;
+    --sg-cols: {{ s.columns }};
+    --sg-cols-m: {{ s.columns_mobile }};
+    --sg-gap: {{ s.gap }}px;
+    --sg-pt: {{ s.padding_top }}px;
+    --sg-pb: {{ s.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<div class="ed-sg">
+  {%- if s.heading != blank -%}
+    <h2 class="ed-sg__heading">
+      {%- if s.heading_link != blank -%}<a href="{{ s.heading_link }}" target="_blank" rel="noopener">{{ s.heading }}</a>{%- else -%}{{ s.heading }}{%- endif -%}
+    </h2>
+  {%- endif -%}
+  <ul class="ed-sg__list" role="list">
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <li class="ed-sg__item" {{ block.shopify_attributes }}>
+        {%- if b.link != blank -%}<a href="{{ b.link }}" class="ed-sg__link"{% if b.new_tab %} target="_blank" rel="noopener"{% endif %}>{%- endif -%}
+        {%- if b.image != blank -%}
+          {{ b.image | image_url: width: 900 | image_tag: class: 'ed-sg__img', loading: 'lazy', widths: '200, 400, 600, 900', sizes: '(min-width: 990px) 20vw, 33vw', alt: b.image.alt }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'ed-placeholder ed-sg__img' }}
+        {%- endif -%}
+        {%- if b.link != blank -%}</a>{%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .ed-sg { padding: var(--sg-pt) 50px var(--sg-pb); background: var(--sg-bg); color: var(--sg-text); }
+  .ed-sg__heading { margin-bottom: 54px; font-family: var(--ed-font-display); font-weight: var(--ed-font-display-weight); font-size: var(--sg-size); line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+  .ed-sg__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--sg-gap) * (var(--sg-cols) - 1)) / var(--sg-cols));
+    gap: var(--sg-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .ed-sg__list::-webkit-scrollbar { display: none; }
+  .ed-sg__item { aspect-ratio: 1 / 1; overflow: hidden; scroll-snap-align: start; }
+  .ed-sg__link { display: block; height: 100%; }
+  .ed-sg__img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .ed-sg__item:hover .ed-sg__img { transform: scale(1.03); }
+  @media (max-width: 989px) {
+    .ed-sg { padding: calc(var(--sg-pt) * .75) 20px calc(var(--sg-pb) * .6); }
+    .ed-sg__heading { margin-bottom: 32px; font-size: var(--sg-size-m); }
+  }
+  @media (max-width: 749px) {
+    .ed-sg__list { grid-auto-columns: calc((100% - var(--sg-gap) * (var(--sg-cols-m) - 1)) / var(--sg-cols-m)); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "ED Social gallery",
+  "tag": "section",
+  "class": "ed-social-gallery-section",
+  "max_blocks": 15,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Show Us How You Glow" },
+    { "type": "url", "id": "heading_link", "label": "Heading link (Instagram profile)" },
+    { "type": "range", "id": "columns", "label": "Images per row (desktop)", "min": 3, "max": 8, "step": 1, "default": 5 },
+    { "type": "range", "id": "columns_mobile", "label": "Images per row (mobile)", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "gap", "label": "Gap", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 2 },
+    { "type": "header", "content": "Style" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 20, "max": 90, "step": 1, "unit": "px", "default": 66 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 20, "max": 60, "step": 1, "unit": "px", "default": 40 },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Heading color", "default": "#000000" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 86 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 90 }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "checkbox", "id": "new_tab", "label": "Open link in new tab", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "ED Social gallery", "blocks": [{ "type": "image" }, { "type": "image" }, { "type": "image" }, { "type": "image" }, { "type": "image" }] }
+  ]
+}
+{% endschema %}
