@@ -116,13 +116,27 @@
             "promo_text_size": 31,
             "promo_width": 447
           }
+        },
+        "mega_7AhA8e": {
+          "type": "mega",
+          "settings": {
+            "menu_item": "Cosmetics",
+            "image_1": "shopify://shop_images/958142044_18589828891072786_5336702726734106751_n.jpg",
+            "promo_image": "shopify://shop_images/950558154_18590647420072786_7698361810376728361_n.jpg",
+            "promo_heading": "Makeup\nGift Sets",
+            "promo_link": "shopify://collections/all",
+            "promo_text_color": "#ffffff",
+            "promo_text_size": 31,
+            "promo_width": 447
+          }
         }
       },
       "block_order": [
         "mobile_promo_EcNQhA",
         "mobile_promo_yFiAqz",
         "drawer_products_ND4bVm",
-        "mega_cosmetics"
+        "mega_cosmetics",
+        "mega_7AhA8e"
       ],
       "settings": {
         "logo_width": 184,
