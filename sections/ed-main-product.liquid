@@ -63,9 +63,16 @@
             <div class="swiper-slide ed-pdp__slide" data-media-id="{{ media.id }}">
               {%- case media.media_type -%}
                 {%- when 'video' -%}
-                  {{ media | video_tag: controls: true, preload: 'none', playsinline: true }}
+                  {%- comment -%} Played by the script while its slide is showing; a tap pauses it {%- endcomment -%}
+                  {{ media | video_tag: controls: false, muted: true, loop: true, playsinline: true, preload: 'metadata', image_size: '1200x' }}
                 {%- when 'external_video' -%}
-                  <div class="ed-pdp__embed">{{ media | external_video_tag: loading: 'lazy' }}</div>
+                  <div class="ed-pdp__embed">
+                    {%- if media.host == 'youtube' -%}
+                      {{ media | external_video_url: autoplay: 1, mute: 1, loop: 1, playlist: media.external_id, controls: 0, playsinline: 1, rel: 0 | external_video_tag: loading: 'lazy' }}
+                    {%- else -%}
+                      {{ media | external_video_url: background: 1, autoplay: 1, muted: 1, loop: 1 | external_video_tag: loading: 'lazy' }}
+                    {%- endif -%}
+                  </div>
                 {%- else -%}
                   {%- liquid
                     assign media_loading = 'lazy'
@@ -400,7 +407,8 @@
   .ed-pdp .ed-pdp__slide { display: flex; align-items: center; justify-content: center; padding: 90px 7% 40px; }
   .ed-pdp__slide img, .ed-pdp__slide video, .ed-pdp__slide svg { width: 100%; height: 100%; object-fit: contain; background: none; }
   .ed-pdp__embed { width: 100%; aspect-ratio: 16 / 9; }
-  .ed-pdp__embed iframe { width: 100%; height: 100%; border: 0; }
+  .ed-pdp__slide video { cursor: pointer; }
+  .ed-pdp__embed iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
   .ed-pdp__progress { position: absolute; top: 42px; left: 50px; right: 50px; z-index: 3; display: flex; align-items: center; gap: 8px; }
   .ed-pdp__progress .ed-pdp__bar { flex: 1; }
   .ed-pdp__counter { font-size: 13px; line-height: 1; white-space: nowrap; }
@@ -713,13 +721,43 @@
               slideChange: (swiper) => {
                 const current = root.querySelector('[data-ed-slider-current]');
                 if (current) current.textContent = swiper.activeIndex + 1;
-                root.querySelectorAll('video').forEach((video) => video.pause());
+                this.playGalleryVideo(swiper.activeIndex);
               }
             };
           }
           const swiper = new window.Swiper(root.querySelector('[data-ed-slider-el]'), config);
           if (type === 'gallery') this.gallery = swiper;
         });
+        this.initGalleryVideos();
+      }
+
+      /* Gallery videos: no controls, muted, on repeat, and only the one on screen plays */
+      initGalleryVideos() {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.galleryVideos = Array.from(this.querySelectorAll('.ed-pdp__slide video'));
+        this.galleryVideos.forEach((video) => {
+          video.muted = true;
+          /* Visitors who turned off motion start the video themselves */
+          if (reduced) { video.controls = true; return; }
+          video.addEventListener('click', () => { if (video.paused) this.playVideo(video); else video.pause(); });
+        });
+        if (reduced) this.videoAutoplayOff = true;
+        this.playGalleryVideo(this.gallery ? this.gallery.activeIndex : 0);
+      }
+
+      playGalleryVideo(index) {
+        if (!this.galleryVideos) return;
+        const slide = this.querySelectorAll('.ed-pdp__slide')[index];
+        this.galleryVideos.forEach((video) => {
+          if (!slide || !slide.contains(video)) video.pause();
+          else if (!this.videoAutoplayOff) this.playVideo(video);
+        });
+      }
+
+      /* A browser can refuse to play, e.g. in low power mode: the cover image stays and a tap starts it */
+      playVideo(video) {
+        const started = video.play();
+        if (started) started.catch(() => {});
       }
 
       /* Progress line under the swatch row on mobile */
