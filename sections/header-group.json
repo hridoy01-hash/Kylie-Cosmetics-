@@ -26,7 +26,7 @@
         "announcement_2": {
           "type": "announcement",
           "settings": {
-            "text": "free U.S. standard shipping on orders over $75",
+            "text": "free U.S.standard shipping on orders over $75",
             "separator": "",
             "link_label": "",
             "link": "shopify://collections/all"
@@ -163,7 +163,7 @@
         "logo_width": 184,
         "logo_text": "",
         "logo_text_size": 29,
-        "tagline": "Beauty Studio",
+        "tagline": "",
         "tagline_size": 11,
         "menu": "main-menu",
         "nav_font_size": 16,
@@ -195,7 +195,7 @@
         "mega_overlay": 0,
         "drawer_menu": "mobile-drawer-menu",
         "drawer_width": 420,
-        "drawer_sub_bg": "#efefef",
+        "drawer_sub_bg": "#FFFFFF",
         "drawer_font_size": 15,
         "drawer_promo_peek": 10,
         "drawer_promo_speed": 0
