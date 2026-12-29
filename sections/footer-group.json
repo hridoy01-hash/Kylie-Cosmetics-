@@ -19,7 +19,7 @@
           "settings": {
             "heading": "Customer service",
             "text": "<p>Questions about an order, shade or product? Our team is happy to help.</p>",
-            "menu": "footer"
+            "menu": "mobile-drawer-footer-menu"
           }
         },
         "col_about": {
@@ -27,7 +27,7 @@
           "settings": {
             "heading": "About",
             "text": "<p>Beauty made for every skin tone, type and texture.</p>",
-            "menu": "main-menu"
+            "menu": "mobile-drawer-menu"
           }
         },
         "image": {
@@ -71,7 +71,7 @@
         "logo_size": 26,
         "logo_spacing": 50,
         "show_localization": true,
-        "legal_menu": "footer",
+        "legal_menu": "customer-account-main-menu",
         "heading_font": "body",
         "heading_size": 16,
         "text_size": 12,
