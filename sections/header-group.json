@@ -207,7 +207,7 @@
         "ship_message": "[amount] away from <strong>free shipping</strong>",
         "ship_success": "you've unlocked <strong>free shipping!</strong>",
         "samples_collection": "",
-        "samples_title": "select two free samples",
+        "samples_title": "select one free samples",
         "samples_max": 2,
         "samples_limit_message": "you've selected your free samples",
         "samples_open": true,
