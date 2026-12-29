@@ -88,9 +88,16 @@
         "field_border": "#ffffff",
         "divider_color": "#5a5a5a"
       }
+    },
+    "offer_popup": {
+      "type": "ed-offer-popup",
+      "settings": {
+        "image": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif"
+      }
     }
   },
   "order": [
-    "footer"
+    "footer",
+    "offer_popup"
   ]
 }

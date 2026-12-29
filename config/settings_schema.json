@@ -77,6 +77,12 @@
     ]
   },
   {
+    "name": "Offer popup",
+    "settings": [
+      { "type": "checkbox", "id": "offer_popup_enable", "label": "Enable offer popup", "default": true, "info": "Turns the popup and its floating button on or off for the whole store. Edit the text, image and timing in the ED Offer popup section of the footer group." }
+    ]
+  },
+  {
     "name": "Favicon",
     "settings": [
       { "type": "image_picker", "id": "favicon", "label": "Favicon image", "info": "32 x 32px .png recommended" }
