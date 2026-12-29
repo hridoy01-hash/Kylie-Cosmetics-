@@ -147,8 +147,8 @@
             "menu": "mobile-drawer-footer-menu",
             "show_localization": true,
             "font_size": 15,
-            "bg_color": "#540B5D",
-            "text_color": "#E1AC00"
+            "bg_color": "#540b5d",
+            "text_color": "#e1ac00"
           }
         }
       },
@@ -179,7 +179,7 @@
         "container_width": 1660,
         "padding_top": 17,
         "padding_bottom": 12,
-        "bg_color": "#ffffff",
+        "bg_color": "#540B5D",
         "text_color": "#333333",
         "transparent_text_color": "#ffffff",
         "border_color": "#efefef",
@@ -232,15 +232,15 @@
         "item_title_size": 15,
         "text_size": 14,
         "overlay_opacity": 50,
-        "bg_color": "#540B5D",
-        "text_color": "#FFFFFF",
+        "bg_color": "#540b5d",
+        "text_color": "#ffffff",
         "muted_color": "#666666",
         "border_color": "#dddddd",
         "accent_color": "#e10600",
         "bar_bg": "#dddddd",
         "bar_fill": "#111111",
-        "bar_success": "#E1AC00",
-        "button_bg": "#E1AC00",
+        "bar_success": "#e1ac00",
+        "button_bg": "#e1ac00",
         "button_text": "#ffffff"
       }
     }
