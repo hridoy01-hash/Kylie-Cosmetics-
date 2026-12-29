@@ -92,7 +92,35 @@
     "offer_popup": {
       "type": "ed-offer-popup",
       "settings": {
-        "image": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif"
+        "delay": 3,
+        "reopen_subscribers": false,
+        "image": "shopify://shop_images/v1_Mood-Stones_Kylie_s-Look_1x1_4309ea6c-af9a-407e-a8e8-7b4a5c410968.avif",
+        "logo_width": 140,
+        "logo_text": "",
+        "eyebrow": "You've got a",
+        "title": "Mystery Discount",
+        "subtitle": "on your first order",
+        "text": "<p>Get first access to all new holiday drops, exclusive savings, and more.</p>",
+        "title_size": 58,
+        "title_size_mobile": 46,
+        "placeholder": "Your email address",
+        "button_label": "Continue",
+        "terms": "",
+        "customer_tags": "newsletter, mystery-discount",
+        "success_title": "You're in!",
+        "success_text": "<p>Thanks for signing up.</p>",
+        "discount_code": "",
+        "success_button": "Start shopping",
+        "show_tab": true,
+        "tab_label": "Mystery discount",
+        "tab_size": 66,
+        "tab_bg": "#e10600",
+        "tab_text": "#ffffff",
+        "bg_color": "#f4efe7",
+        "text_color": "#000000",
+        "logo_color": "#e10600",
+        "button_bg": "#e10600",
+        "button_text": "#ffffff"
       }
     }
   },
