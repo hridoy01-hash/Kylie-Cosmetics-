@@ -177,6 +177,16 @@
             "promo_text_size": 31,
             "promo_width": 447
           }
+        },
+        "drawer_footer_RUFYa6": {
+          "type": "drawer_footer",
+          "settings": {
+            "menu": "mobile-drawer-footer-menu",
+            "show_localization": true,
+            "font_size": 15,
+            "bg_color": "#000000",
+            "text_color": "#ffffff"
+          }
         }
       },
       "block_order": [
@@ -184,7 +194,8 @@
         "mobile_promo_yFiAqz",
         "drawer_products_ND4bVm",
         "mega_cosmetics",
-        "mega_7AhA8e"
+        "mega_7AhA8e",
+        "drawer_footer_RUFYa6"
       ],
       "settings": {
         "logo_width": 184,
