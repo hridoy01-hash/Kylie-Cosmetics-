@@ -5,6 +5,10 @@
 
 {%- liquid
   assign menu = section.settings.menu
+  assign drawer_menu = section.settings.drawer_menu
+  if drawer_menu == blank
+    assign drawer_menu = menu
+  endif
   assign is_transparent = false
   if section.settings.transparent_home and template.name == 'index'
     assign is_transparent = true
@@ -414,9 +418,9 @@
 
         {%- comment -%} ACCORDION MENU {%- endcomment -%}
         <nav class="ed-drawer__nav" aria-label="{{ 'accessibility.menu' | t }}">
-          {%- if menu != blank -%}
+          {%- if drawer_menu != blank -%}
             <ul class="ed-drawer__list">
-              {%- for link in menu.links -%}
+              {%- for link in drawer_menu.links -%}
                 {%- liquid
                   assign link_key = link.title | downcase | strip
                   assign mega_block = nil
@@ -1854,6 +1858,12 @@
     {
       "type": "header",
       "content": "Mobile menu drawer"
+    },
+    {
+      "type": "link_list",
+      "id": "drawer_menu",
+      "label": "Mobile drawer menu",
+      "info": "Leave empty to use the same menu as desktop."
     },
     {
       "type": "range",
