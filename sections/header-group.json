@@ -147,8 +147,8 @@
             "menu": "mobile-drawer-footer-menu",
             "show_localization": true,
             "font_size": 15,
-            "bg_color": "#000000",
-            "text_color": "#ffffff"
+            "bg_color": "#540B5D",
+            "text_color": "#E1AC00"
           }
         }
       },
@@ -195,7 +195,7 @@
         "mega_overlay": 0,
         "drawer_menu": "mobile-drawer-menu",
         "drawer_width": 420,
-        "drawer_sub_bg": "#FFFFFF",
+        "drawer_sub_bg": "#ffffff",
         "drawer_font_size": 15,
         "drawer_promo_peek": 10,
         "drawer_promo_speed": 0
