@@ -17,7 +17,7 @@
         "announcement_1": {
           "type": "announcement",
           "settings": {
-            "text": "end of year sale 💗 20% off sitewide",
+            "text": "FREE GIFT ON ORDERS OVER $50",
             "separator": "💗",
             "link_label": "shop now",
             "link": "shopify://collections/all"
@@ -46,7 +46,7 @@
         "font_size_mobile": 13,
         "height_mobile": 34,
         "bg_color": "#330239",
-        "text_color": "#FFFFFF",
+        "text_color": "#ffffff",
         "font_size": 14,
         "height": 28,
         "content_width": 600,
