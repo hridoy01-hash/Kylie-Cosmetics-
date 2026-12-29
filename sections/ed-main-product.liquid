@@ -135,6 +135,16 @@
         {%- when 'title' -%}
           <h1 class="ed-pdp__block ed-pdp__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
 
+        {%- when 'price' -%}
+          {%- assign on_sale = false -%}
+          {%- if current_variant.compare_at_price > current_variant.price -%}{%- assign on_sale = true -%}{%- endif -%}
+          <p class="ed-pdp__block ed-pdp__price" {{ block.shopify_attributes }}>
+            <span class="ed-visually-hidden" data-ed-compare-label {% unless on_sale %}hidden{% endunless %}>{{ 'products.sale_price' | t }}</span>
+            <span data-ed-price>{{ current_variant.price | money_without_trailing_zeros }}</span>
+            <span class="ed-visually-hidden" data-ed-compare-label {% unless on_sale %}hidden{% endunless %}>{{ 'products.regular_price' | t }}</span>
+            <s class="ed-pdp__compare" data-ed-compare {% unless on_sale %}hidden{% endunless %}>{% if on_sale %}{{ current_variant.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
+          </p>
+
         {%- when 'short_description' -%}
           {%- if mf.value != blank -%}
             <div class="ed-pdp__block ed-pdp__short ed-pdp__rte" {{ block.shopify_attributes }}>{{ mf | metafield_tag }}</div>
@@ -437,6 +447,9 @@
   .ed-pdp__eyebrow { font-size: 14px; font-weight: 600; text-transform: uppercase; }
   .ed-pdp__title, .ed-pdp__notes-title { font-family: var(--ed-font-display); font-weight: var(--ed-font-display-weight); font-size: var(--pdp-title); line-height: 1.08; overflow-wrap: break-word; }
   .ed-pdp__title { margin-top: 34px; }
+  .ed-pdp__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 16px; font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .ed-pdp__compare { color: #666; font-size: 18px; font-weight: 400; }
+  .ed-pdp__price [hidden] { display: none; }
   .ed-pdp__short { padding-bottom: 24px; border-bottom: 1px solid var(--pdp-line); font-size: 16px; }
   .ed-pdp__rte p + p, .ed-pdp__rte ul, .ed-pdp__rte ol { margin-top: .7em; }
   .ed-pdp__rte ul { padding-left: 1.2em; list-style: disc; }
@@ -659,6 +672,8 @@
           }
         });
         this.querySelectorAll('[data-ed-price]').forEach((el) => { el.textContent = money; });
+        this.querySelectorAll('[data-ed-compare]').forEach((el) => { el.hidden = !(compare > price); el.textContent = compare > price ? EdTheme.formatMoney(compare) : ''; });
+        this.querySelectorAll('[data-ed-compare-label]').forEach((el) => { el.hidden = !(compare > price); });
         this.querySelectorAll('[data-ed-points]').forEach((el) => { el.textContent = Math.floor(price * Number(el.dataset.edPoints) / 100); });
       }
 
@@ -824,6 +839,7 @@
       ]
     },
     { "type": "title", "name": "Title", "limit": 1 },
+    { "type": "price", "name": "Price", "limit": 1 },
     {
       "type": "short_description", "name": "Short description", "limit": 1,
       "settings": [{ "type": "text", "id": "metafield", "label": "Metafield", "default": "custom.short_description" }]

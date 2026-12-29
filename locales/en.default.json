@@ -58,6 +58,8 @@
     "sold_out": "sold out",
     "out_of_stock": "out of stock",
     "sale": "sale",
+    "sale_price": "Sale price",
+    "regular_price": "Regular price",
     "error": "Something went wrong, please try again.",
     "unavailable": "unavailable"
   },

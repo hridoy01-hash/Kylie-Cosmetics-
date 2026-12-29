@@ -23,6 +23,10 @@
           "type": "title",
           "settings": {}
         },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
         "short_description": {
           "type": "short_description",
           "settings": {
@@ -180,6 +184,7 @@
       "block_order": [
         "eyebrow",
         "title",
+        "price",
         "short_description",
         "variant_picker",
         "buy_buttons",
