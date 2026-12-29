@@ -45,9 +45,9 @@
         "marquee_duration": 18,
         "font_size_mobile": 13,
         "height_mobile": 34,
-        "bg_color": "#f2b8cb",
-        "text_color": "#1a1a1a",
-        "font_size": 11,
+        "bg_color": "#330239",
+        "text_color": "#FFFFFF",
+        "font_size": 14,
         "height": 28,
         "content_width": 600,
         "arrow_gap": 20
