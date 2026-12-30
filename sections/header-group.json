@@ -40,7 +40,7 @@
       "settings": {
         "autoplay": true,
         "autoplay_speed": 5,
-        "show_pause": true,
+        "show_pause": false,
         "mobile_style": "marquee",
         "marquee_duration": 18,
         "font_size_mobile": 13,
