@@ -18,7 +18,7 @@
           "type": "announcement",
           "settings": {
             "text": "FREE GIFT ON ORDERS OVER $50",
-            "separator": "",
+            "separator": "✨",
             "link_label": "shop now",
             "link": "shopify://collections/all"
           }
@@ -223,14 +223,14 @@
         "overlay_opacity": 50,
         "bg_color": "#540b5d",
         "text_color": "#ffffff",
-        "muted_color": "#FFFFFF",
-        "border_color": "#E1AC00",
-        "accent_color": "#E1AC00",
+        "muted_color": "#ffffff",
+        "border_color": "#e1ac00",
+        "accent_color": "#e1ac00",
         "bar_bg": "#dddddd",
         "bar_fill": "#111111",
         "bar_success": "#e1ac00",
         "button_bg": "#e1ac00",
-        "button_text": "#FFFFFF"
+        "button_text": "#ffffff"
       }
     }
   },
