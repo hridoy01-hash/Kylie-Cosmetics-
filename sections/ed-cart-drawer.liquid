@@ -189,7 +189,7 @@
 
                   <div class="ed-cd__item-bottom">
                     {%- if is_gift -%}
-                      <span class="ed-cd__gift-tag">{{ settings.free_gift_title | escape }}</span>
+                      <span class="ed-cd__gift-tag">Gift</span>
                     {%- else -%}
                     <div class="ed-cd__qty">
                       <button type="button" class="ed-cd__qty-btn" data-ed-cd-qty="{{ item.quantity | minus: 1 }}" data-key="{{ item.key }}" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</button>
