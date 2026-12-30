@@ -30,7 +30,7 @@
     ],
     "free_gift_max": 3,
     "free_gift_title": "Complimentary Gift",
-    "free_gift_locked_message": "&nbsp;You're Almost There! Unlock Your Complimentary Gift when you spend $50+&nbsp;",
+    "free_gift_locked_message": "You're Almost There! Unlock Your Complimentary Gift when you spend $50+&nbsp;",
     "free_gift_unlocked_message": "A Gift, Just for You",
     "content_for_index": []
   },
