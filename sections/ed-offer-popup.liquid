@@ -1,5 +1,5 @@
 {%- comment -%}
-  ED Offer popup — full-screen email offer + floating "mystery discount" button (bottom left).
+  ED Offer popup — full-screen email offer + floating logo button with an offer tag (bottom left).
   Turn it off everywhere: Theme settings > Offer popup.
 
   Cookies:
@@ -125,7 +125,14 @@
 
   {%- if s.show_tab -%}
     <div class="ed-offer__tab" data-ed-offer-tab>
-      <button type="button" class="ed-offer__tab-btn" aria-haspopup="dialog" data-ed-offer-open>{{ s.tab_label | escape }}</button>
+      <button type="button" class="ed-offer__tab-btn" aria-haspopup="dialog" data-ed-offer-open>
+        {%- if s.tab_logo != blank -%}
+          {{ s.tab_logo | image_url: width: 420 | image_tag: class: 'ed-offer__tab-logo', alt: '', loading: 'lazy', widths: '140, 280, 420', sizes: '140px' }}
+        {%- else -%}
+          <img class="ed-offer__tab-logo" src="{{ 'ed-offer-logo.png' | asset_url }}" alt="" width="377" height="377" loading="lazy">
+        {%- endif -%}
+        <span class="ed-offer__tab-tag">{{ s.tab_label | default: s.title | escape }}</span>
+      </button>
       <button type="button" class="ed-offer__tab-x" aria-label="{{ 'offer_popup.hide_button' | t }}" data-ed-offer-hide>
         <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M.5.5l7 7M7.5.5l-7 7"/></svg>
       </button>
@@ -186,12 +193,14 @@
   .ed-offer__close:hover { background: #fff; }
 
   /* Floating button: under the header drawers (40) and the cart drawer (80) */
-  .ed-offer__tab { position: fixed; left: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 35; width: var(--of-tab-size); height: var(--of-tab-size); visibility: hidden; opacity: 0; transform: scale(.6); transition: opacity .35s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1), visibility 0s linear .45s; }
+  .ed-offer__tab { position: fixed; left: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 35; visibility: hidden; opacity: 0; transform: scale(.6); transform-origin: left bottom; transition: opacity .35s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1), visibility 0s linear .45s; }
   .ed-offer__tab.is-visible { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
-  .ed-offer__tab-btn { width: 100%; height: 100%; padding: 4px; border-radius: 50%; background: var(--of-tab-bg); color: var(--of-tab-text); font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; text-transform: uppercase; transition: transform .2s ease; }
+  .ed-offer__tab-btn { display: flex; flex-direction: column; align-items: center; padding: 0; background: none; transition: transform .2s ease; }
   .ed-offer__tab-btn:hover { transform: scale(1.05); }
-  .ed-offer__tab-x { position: absolute; top: 8px; left: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: #1a1a1a; }
-  .ed-offer__tab-x::after { content: ''; position: absolute; inset: -12px -4px -4px -12px; }
+  .ed-offer__tab-logo { display: block; width: var(--of-tab-size); height: auto; filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 4px rgba(0, 0, 0, .3)); }
+  .ed-offer__tab-tag { margin-top: 4px; padding: 6px 12px; border-radius: 99px; background: var(--of-tab-bg); color: var(--of-tab-text); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: .02em; white-space: nowrap; }
+  .ed-offer__tab-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+  .ed-offer__tab-x::after { content: ''; position: absolute; inset: -10px -10px -4px -4px; }
 
   @media (max-width: 749px) {
     .ed-offer__layout { flex-direction: column; }
@@ -204,7 +213,7 @@
     .ed-offer__title { margin-bottom: 14px; font-size: var(--of-title-m); }
     .ed-offer__text { font-size: 16px; }
     .ed-offer__close { top: 6px; right: auto; left: 9px; background: none; }
-    .ed-offer__tab-btn { font-size: 10px; }
+    .ed-offer__tab-tag { padding: 5px 10px; font-size: 11px; }
     /* Stay clear of the product page's sticky add to cart bar */
     body:has(.ed-pdp__sticky.is-visible) .ed-offer__tab.is-visible { transform: translateY(-140px); }
   }
@@ -387,10 +396,11 @@
     { "type": "text", "id": "success_button", "label": "Button label", "default": "Start shopping" },
     { "type": "header", "content": "Floating button" },
     { "type": "checkbox", "id": "show_tab", "label": "Show floating button", "default": true },
-    { "type": "text", "id": "tab_label", "label": "Label", "default": "Mystery discount" },
-    { "type": "range", "id": "tab_size", "label": "Size", "min": 60, "max": 140, "step": 2, "unit": "px", "default": 80 },
-    { "type": "color", "id": "tab_bg", "label": "Background", "default": "#E10600" },
-    { "type": "color", "id": "tab_text", "label": "Text", "default": "#FFFFFF" },
+    { "type": "image_picker", "id": "tab_logo", "label": "Logo", "info": "Transparent PNG. Leave empty to use the gold star." },
+    { "type": "text", "id": "tab_label", "label": "Tag text", "default": "get 10% off" },
+    { "type": "range", "id": "tab_size", "label": "Logo size", "min": 60, "max": 140, "step": 2, "unit": "px", "default": 80 },
+    { "type": "color", "id": "tab_bg", "label": "Tag background", "default": "#5A1A6E" },
+    { "type": "color", "id": "tab_text", "label": "Tag text color", "default": "#FFFFFF" },
     { "type": "header", "content": "Popup colors" },
     { "type": "color", "id": "bg_color", "label": "Background", "default": "#F4EFE7" },
     { "type": "color", "id": "text_color", "label": "Text", "default": "#000000" },
