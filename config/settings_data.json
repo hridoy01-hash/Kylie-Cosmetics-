@@ -30,6 +30,7 @@
     ],
     "free_gift_max": 3,
     "free_gift_title": "Complimentary Gift",
+    "free_gift_unlocked_message": "A Gift, Just for You",
     "content_for_index": []
   },
   "presets": {
