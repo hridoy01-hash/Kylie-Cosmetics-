@@ -373,6 +373,14 @@
   >
     <div class="ed-drawer__panel" role="dialog" aria-modal="true" aria-label="{{ 'accessibility.menu' | t }}">
       <div class="ed-drawer__head">
+        <a href="{{ routes.root_url }}" class="ed-drawer__logo">
+          {%- if section.settings.logo != blank -%}
+            {%- assign drawer_logo_w2 = section.settings.logo_width | times: 2 -%}
+            {{ section.settings.logo | image_url: width: drawer_logo_w2 | image_tag: class: 'ed-drawer__logo-img', alt: shop.name, loading: 'lazy' }}
+          {%- else -%}
+            <span class="ed-drawer__logo-text">{{ section.settings.logo_text | default: shop.name | escape }}</span>
+          {%- endif -%}
+        </a>
         <button type="button" class="ed-drawer__close" data-ed-drawer-close aria-label="{{ 'accessibility.close' | t }}">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m1.5 1.5 17 17M18.5 1.5l-17 17"/></svg>
         </button>
@@ -447,7 +455,7 @@
                   {%- if custom_columns -%}
                     <details class="ed-drawer__acc">
                       <summary class="ed-drawer__link">
-                        <span>{{ link.title }}</span>
+                        {%- render 'ed-drawer-label', link: link -%}
                         <span class="ed-drawer__plus" aria-hidden="true"></span>
                       </summary>
                       <ul class="ed-drawer__sub">
@@ -457,7 +465,7 @@
                   {%- elsif link.links.size > 0 -%}
                     <details class="ed-drawer__acc">
                       <summary class="ed-drawer__link">
-                        <span>{{ link.title }}</span>
+                        {%- render 'ed-drawer-label', link: link -%}
                         <span class="ed-drawer__plus" aria-hidden="true"></span>
                       </summary>
                       <ul class="ed-drawer__sub">
@@ -484,7 +492,7 @@
                       </ul>
                     </details>
                   {%- else -%}
-                    <a class="ed-drawer__link" href="{{ link.url }}"><span>{{ link.title }}</span></a>
+                    <a class="ed-drawer__link" href="{{ link.url }}">{%- render 'ed-drawer-label', link: link -%}</a>
                   {%- endif -%}
                 </li>
               {%- endfor -%}
@@ -997,8 +1005,11 @@
     transition: transform .4s cubic-bezier(.22, .8, .24, 1);
   }
   .ed-drawer.is-open .ed-drawer__panel { transform: none; }
-  .ed-drawer__head { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; min-height: 58px; padding: 10px 14px; }
-  .ed-drawer__close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -6px; color: inherit; }
+  .ed-drawer__head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 10px 14px 10px 20px; }
+  .ed-drawer__logo { min-width: 0; color: inherit; text-decoration: none; }
+  .ed-drawer__logo-img { display: block; width: auto; max-width: min(100%, calc(var(--hdr-logo-width) * .75)); height: auto; max-height: 44px; object-fit: contain; object-position: left center; }
+  .ed-drawer__logo-text { display: block; overflow: hidden; font-size: calc(var(--hdr-logo-size) * .78); font-weight: 600; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-drawer__close { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -6px; color: inherit; }
   @media (max-width: 749px) {
     .ed-drawer__panel { width: 100vw; }
   }
@@ -1048,6 +1059,10 @@
     list-style: none;
     user-select: none;
   }
+  .ed-drawer__link:has(.ed-drawer__thumb) { padding-top: 6px; padding-bottom: 6px; }
+  .ed-drawer__label { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ed-drawer__thumb { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 5px; overflow: hidden; background: var(--drw-sub-bg); }
+  .ed-drawer__thumb img, .ed-drawer__thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ed-drawer summary::-webkit-details-marker { display: none; }
   .ed-drawer__sub { padding: 12px 0; background: var(--drw-sub-bg); }
   .ed-drawer__sublink {

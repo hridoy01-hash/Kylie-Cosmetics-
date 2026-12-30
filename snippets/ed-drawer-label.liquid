@@ -1,0 +1,22 @@
+{%- comment -%}
+  Label of a top-level item in the mobile menu drawer.
+  Collection links show the collection's title and featured image (its own image, else its first product's);
+  other links show the menu item title only.
+  Accepts:
+  - link: {Object} menu link
+{%- endcomment -%}
+{%- if link.type == 'collection_link' and link.object != blank -%}
+  {%- assign label_collection = link.object -%}
+  <span class="ed-drawer__label">
+    <span class="ed-drawer__thumb" aria-hidden="true">
+      {%- if label_collection.featured_image != blank -%}
+        {{ label_collection.featured_image | image_url: width: 138, height: 138, crop: 'center' | image_tag: loading: 'lazy', widths: '46, 92, 138', sizes: '46px', alt: '' }}
+      {%- else -%}
+        {{ 'collection-1' | placeholder_svg_tag: 'ed-placeholder' }}
+      {%- endif -%}
+    </span>
+    <span>{{ label_collection.title | escape }}</span>
+  </span>
+{%- else -%}
+  <span>{{ link.title | escape }}</span>
+{%- endif -%}
