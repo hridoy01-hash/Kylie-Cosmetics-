@@ -24,12 +24,12 @@
     "free_shipping_enable": true,
     "free_shipping_threshold": 75,
     "free_gift_enable": true,
-    "free_gift_threshold": 75,
+    "free_gift_threshold": 50,
     "free_gift_products": [
       "sample"
     ],
     "free_gift_max": 3,
-    "free_gift_title": "free gift",
+    "free_gift_title": "Complimentary Gift",
     "content_for_index": []
   },
   "presets": {
