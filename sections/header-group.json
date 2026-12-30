@@ -27,7 +27,7 @@
           "type": "announcement",
           "settings": {
             "text": "free U.S.standard shipping on orders over $75",
-            "separator": "",
+            "separator": "✨",
             "link_label": "",
             "link": "shopify://collections/all"
           }
