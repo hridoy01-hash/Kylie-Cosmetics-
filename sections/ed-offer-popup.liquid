@@ -128,8 +128,6 @@
       <button type="button" class="ed-offer__tab-btn" aria-haspopup="dialog" data-ed-offer-open>
         {%- if s.tab_logo != blank -%}
           {{ s.tab_logo | image_url: width: 420 | image_tag: class: 'ed-offer__tab-logo', alt: '', loading: 'lazy', widths: '140, 280, 420', sizes: '140px' }}
-        {%- else -%}
-          <img class="ed-offer__tab-logo" src="{{ 'ed-offer-logo.png' | asset_url }}" alt="" width="377" height="377" loading="lazy">
         {%- endif -%}
         <span class="ed-offer__tab-tag">{{ s.tab_label | default: s.title | escape }}</span>
       </button>
@@ -198,7 +196,9 @@
   .ed-offer__tab-btn { display: flex; flex-direction: column; align-items: center; padding: 0; background: none; transition: transform .2s ease; }
   .ed-offer__tab-btn:hover { transform: scale(1.05); }
   .ed-offer__tab-logo { display: block; width: var(--of-tab-size); height: auto; filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 4px rgba(0, 0, 0, .3)); }
-  .ed-offer__tab-tag { margin-top: 4px; padding: 6px 12px; border-radius: 99px; background: var(--of-tab-bg); color: var(--of-tab-text); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: .02em; white-space: nowrap; }
+  .ed-offer__tab-logo + .ed-offer__tab-tag { margin-top: 4px; }
+  .ed-offer__tab:not(:has(.ed-offer__tab-logo)) .ed-offer__tab-x { top: -10px; right: -8px; }
+  .ed-offer__tab-tag { padding: 6px 12px; border-radius: 99px; background: var(--of-tab-bg); color: var(--of-tab-text); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: .02em; white-space: nowrap; }
   .ed-offer__tab-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
   .ed-offer__tab-x::after { content: ''; position: absolute; inset: -10px -10px -4px -4px; }
 
@@ -396,7 +396,7 @@
     { "type": "text", "id": "success_button", "label": "Button label", "default": "Start shopping" },
     { "type": "header", "content": "Floating button" },
     { "type": "checkbox", "id": "show_tab", "label": "Show floating button", "default": true },
-    { "type": "image_picker", "id": "tab_logo", "label": "Logo", "info": "Transparent PNG. Leave empty to use the gold star." },
+    { "type": "image_picker", "id": "tab_logo", "label": "Logo image", "info": "Square transparent PNG, at least 300px wide. Leave empty to show only the tag." },
     { "type": "text", "id": "tab_label", "label": "Tag text", "default": "get 10% off" },
     { "type": "range", "id": "tab_size", "label": "Logo size", "min": 60, "max": 140, "step": 2, "unit": "px", "default": 80 },
     { "type": "color", "id": "tab_bg", "label": "Tag background", "default": "#5A1A6E" },
