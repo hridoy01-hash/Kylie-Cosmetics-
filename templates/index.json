@@ -13,7 +13,7 @@
       "type": "ed-hero-banner",
       "settings": {
         "image": "shopify://shop_images/kavod-glow-banner-desktop.jpg",
-        "image_mobile": "shopify://shop_images/kavod-glow-banner-mobile.jpg",
+        "image_mobile": "shopify://shop_images/IMG_6094.jpg",
         "image_position": "center center",
         "lazy_load": "eager",
         "fetch_priority": "high",
