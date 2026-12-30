@@ -233,10 +233,10 @@
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10M5 0v10" stroke="currentColor" stroke-width="1"/></svg>
           </button>
         </div>
-        <button type="submit" class="ed-card__atc" data-ed-card-atc data-add-label="{{ 'products.add_to_cart' | t }}"{% unless current_variant.available %}disabled{% endunless %}>
+        <button type="submit" class="ed-card__atc" data-ed-card-atc data-add-label="{{ 'products.add_to_bag' | t }}"{% unless current_variant.available %}disabled{% endunless %}>
           <span data-ed-atc-label>
             {%- if current_variant.available -%}
-              {{ 'products.add_to_cart' | t }} -
+              {{ 'products.add_to_bag' | t }} -
               {% if current_variant.compare_at_price > current_variant.price -%}
                 <span class="ed-card__atc-sale">{{ current_variant.price | money_without_trailing_zeros }}</span>
                 <s class="ed-card__atc-was">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</s>

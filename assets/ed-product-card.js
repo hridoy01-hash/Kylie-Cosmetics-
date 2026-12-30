@@ -60,7 +60,7 @@ if (!customElements.get('ed-product-card')) {
 
     renderAtc(v) {
       const label = this.atc.querySelector('[data-ed-atc-label]');
-      const add = this.atc.dataset.addLabel || 'add to cart';
+      const add = this.atc.dataset.addLabel || 'add to bag';
       if (!v.available) {
         this.atc.disabled = true;
         label.textContent = (window.EdTheme && EdTheme.strings.soldOut) || 'sold out';
