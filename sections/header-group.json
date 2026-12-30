@@ -164,7 +164,7 @@
         "show_account": true,
         "icon_gap": 24,
         "sticky": true,
-        "transparent_home": true,
+        "transparent_home": false,
         "container_width": 1660,
         "padding_top": 17,
         "padding_bottom": 12,
