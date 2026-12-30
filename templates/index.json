@@ -12,8 +12,8 @@
     "hero": {
       "type": "ed-hero-banner",
       "settings": {
-        "image": "shopify://shop_images/Banner_Desktop.jpg",
-        "image_mobile": "shopify://shop_images/v1_EOY-Sale_2026_HP_Banner_Mobile.jpg",
+        "image": "shopify://shop_images/IMG_6094.jpg",
+        "image_mobile": "shopify://shop_images/IMG_6094.jpg",
         "image_position": "center center",
         "lazy_load": "eager",
         "fetch_priority": "high",
