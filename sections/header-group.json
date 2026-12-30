@@ -56,30 +56,6 @@
     "header": {
       "type": "ed-header",
       "blocks": {
-        "mobile_promo_EcNQhA": {
-          "type": "mobile_promo",
-          "settings": {
-            "heading": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF",
-            "heading_size": 15,
-            "text": "+ 40% off select sets",
-            "link_label": "shop now",
-            "link": "",
-            "bg_color": "#000000",
-            "text_color": "#ffffff"
-          }
-        },
-        "mobile_promo_yFiAqz": {
-          "type": "mobile_promo",
-          "settings": {
-            "heading": "15% off $50+ with code: 15OFF\n25% off $75+ with code: 25OFF",
-            "heading_size": 15,
-            "text": "+ 40% off select sets",
-            "link_label": "shop now",
-            "link": "",
-            "bg_color": "#000000",
-            "text_color": "#ffffff"
-          }
-        },
         "drawer_products_ND4bVm": {
           "type": "drawer_products",
           "settings": {
@@ -153,8 +129,6 @@
         }
       },
       "block_order": [
-        "mobile_promo_EcNQhA",
-        "mobile_promo_yFiAqz",
         "drawer_products_ND4bVm",
         "mega_cosmetics",
         "drawer_footer_ALxgng"
