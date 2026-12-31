@@ -55,7 +55,7 @@
     --mega-pad: {{ section.settings.mega_padding }}px;
     --mega-overlay: {{ section.settings.mega_overlay | divided_by: 100.0 }};
     --drw-w: {{ section.settings.drawer_width }}px;
-    --drw-bg: {{ section.settings.bg_color }};
+    --drw-bg: {{ section.settings.panel_bg_color | default: '#ffffff' }};
     --drw-text: {{ section.settings.text_color }};
     --drw-sub-bg: {{ section.settings.drawer_sub_bg }};
     --drw-border: {{ section.settings.border_color }};
@@ -902,7 +902,7 @@
     z-index: 4;
     max-height: calc(100vh - var(--ed-header-h, 110px));
     overflow-y: auto;
-    background: var(--hdr-bg);
+    background: var(--drw-bg);
     border-bottom: 1px solid var(--hdr-border);
     color: var(--hdr-text);
     box-shadow: 0 14px 28px rgba(0, 0, 0, .05);
@@ -1762,7 +1762,13 @@
     {
       "type": "color",
       "id": "bg_color",
-      "label": "Background",
+      "label": "Header background",
+      "default": "#D4AF37"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg_color",
+      "label": "Search & mobile menu background",
       "default": "#FFFFFF"
     },
     {
