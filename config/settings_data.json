@@ -33,7 +33,14 @@
     "free_gift_locked_message": "You're Almost There! Unlock Your Complimentary Gift when you spend $50+&nbsp;",
     "free_gift_unlocked_message": "A Gift, Just for You",
     "favicon": "shopify://shop_images/kavod-glow-favicon.jpg",
-    "content_for_index": []
+    "content_for_index": [],
+    "blocks": {
+      "13880449186847910618": {
+        "type": "shopify://apps/accessify-accessibility/blocks/star_rating/dc9533bd-2222-409c-ba87-8e789e0d25e9",
+        "disabled": false,
+        "settings": {}
+      }
+    }
   },
   "presets": {
     "Default": {
