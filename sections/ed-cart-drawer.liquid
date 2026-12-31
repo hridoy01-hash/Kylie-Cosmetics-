@@ -487,7 +487,8 @@
   @keyframes ed-cd-glow { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-bar-done) 25%, transparent); } }
 
   /* Body */
-  .ed-cd__body { flex: 1; overflow-y: auto; padding: 0 var(--cd-pad); overscroll-behavior: contain; }
+  .ed-cd__body { flex: 1; overflow-y: auto; padding: 0 var(--cd-pad); overscroll-behavior: contain; scrollbar-width: none; }
+  .ed-cd__body::-webkit-scrollbar { display: none; }
   .ed-cd__items { border-bottom: 1px solid var(--cd-border); }
   .ed-cd__item { display: flex; gap: 22px; padding: 38px 0 42px; }
   .ed-cd__item + .ed-cd__item { border-top: 1px solid var(--cd-border); }
