@@ -123,8 +123,8 @@
             "menu": "mobile-drawer-footer-menu",
             "show_localization": true,
             "font_size": 15,
-            "bg_color": "#000000",
-            "text_color": "#ffffff"
+            "bg_color": "#D4AF37",
+            "text_color": "#330239"
           }
         }
       },
