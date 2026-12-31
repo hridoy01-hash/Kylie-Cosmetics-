@@ -43,7 +43,7 @@
         "show_pause": false,
         "mobile_style": "marquee",
         "marquee_duration": 18,
-        "font_size_mobile": 13,
+        "font_size_mobile": 14,
         "height_mobile": 34,
         "bg_color": "#D4AF37",
         "text_color": "#FFFFFF",
