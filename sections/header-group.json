@@ -155,6 +155,8 @@
         "padding_bottom": 12,
         "bg_color": "#ffffff",
         "text_color": "#333333",
+        "logo_color": "#6a2c91",
+        "icon_color": "#6a2c91",
         "transparent_text_color": "#ffffff",
         "border_color": "#efefef",
         "mega_bg": "#ffffff",
