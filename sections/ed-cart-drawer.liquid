@@ -97,6 +97,7 @@
     --cd-accent: {{ s.accent_color }};
     --cd-line-1: {{ s.footer_line_color_1 | default: s.accent_color }};
     --cd-line-2: {{ s.footer_line_color_2 | default: s.accent_color }};
+    --cd-scroll: {{ s.scrollbar_color | default: s.accent_color }};
     --cd-bar-bg: {{ s.bar_bg }};
     --cd-bar-fill: {{ s.bar_fill }};
     --cd-bar-done: {{ s.bar_success }};
@@ -487,8 +488,21 @@
   @keyframes ed-cd-glow { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-bar-done) 25%, transparent); } }
 
   /* Body */
-  .ed-cd__body { flex: 1; overflow-y: auto; padding: 0 var(--cd-pad); overscroll-behavior: contain; scrollbar-width: none; }
-  .ed-cd__body::-webkit-scrollbar { display: none; }
+  .ed-cd__body { flex: 1; overflow-y: auto; padding: 0 var(--cd-pad); overscroll-behavior: contain; }
+  /* Thin custom scrollbar */
+  .ed-cd__body::-webkit-scrollbar { width: 4px; }
+  .ed-cd__body::-webkit-scrollbar-button { display: none; }
+  .ed-cd__body::-webkit-scrollbar-track { background: transparent; }
+  .ed-cd__body::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--cd-scroll); }
+  @supports selector(::-webkit-scrollbar) {
+    /* Reserve the 4px inside the padding so prices stay aligned with the subtotal */
+    @media (hover: hover) and (pointer: fine) {
+      .ed-cd__body { overflow-y: scroll; padding-right: calc(var(--cd-pad) - 4px); }
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .ed-cd__body { scrollbar-width: thin; scrollbar-color: var(--cd-scroll) transparent; }
+  }
   .ed-cd__items { border-bottom: 1px solid var(--cd-border); }
   .ed-cd__item { display: flex; gap: 22px; padding: 38px 0 42px; }
   .ed-cd__item + .ed-cd__item { border-top: 1px solid var(--cd-border); }
@@ -933,6 +947,7 @@
     { "type": "color", "id": "accent_color", "label": "Accent (add buttons)", "default": "#E10600" },
     { "type": "color", "id": "footer_line_color_1", "label": "Separator bar: outer color", "default": "#E1AC00" },
     { "type": "color", "id": "footer_line_color_2", "label": "Separator bar: center color", "info": "Use the same color in both for a solid bar.", "default": "#A44FD0" },
+    { "type": "color", "id": "scrollbar_color", "label": "Scrollbar", "default": "#E1AC00" },
     { "type": "color", "id": "bar_bg", "label": "Progress bar track", "default": "#DDDDDD" },
     { "type": "color", "id": "bar_fill", "label": "Progress bar fill", "default": "#111111" },
     { "type": "color", "id": "bar_success", "label": "Progress bar unlocked", "default": "#1E9E55" },

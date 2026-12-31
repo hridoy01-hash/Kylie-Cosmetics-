@@ -216,6 +216,7 @@
         "accent_color": "#e1ac00",
         "footer_line_color_1": "#e1ac00",
         "footer_line_color_2": "#a44fd0",
+        "scrollbar_color": "#e1ac00",
         "bar_bg": "#dddddd",
         "bar_fill": "#111111",
         "bar_success": "#e1ac00",
