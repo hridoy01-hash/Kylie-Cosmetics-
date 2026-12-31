@@ -95,6 +95,8 @@
     --cd-muted: {{ s.muted_color }};
     --cd-border: {{ s.border_color }};
     --cd-accent: {{ s.accent_color }};
+    --cd-line-1: {{ s.footer_line_color_1 | default: s.accent_color }};
+    --cd-line-2: {{ s.footer_line_color_2 | default: s.accent_color }};
     --cd-bar-bg: {{ s.bar_bg }};
     --cd-bar-fill: {{ s.bar_fill }};
     --cd-bar-done: {{ s.bar_success }};
@@ -606,7 +608,7 @@
   .ed-cd__empty-text { margin-bottom: 20px; font-size: 14px; }
 
   /* Footer */
-  .ed-cd__foot { padding: 22px var(--cd-pad) 24px; border-top: 6px solid var(--cd-accent); background: var(--cd-bg); }
+  .ed-cd__foot { padding: 22px var(--cd-pad) 24px; border-top: 6px solid var(--cd-line-1); border-image: linear-gradient(90deg, var(--cd-line-1), var(--cd-line-2), var(--cd-line-1)) 1; background: var(--cd-bg); }
   .ed-cd__row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; font-size: 13px; text-transform: var(--cd-transform); letter-spacing: .02em; }
   .ed-cd__row--discount { margin-bottom: 8px; color: var(--cd-accent); }
   .ed-cd__checkout {
@@ -927,7 +929,9 @@
     { "type": "color", "id": "text_color", "label": "Text", "default": "#111111" },
     { "type": "color", "id": "muted_color", "label": "Muted text", "default": "#666666" },
     { "type": "color", "id": "border_color", "label": "Dividers", "default": "#DDDDDD" },
-    { "type": "color", "id": "accent_color", "label": "Accent (add buttons, footer line)", "default": "#E10600" },
+    { "type": "color", "id": "accent_color", "label": "Accent (add buttons)", "default": "#E10600" },
+    { "type": "color", "id": "footer_line_color_1", "label": "Separator bar: outer color", "default": "#E1AC00" },
+    { "type": "color", "id": "footer_line_color_2", "label": "Separator bar: center color", "info": "Use the same color in both for a solid bar.", "default": "#A44FD0" },
     { "type": "color", "id": "bar_bg", "label": "Progress bar track", "default": "#DDDDDD" },
     { "type": "color", "id": "bar_fill", "label": "Progress bar fill", "default": "#111111" },
     { "type": "color", "id": "bar_success", "label": "Progress bar unlocked", "default": "#1E9E55" },
