@@ -148,7 +148,7 @@
         "show_wishlist": true,
         "wishlist_url": "",
         "show_account": true,
-        "icon_gap": 24,
+        "icon_gap": 50,
         "sticky": true,
         "transparent_home": false,
         "container_width": 1660,
