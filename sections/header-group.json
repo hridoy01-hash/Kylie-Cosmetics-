@@ -45,8 +45,8 @@
         "marquee_duration": 18,
         "font_size_mobile": 14,
         "height_mobile": 34,
-        "bg_color": "#D4AF37",
-        "text_color": "#FFFFFF",
+        "bg_color": "#d4af37",
+        "text_color": "#ffffff",
         "font_size": 14,
         "height": 28,
         "content_width": 600,
@@ -123,7 +123,7 @@
             "menu": "mobile-drawer-footer-menu",
             "show_localization": true,
             "font_size": 15,
-            "bg_color": "#D4AF37",
+            "bg_color": "#d4af37",
             "text_color": "#330239"
           }
         }
@@ -135,7 +135,7 @@
       ],
       "settings": {
         "logo": "shopify://shop_images/KAVOD_GLOW_145_x_40_px_3.svg",
-        "logo_width": 388,
+        "logo_width": 200,
         "logo_text": "",
         "logo_text_size": 29,
         "tagline": "",
@@ -156,9 +156,9 @@
         "padding_bottom": 12,
         "bg_color": "#330239",
         "panel_bg_color": "#330239",
-        "text_color": "#D4AF37",
+        "text_color": "#d4af37",
         "logo_color": "#6a2c91",
-        "icon_color": "#D4AF37",
+        "icon_color": "#d4af37",
         "transparent_text_color": "#ffffff",
         "border_color": "#efefef",
         "mega_bg": "#ffffff",
