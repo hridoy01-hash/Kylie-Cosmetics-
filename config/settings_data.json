@@ -39,6 +39,11 @@
         "type": "shopify://apps/accessify-accessibility/blocks/star_rating/dc9533bd-2222-409c-ba87-8e789e0d25e9",
         "disabled": false,
         "settings": {}
+      },
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
       }
     }
   },
