@@ -14,6 +14,9 @@
             if settings.free_gift_enable and gift_tags contains gift_needle
               assign is_gift = true
             endif
+            if item.original_price == 0
+              assign is_gift = true
+            endif
           -%}
           <li class="ed-cart__item" data-key="{{ item.key }}">
             <a href="{{ item.url }}" class="ed-cart__img">

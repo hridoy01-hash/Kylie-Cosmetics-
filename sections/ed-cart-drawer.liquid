@@ -59,13 +59,16 @@
   assign gift_tag_needle = ',' | append: gift_tag | append: ','
   assign gift_count = 0
   assign gift_paid_total = 0
-  assign gift_keys = ''
+  assign free_items = ''
   for item in cart.items
     assign item_tags = item.product.tags | join: ',' | downcase | prepend: ',' | append: ','
     if item_tags contains gift_tag_needle
       assign gift_count = gift_count | plus: item.quantity
-      assign gift_keys = gift_keys | append: item.key | append: '|' | append: item.quantity | append: ','
+      assign free_items = free_items | append: item.key | append: '|' | append: item.quantity | append: '|' | append: item.product_id | append: '|gift,'
     else
+      if item.original_price == 0
+        assign free_items = free_items | append: item.key | append: '|' | append: item.quantity | append: '|' | append: item.product_id | append: '|free,'
+      endif
       assign gift_paid_total = gift_paid_total | plus: item.final_line_price
     endif
   endfor
@@ -122,7 +125,7 @@
   <div class="ed-cd__overlay" data-ed-cd-close></div>
 
   <aside class="ed-cd__panel" role="dialog" aria-modal="true" aria-label="{{ s.title | escape }}" tabindex="-1">
-    <div class="ed-cd__inner" data-ed-cd-inner data-count="{{ cart.item_count }}">
+    <div class="ed-cd__inner" data-ed-cd-inner data-count="{{ cart.item_count }}" data-free-items="{{ free_items }}">
       {%- comment -%} HEADER: free shipping bar + close {%- endcomment -%}
       <div class="ed-cd__head">
         <div class="ed-cd__head-main">
@@ -193,6 +196,9 @@
                   <div class="ed-cd__item-bottom">
                     {%- if is_gift -%}
                       <span class="ed-cd__gift-tag">Gift</span>
+                    {%- elsif item.original_price == 0 -%}
+                      {%- comment -%} Free products: 1 per cart, no quantity picker {%- endcomment -%}
+                      <span aria-label="{{ 'accessibility.quantity' | t }}">{{ item.quantity }}</span>
                     {%- else -%}
                     <div class="ed-cd__qty">
                       <button type="button" class="ed-cd__qty-btn" data-ed-cd-qty="{{ item.quantity | minus: 1 }}" data-key="{{ item.key }}" aria-label="{{ 'accessibility.decrease_quantity' | t }}">-</button>
@@ -222,7 +228,6 @@
               data-paid="{{ gift_paid_total }}"
               data-count="{{ gift_count }}"
               data-max="{{ settings.free_gift_max }}"
-              data-keys="{{ gift_keys }}"
               data-msg-locked="{{ settings.free_gift_locked_message | escape }}"
               data-msg-unlocked="{{ settings.free_gift_unlocked_message | escape }}"
               data-msg-limit="{{ settings.free_gift_limit_message | escape }}"
@@ -819,8 +824,7 @@
       localizeGift(fromWidth) {
         const gift = this.querySelector('[data-ed-cd-gift]');
         const rate = (window.Shopify && Shopify.currency && Number(Shopify.currency.rate)) || 1;
-        const keys = gift ? (gift.dataset.keys || '').split(',').filter(Boolean).map((x) => { const p = x.split('|'); return { key: p[0], qty: Number(p[1]) || 0 }; }) : [];
-        if (!gift) return;
+        if (!gift) { this.enforceFree(Infinity); return; }
 
         const threshold = Math.round(Number(gift.dataset.threshold) * rate);
         const paid = Number(gift.dataset.paid) || 0;
@@ -847,15 +851,28 @@
           requestAnimationFrame(() => { bar.style.width = pct + '%'; });
         }
 
-        /* Enforce: no gifts below the amount, never more than the allowed number */
-        if (this.enforcing) return;
+        this.enforceFree(unlocked ? max : 0);
+      }
+
+      /* Enforce: 1 of each free product; no gifts below the amount, never more than the allowed number */
+      enforceFree(allowed) {
+        const inner = this.querySelector('[data-ed-cd-inner]');
+        if (this.enforcing || !inner) return;
+        const items = (inner.dataset.freeItems || '').split(',').filter(Boolean).map((x) => {
+          const p = x.split('|');
+          return { key: p[0], qty: Number(p[1]) || 0, product: p[2], gift: p[3] === 'gift' };
+        });
         const updates = {};
-        let allowed = unlocked ? max : 0;
+        const kept = new Set();
         /* Cart lists newest first: go oldest first so the extra gift just added is the one dropped */
-        keys.reverse().forEach((k) => {
-          const keep = Math.min(k.qty, allowed);
-          allowed -= keep;
-          if (keep !== k.qty) updates[k.key] = keep;
+        items.reverse().forEach((item) => {
+          const ok = !kept.has(item.product) && (!item.gift || allowed > 0);
+          const keep = ok ? 1 : 0;
+          if (ok) {
+            kept.add(item.product);
+            if (item.gift) allowed -= 1;
+          }
+          if (keep !== item.qty) updates[item.key] = keep;
         });
         if (Object.keys(updates).length) this.applyUpdates(updates);
       }

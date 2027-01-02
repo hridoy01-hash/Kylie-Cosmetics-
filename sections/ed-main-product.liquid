@@ -16,6 +16,13 @@
   if settings.free_gift_enable and gift_tags contains gift_needle
     assign is_gift = true
   endif
+  comment
+    Free products ($0 or tagged with the gift tag) are limited to 1 per cart
+  endcomment
+  assign is_free_product = false
+  if gift_tags contains gift_needle
+    assign is_free_product = true
+  endif
 
   assign initial_slide = 0
   if current_variant.featured_media
@@ -230,7 +237,7 @@
             {%- form 'product', product, id: form_id, class: 'ed-pdp__form', novalidate: 'novalidate', data-ed-product-form: '' -%}
               <input type="hidden" name="id" value="{{ current_variant.id }}">
               {%- if b.show_quantity -%}
-                <div class="ed-pdp__qty">
+                <div class="ed-pdp__qty" data-ed-pdp-qty{% if is_free_product or current_variant.price == 0 %} hidden{% endif %}>
                   <button type="button" data-ed-pdp-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}">
                     <svg width="10" height="2" viewBox="0 0 10 2" aria-hidden="true"><path d="M0 1h10" stroke="currentColor"/></svg>
                   </button>
@@ -462,6 +469,7 @@
           "options": {{ v.options | json }},
           "available": {{ v.available }},
           "price": {{ v.price }},
+          "free": {% if is_free_product or v.price == 0 %}true{% else %}false{% endif %},
           "compare": {{ v.compare_at_price | default: 0 }},
           "media": {{ v.featured_media.id | json }},
           "family": {{ v.metafields.custom.scent_family.value | json }},
@@ -750,6 +758,12 @@
           const slides = Array.from(this.querySelectorAll('.ed-pdp__slide'));
           const slide = slides.findIndex((el) => el.dataset.mediaId === String(next.media));
           if (slide > -1) this.gallery.slideTo(slide);
+        }
+        /* Free products: 1 per cart, no quantity picker */
+        const qty = this.querySelector('[data-ed-pdp-qty]');
+        if (qty) {
+          qty.hidden = next.free;
+          if (next.free) qty.querySelector('[name="quantity"]').value = 1;
         }
         this.showError('');
         this.markSoldOut();

@@ -83,6 +83,19 @@
   if show_rating and settings.card_show_rating
     assign show_reviews = true
   endif
+  comment
+    Free products ($0 or tagged with the gift tag) are limited to 1 per cart, so they get no quantity picker
+  endcomment
+  assign free_needle = settings.free_gift_tag | default: 'FREE' | strip | downcase | prepend: ',' | append: ','
+  assign free_tags = product.tags | join: ',' | downcase | prepend: ',' | append: ','
+  assign is_free_product = false
+  if free_tags contains free_needle
+    assign is_free_product = true
+  endif
+  assign is_free = is_free_product
+  if current_variant.price == 0
+    assign is_free = true
+  endif
   assign jm_badge = product.metafields.judgeme.badge
   assign wish_add = 'products.add_to_favorites' | t: product: product.title
   assign wish_remove = 'products.remove_from_favorites' | t: product: product.title
@@ -224,7 +237,7 @@
 
       <form class="ed-card__form" data-ed-card-form novalidate>
         <input type="hidden" name="id" value="{{ current_variant.id }}" data-ed-card-variant>
-        <div class="ed-card__qty">
+        <div class="ed-card__qty" data-ed-card-qty{% if is_free %} hidden{% endif %}>
           <button type="button" class="ed-card__qty-btn" data-ed-qty="-1" aria-label="{{ 'accessibility.decrease_quantity' | t }}">
             <svg width="10" height="2" viewBox="0 0 10 2" aria-hidden="true"><path d="M0 1h10" stroke="currentColor" stroke-width="1"/></svg>
           </button>
@@ -261,6 +274,7 @@
             "price": {{ v.price }},
             "compare": {{ v.compare_at_price | default: 0 }},
             "available": {{ v.available }},
+            "free": {% if is_free_product or v.price == 0 %}true{% else %}false{% endif %},
             "url": {{ v.url | json }},
             "image": {% if v.featured_media %}{{ v.featured_media.preview_image | image_url: width: 720 | json }}{% else %}null{% endif %}
           }{%- unless forloop.last -%},{%- endunless -%}

@@ -37,6 +37,10 @@ if (!customElements.get('ed-product-card')) {
       this.current = v;
       this.variantInput.value = v.id;
 
+      // Free products: 1 per cart, no quantity picker
+      this.form.querySelector('[data-ed-card-qty]').hidden = v.free;
+      if (v.free) this.qtyInput.value = 1;
+
       this.querySelectorAll('.ed-card__swatch').forEach((s) => {
         const on = s === swatch;
         s.classList.toggle('is-active', on);
