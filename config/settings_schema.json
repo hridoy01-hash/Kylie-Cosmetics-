@@ -73,7 +73,15 @@
       { "type": "inline_richtext", "id": "free_gift_unlocked_message", "label": "Unlocked message", "default": "you've unlocked a <strong>free gift!</strong> pick yours below" },
       { "type": "inline_richtext", "id": "free_gift_limit_message", "label": "Limit reached message", "default": "you've added the maximum number of <strong>free gifts</strong>" },
       { "type": "text", "id": "free_gift_locked_label", "label": "Locked button label", "default": "locked" },
-      { "type": "checkbox", "id": "free_gift_open", "label": "Open by default", "default": true }
+      { "type": "checkbox", "id": "free_gift_open", "label": "Open by default", "default": true },
+      { "type": "header", "content": "Rewards message" },
+      { "type": "paragraph", "content": "Shown at the top of the cart drawer when the cart has items. Points = cart total x points per 1 currency unit." },
+      { "type": "checkbox", "id": "rewards_enable", "label": "Show rewards message in cart drawer", "default": true },
+      { "type": "number", "id": "rewards_points_rate", "label": "Points per 1 currency unit", "default": 1, "info": "Example: 1 means a $28 cart earns 28 points. Match the earning rate in your rewards app." },
+      { "type": "text", "id": "rewards_title", "label": "Title", "default": "Kavod Glow Rewards" },
+      { "type": "text", "id": "rewards_sign_in_label", "label": "Sign in link text", "default": "Sign in" },
+      { "type": "inline_richtext", "id": "rewards_guest_message", "label": "Message after the sign in link", "default": "to earn [points] points with this order.", "info": "[points] is replaced with the number of points." },
+      { "type": "inline_richtext", "id": "rewards_member_message", "label": "Message for signed-in customers", "default": "You'll earn [points] points with this order.", "info": "[points] is replaced with the number of points." }
     ]
   },
   {

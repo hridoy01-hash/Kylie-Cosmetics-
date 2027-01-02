@@ -88,6 +88,16 @@
     endif
   endif
   assign gift_remaining_money = gift_remaining | money_without_trailing_zeros
+
+  comment
+    Rewards message (Theme settings > Cart & free shipping)
+  endcomment
+  assign rewards_rate = settings.rewards_points_rate | default: 0
+  assign rewards_points = cart.total_price | times: rewards_rate | divided_by: 100.0 | floor
+  assign show_rewards = false
+  if settings.rewards_enable and cart.item_count > 0 and rewards_points > 0
+    assign show_rewards = true
+  endif
 -%}
 
 {% style %}
@@ -128,7 +138,21 @@
     <div class="ed-cd__inner" data-ed-cd-inner data-count="{{ cart.item_count }}" data-free-items="{{ free_items }}">
       {%- comment -%} HEADER: free shipping bar + close {%- endcomment -%}
       <div class="ed-cd__head">
-        <div class="ed-cd__head-main">
+        <div class="ed-cd__head-main{% if show_rewards %} has-rewards{% endif %}">
+          {%- if show_rewards -%}
+            <div class="ed-cd__rewards">
+              {%- if settings.rewards_title != blank -%}
+                <p class="ed-cd__rewards-title">{{ settings.rewards_title | escape }}</p>
+              {%- endif -%}
+              <p class="ed-cd__rewards-text">
+                {%- if customer -%}
+                  {{ settings.rewards_member_message | replace: '[points]', rewards_points }}
+                {%- else -%}
+                  <a href="{{ routes.account_login_url }}">{{ settings.rewards_sign_in_label | escape }}</a> {{ settings.rewards_guest_message | replace: '[points]', rewards_points }}
+                {%- endif -%}
+              </p>
+            </div>
+          {%- endif -%}
           {%- if show_ship and cart.item_count > 0 -%}
             <div
               class="ed-cd__ship{% if remaining == 0 %} is-done{% endif %}"
@@ -461,6 +485,11 @@
   /* Header + free shipping bar */
   .ed-cd__head { display: flex; align-items: flex-start; gap: 16px; padding: 22px var(--cd-pad) 0; }
   .ed-cd__head-main { flex: 1; min-width: 0; padding-top: 30px; }
+  .ed-cd__head-main.has-rewards { padding-top: 2px; }
+  .ed-cd__rewards { margin-bottom: 20px; }
+  .ed-cd__rewards-title { font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: .02em; text-transform: var(--cd-transform); }
+  .ed-cd__rewards-text { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+  .ed-cd__rewards-text a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
   .ed-cd__close { flex: 0 0 auto; display: inline-flex; margin-top: 2px; color: var(--cd-text); transition: transform .25s ease; }
   .ed-cd__close:hover { transform: rotate(90deg); }
   .ed-cd__title { font-size: 14px; font-weight: 600; text-transform: var(--cd-transform); letter-spacing: .02em; }
