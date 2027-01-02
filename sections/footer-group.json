@@ -41,12 +41,12 @@
         "social": {
           "type": "social",
           "settings": {
-            "heading": "Follow us",
+            "heading": "Stay in the Glow",
             "social_tiktok": "https://tiktok.com",
             "social_instagram": "https://instagram.com",
-            "social_facebook": "https://facebook.com",
-            "social_twitter": "https://x.com",
-            "social_youtube": "https://youtube.com",
+            "social_facebook": "",
+            "social_twitter": "",
+            "social_youtube": "",
             "social_pinterest": ""
           }
         }
@@ -112,7 +112,7 @@
         "discount_code": "",
         "success_button": "Start shopping",
         "show_tab": true,
-        "tab_logo": "shopify://shop_images/gold_logo_transparent_2.png",
+        "tab_logo": "shopify://shop_images/Untitled_design_1.svg",
         "tab_label": "Get 10% off",
         "tab_size": 60,
         "tab_bg": "#5a1a6e",

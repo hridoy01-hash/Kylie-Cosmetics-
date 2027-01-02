@@ -43,9 +43,9 @@
         "show_pause": false,
         "mobile_style": "marquee",
         "marquee_duration": 18,
-        "font_size_mobile": 13,
+        "font_size_mobile": 14,
         "height_mobile": 34,
-        "bg_color": "#330239",
+        "bg_color": "#d4af37",
         "text_color": "#ffffff",
         "font_size": 14,
         "height": 28,
@@ -67,10 +67,10 @@
             "show_wishlist": true,
             "wishlist_url": "",
             "show_currency_code": true,
-            "bg_color": "#ffffff",
-            "text_color": "#222222",
-            "image_bg": "#dcdad8",
-            "sale_color": "#e10600"
+            "bg_color": "#330239",
+            "text_color": "#D4AF37",
+            "image_bg": "#330239",
+            "sale_color": "#FFFFFF"
           }
         },
         "mega_cosmetics": {
@@ -123,8 +123,8 @@
             "menu": "mobile-drawer-footer-menu",
             "show_localization": true,
             "font_size": 15,
-            "bg_color": "#000000",
-            "text_color": "#ffffff"
+            "bg_color": "#d4af37",
+            "text_color": "#330239"
           }
         },
         "drawer_offer": {
@@ -149,7 +149,8 @@
         "drawer_offer"
       ],
       "settings": {
-        "logo_width": 184,
+        "logo": "shopify://shop_images/KAVOD_GLOW_145_x_40_px_3.svg",
+        "logo_width": 384,
         "logo_text": "",
         "logo_text_size": 29,
         "tagline": "",
@@ -162,17 +163,17 @@
         "show_wishlist": true,
         "wishlist_url": "",
         "show_account": true,
-        "icon_gap": 24,
+        "icon_gap": 34,
         "sticky": true,
         "transparent_home": false,
         "container_width": 1660,
         "padding_top": 17,
         "padding_bottom": 12,
-        "bg_color": "#d4af37",
-        "panel_bg_color": "#ffffff",
-        "text_color": "#000000",
+        "bg_color": "#330239",
+        "panel_bg_color": "#330239",
+        "text_color": "#d4af37",
         "logo_color": "#6a2c91",
-        "icon_color": "#000000",
+        "icon_color": "#d4af37",
         "transparent_text_color": "#ffffff",
         "border_color": "#efefef",
         "mega_bg": "#ffffff",
