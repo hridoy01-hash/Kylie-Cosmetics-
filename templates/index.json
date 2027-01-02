@@ -51,8 +51,8 @@
     "featured_sale": {
       "type": "ed-featured-collection",
       "settings": {
-        "heading": "",
-        "collection": "cosmetics",
+        "heading": "BODY SPRAY",
+        "collection": "body-spray",
         "products_limit": 12,
         "view_all_label": "",
         "title_mode": "variant",
@@ -280,8 +280,8 @@
     "featured_fragrance": {
       "type": "ed-featured-collection",
       "settings": {
-        "heading": "",
-        "collection": "cosmetics",
+        "heading": "body scrubs",
+        "collection": "body-scrubs",
         "products_limit": 12,
         "view_all_label": "",
         "title_mode": "variant",
