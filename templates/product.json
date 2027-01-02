@@ -14,6 +14,7 @@
       "blocks": {
         "eyebrow": {
           "type": "eyebrow",
+          "disabled": true,
           "settings": {
             "metafield": "custom.eyebrow",
             "show_rating": true
@@ -23,15 +24,15 @@
           "type": "title",
           "settings": {}
         },
-        "price": {
-          "type": "price",
-          "settings": {}
-        },
         "short_description": {
           "type": "short_description",
           "settings": {
             "metafield": "custom.short_description"
           }
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
         },
         "variant_picker": {
           "type": "variant_picker",
@@ -73,7 +74,7 @@
         "tab_scent_notes": {
           "type": "tab",
           "settings": {
-            "heading": "Scent notes",
+            "heading": "The Glow Experience",
             "source": "metafield",
             "metafield": "custom.scent_notes",
             "open": false,
@@ -84,7 +85,7 @@
         "tab_details": {
           "type": "tab",
           "settings": {
-            "heading": "Details",
+            "heading": "The Glow Guide",
             "source": "description",
             "metafield": "",
             "open": false,
@@ -95,7 +96,7 @@
         "tab_how_to_use": {
           "type": "tab",
           "settings": {
-            "heading": "How to use",
+            "heading": "Inside the formula",
             "source": "metafield",
             "metafield": "custom.how_to_use",
             "open": false,
@@ -106,7 +107,7 @@
         "tab_ingredients": {
           "type": "tab",
           "settings": {
-            "heading": "Ingredients",
+            "heading": "The Scent Profile",
             "source": "metafield",
             "metafield": "custom.ingredients",
             "open": false,
@@ -114,19 +115,9 @@
             "link": ""
           }
         },
-        "tab_clean_standards": {
-          "type": "tab",
-          "settings": {
-            "heading": "Clean standards",
-            "source": "metafield",
-            "metafield": "custom.clean_standards",
-            "open": false,
-            "link_label": "",
-            "link": ""
-          }
-        },
         "tab_reviews": {
           "type": "tab",
+          "disabled": true,
           "settings": {
             "heading": "Reviews",
             "source": "metafield",
@@ -184,8 +175,8 @@
       "block_order": [
         "eyebrow",
         "title",
-        "price",
         "short_description",
+        "price",
         "variant_picker",
         "buy_buttons",
         "points",
@@ -195,7 +186,6 @@
         "tab_details",
         "tab_how_to_use",
         "tab_ingredients",
-        "tab_clean_standards",
         "tab_reviews",
         "image_1",
         "notes",
