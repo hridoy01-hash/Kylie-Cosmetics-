@@ -107,13 +107,13 @@
           "settings": {
             "heading": "Inside the formula",
             "source": "metafield",
-            "metafield": "custom.how_to_use",
+            "metafield": "custom.ingredients",
             "open": false,
             "link_label": "",
             "link": "",
-            "popup_label": "",
-            "popup_title": "",
-            "popup_metafield": "",
+            "popup_label": "Full Ingredients List",
+            "popup_title": "Ingredients",
+            "popup_metafield": "custom.full_ingredients",
             "popup_text": ""
           }
         },
@@ -129,21 +129,6 @@
             "popup_label": "",
             "popup_title": "",
             "popup_metafield": "",
-            "popup_text": ""
-          }
-        },
-        "tab_JqnKhc": {
-          "type": "tab",
-          "settings": {
-            "heading": "Ingredients",
-            "source": "metafield",
-            "metafield": "custom.ingredients",
-            "open": false,
-            "link_label": "",
-            "link": "",
-            "popup_label": "Full Ingredients List",
-            "popup_title": "Ingredients",
-            "popup_metafield": "custom.full_ingredients",
             "popup_text": ""
           }
         },
@@ -222,7 +207,6 @@
         "tab_details",
         "tab_how_to_use",
         "tab_ingredients",
-        "tab_JqnKhc",
         "tab_reviews",
         "image_1",
         "notes",
