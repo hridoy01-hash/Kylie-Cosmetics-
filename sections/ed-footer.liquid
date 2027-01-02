@@ -20,6 +20,10 @@
     --ft-bg: {{ s.bg_color }};
     --ft-panel-bg: {{ s.panel_bg }};
     --ft-text: {{ s.text_color }};
+    --ft-panel-heading: {{ s.panel_heading_color | default: s.text_color }};
+    --ft-panel-text: {{ s.panel_text_color | default: s.text_color }};
+    --ft-panel-border: {{ s.panel_field_border | default: s.field_border }};
+    --ft-panel-logo: {{ s.panel_logo_color | default: s.text_color }};
     --ft-field-border: {{ s.field_border }};
     --ft-divider: {{ s.divider_color }};
     --ft-panel-w: {{ s.panel_width }}%;
@@ -369,6 +373,16 @@
     .ed-ft__img--desktop { flex-basis: calc(var(--ft-img-w) * .7); }
   }
 
+  /* Left panel colors: desktop only, on mobile the panel sits on the main footer background */
+  @media (min-width: 990px) {
+    .ed-ft__panel { color: var(--ft-panel-text); }
+    .ed-ft__panel .ed-ft__heading { color: var(--ft-panel-heading); }
+    .ed-ft__panel .ed-ft__field { border-color: var(--ft-panel-border); }
+    .ed-ft__panel .ed-ft__field:focus-within { box-shadow: 0 0 0 1px var(--ft-panel-border); }
+    .ed-ft__panel .ed-ft__logo-text { color: var(--ft-panel-logo); }
+    .ed-ft__panel .ed-ft__news-msg--err { color: inherit; font-weight: 700; }
+  }
+
   /* Mobile + tablet */
   @media (max-width: 989px) {
     .ed-ft { display: block; padding: 20px 14px var(--ft-pb); }
@@ -497,10 +511,15 @@
     { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
     { "type": "header", "content": "Colors" },
     { "type": "color", "id": "bg_color", "label": "Background", "default": "#000000" },
-    { "type": "color", "id": "panel_bg", "label": "Left panel background (desktop)", "default": "#2D2928" },
     { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" },
     { "type": "color", "id": "field_border", "label": "Field border", "default": "#FFFFFF" },
-    { "type": "color", "id": "divider_color", "label": "Divider lines (mobile)", "default": "#5A5A5A" }
+    { "type": "color", "id": "divider_color", "label": "Divider lines (mobile)", "default": "#5A5A5A" },
+    { "type": "header", "content": "Left panel colors (desktop)", "info": "On mobile this area uses the main footer colors. Empty colors also use the main footer colors." },
+    { "type": "color", "id": "panel_bg", "label": "Background", "default": "#2D2928" },
+    { "type": "color", "id": "panel_heading_color", "label": "Heading" },
+    { "type": "color", "id": "panel_text_color", "label": "Text, links and icons" },
+    { "type": "color", "id": "panel_field_border", "label": "Field border" },
+    { "type": "color", "id": "panel_logo_color", "label": "Logo text" }
   ],
   "blocks": [
     {

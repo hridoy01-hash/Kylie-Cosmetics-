@@ -84,6 +84,10 @@
         "padding_bottom": 40,
         "bg_color": "#330239",
         "panel_bg": "#D4AF37",
+        "panel_heading_color": "#330239",
+        "panel_text_color": "#330239",
+        "panel_field_border": "#330239",
+        "panel_logo_color": "#330239",
         "text_color": "#ffffff",
         "field_border": "#ffffff",
         "divider_color": "#5a5a5a"
