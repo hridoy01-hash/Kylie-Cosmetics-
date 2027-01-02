@@ -360,6 +360,7 @@
     assign promo_blocks = section.blocks | where: 'type', 'mobile_promo'
     assign drawer_product_blocks = section.blocks | where: 'type', 'drawer_products'
     assign drawer_footer_blocks = section.blocks | where: 'type', 'drawer_footer'
+    assign drawer_offer_block = section.blocks | where: 'type', 'drawer_offer' | first
   -%}
   {%- if promo_blocks.size > 0 or drawer_product_blocks.size > 0 or search_block.settings.trending_collection != blank -%}
     {{ 'ed-swiper-bundle.min.css' | asset_url | stylesheet_tag }}
@@ -667,6 +668,24 @@
           {%- endform -%}
         {%- endif -%}
       </div>
+      {%- endif -%}
+
+      {%- comment -%} OFFER BUTTON: opens the ED Offer popup {%- endcomment -%}
+      {%- if drawer_offer_block and settings.offer_popup_enable -%}
+        {%- assign o = drawer_offer_block.settings -%}
+        <div
+          class="ed-doffer"
+          style="--do-bg: {{ o.bg_color }}; --do-text: {{ o.text_color }}; --do-size: {{ o.font_size }}px; --do-w: {{ o.width }}px; --do-h: {{ o.height }}px; --do-r: {{ o.radius }}px; --do-top: {{ o.position }}%;"
+          data-ed-drawer-offer
+          {{ drawer_offer_block.shopify_attributes }}
+        >
+          <button type="button" class="ed-doffer__btn" aria-haspopup="dialog" data-ed-drawer-offer-open>{{ o.label | default: 'Get 10% Off' | escape }}</button>
+          {%- if o.show_close -%}
+            <button type="button" class="ed-doffer__x" aria-label="{{ 'offer_popup.hide_button' | t }}" data-ed-drawer-offer-hide>
+              <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M.5.5l7 7M7.5.5l-7 7"/></svg>
+            </button>
+          {%- endif -%}
+        </div>
       {%- endif -%}
     </div>
   </div>
@@ -1019,6 +1038,14 @@
     .ed-drawer__panel { width: 100vw; }
   }
   .ed-drawer__scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+
+  /* Offer button on the drawer's right edge */
+  .ed-doffer { position: absolute; top: clamp(66px, calc(var(--do-top) - var(--do-h) / 2), calc(100% - var(--do-h) - 20px)); right: 0; z-index: 5; }
+  .ed-doffer[hidden] { display: none; }
+  .ed-doffer__btn { display: flex; align-items: center; justify-content: center; width: var(--do-w); min-height: var(--do-h); padding: 14px 0; border-radius: var(--do-r) 0 0 var(--do-r); background: var(--do-bg); color: var(--do-text); box-shadow: 0 4px 24px rgba(0, 0, 0, .14); font-size: var(--do-size); font-weight: 700; line-height: 1; white-space: nowrap; writing-mode: vertical-rl; }
+  .ed-doffer__btn:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+  .ed-doffer__x { position: absolute; left: -14px; bottom: -14px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid #fff; border-radius: 50%; background: #000; color: #fff; }
+  .ed-doffer__x::after { content: ""; position: absolute; inset: -12px 0 -12px -12px; }
 
   /* Promo cards */
   .ed-drawer__promos { position: relative; width: 100%; overflow: hidden; }
@@ -1442,6 +1469,22 @@
         this.burger?.addEventListener('click', () => this.toggleDrawer(true));
         this.drawer?.querySelector('[data-ed-drawer-close]')?.addEventListener('click', () => this.toggleDrawer(false));
         this.drawer?.addEventListener('click', (e) => { if (e.target === this.drawer) this.toggleDrawer(false); });
+
+        this.drawerOffer = this.querySelector('[data-ed-drawer-offer]');
+        this.drawerOffer?.querySelector('[data-ed-drawer-offer-open]').addEventListener('click', () => document.querySelector('ed-offer-popup')?.open());
+        this.drawerOffer?.querySelector('[data-ed-drawer-offer-hide]')?.addEventListener('click', () => {
+          this.drawerOffer.hidden = true;
+          this.drawer.querySelector('[data-ed-drawer-close]')?.focus();
+          /* Session cookie: the button is back after the browser is closed */
+          if (!window.Shopify?.designMode) document.cookie = 'ed_offer_menu_hidden=1; path=/; SameSite=Lax';
+        });
+      }
+
+      /* Hidden when dismissed, or when the popup section is not on the page */
+      updateDrawerOffer() {
+        if (!this.drawerOffer) return;
+        const dismissed = !window.Shopify?.designMode && document.cookie.split('; ').includes('ed_offer_menu_hidden=1');
+        this.drawerOffer.hidden = dismissed || !document.querySelector('ed-offer-popup');
       }
 
       toggleDrawer(open) {
@@ -1454,6 +1497,7 @@
         this.burger?.setAttribute('aria-expanded', open ? 'true' : 'false');
         document.documentElement.style.overflow = open ? 'hidden' : '';
         if (open) {
+          this.updateDrawerOffer();
           this.initPromoSwiper();
           setTimeout(() => this.drawer.querySelector('[data-ed-drawer-close]')?.focus(), 50);
         }
@@ -1526,6 +1570,8 @@
 
       onKey(e) {
         if (e.key !== 'Escape') return;
+        /* The offer popup is on top: Escape only closes that */
+        if (document.querySelector('[data-ed-offer-dialog][open]')) return;
         this.closeMega();
         this.closeCurrency();
         if (this.searchOpen) this.toggleSearch(false);
@@ -1547,6 +1593,8 @@
     }
     /* Search panel block selected: open the search panel */
     if (header && e.target.matches && e.target.matches('[data-ed-search]')) header.toggleSearch(true);
+    /* Offer button block selected: open the drawer */
+    if (header && e.target.closest('[data-ed-drawer-offer]') && !header.drawer.classList.contains('is-open')) header.toggleDrawer(true);
     /* Drawer products / quote / footer block selected: open drawer and scroll to it */
     const drawerBlock = e.target.closest('[data-ed-drawer-block]');
     if (header && drawerBlock) {
@@ -2495,6 +2543,25 @@
           "label": "Text",
           "default": "#FFFFFF"
         }
+      ]
+    },
+    {
+      "type": "drawer_offer",
+      "name": "Menu offer button",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Button on the right edge of the mobile menu. Opens the ED Offer popup, so the popup must be on in Theme settings > Offer popup. Edit the popup itself in the footer group." },
+        { "type": "text", "id": "label", "label": "Button text", "default": "Get 10% Off" },
+        { "type": "checkbox", "id": "show_close", "label": "Show × to hide the button", "default": true, "info": "Once hidden, it stays hidden until the visitor closes the browser." },
+        { "type": "header", "content": "Size and position" },
+        { "type": "range", "id": "position", "label": "Vertical position", "min": 10, "max": 90, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "width", "label": "Width", "min": 30, "max": 70, "step": 1, "unit": "px", "default": 44 },
+        { "type": "range", "id": "height", "label": "Height", "min": 100, "max": 260, "step": 5, "unit": "px", "default": 165 },
+        { "type": "range", "id": "radius", "label": "Corner radius", "min": 0, "max": 35, "step": 1, "unit": "px", "default": 18 },
+        { "type": "range", "id": "font_size", "label": "Text size", "min": 11, "max": 24, "step": 1, "unit": "px", "default": 17 },
+        { "type": "header", "content": "Colors" },
+        { "type": "color", "id": "bg_color", "label": "Background", "default": "#5A1A6E" },
+        { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" }
       ]
     },
     {

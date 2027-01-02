@@ -126,12 +126,27 @@
             "bg_color": "#000000",
             "text_color": "#ffffff"
           }
+        },
+        "drawer_offer": {
+          "type": "drawer_offer",
+          "settings": {
+            "label": "Get 10% Off",
+            "show_close": true,
+            "position": 50,
+            "width": 44,
+            "height": 165,
+            "radius": 18,
+            "font_size": 17,
+            "bg_color": "#5a1a6e",
+            "text_color": "#ffffff"
+          }
         }
       },
       "block_order": [
         "drawer_products_ND4bVm",
         "mega_cosmetics",
-        "drawer_footer_ALxgng"
+        "drawer_footer_ALxgng",
+        "drawer_offer"
       ],
       "settings": {
         "logo_width": 184,

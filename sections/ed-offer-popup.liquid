@@ -320,7 +320,8 @@
 
       onClosed() {
         this.dialog.classList.remove('is-open');
-        document.documentElement.style.overflow = '';
+        /* Opened from the mobile menu: the menu is still open behind, keep the page locked */
+        document.documentElement.style.overflow = document.querySelector('[data-ed-drawer].is-open') ? 'hidden' : '';
         if (!this.editor) this.setCookie('ed_offer_seen');
         this.showTab();
       }
