@@ -68,9 +68,9 @@
             "wishlist_url": "",
             "show_currency_code": true,
             "bg_color": "#330239",
-            "text_color": "#D4AF37",
+            "text_color": "#d4af37",
             "image_bg": "#330239",
-            "sale_color": "#FFFFFF"
+            "sale_color": "#ffffff"
           }
         },
         "mega_cosmetics": {
@@ -134,10 +134,10 @@
             "show_close": true,
             "position": 50,
             "width": 44,
-            "height": 165,
-            "radius": 18,
-            "font_size": 17,
-            "bg_color": "#5a1a6e",
+            "height": 150,
+            "radius": 15,
+            "font_size": 15,
+            "bg_color": "#D4AF37",
             "text_color": "#ffffff"
           }
         }
