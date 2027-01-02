@@ -1,5 +1,5 @@
 {%- comment -%}
-  ED Offer popup — full-screen email offer + floating logo button with an offer tag (bottom left).
+  ED Offer popup — full-screen email offer + floating logo button with an offer tag (position set in the section).
   Turn it off everywhere: Theme settings > Offer popup.
 
   Cookies:
@@ -25,6 +25,8 @@
     --of-tab-bg: {{ s.tab_bg }};
     --of-tab-text: {{ s.tab_text }};
     --of-tab-size: {{ s.tab_size }}px;
+    --of-tab-offset: {{ s.tab_offset | default: 16 }}px;
+    --of-tab-offset-m: {{ s.tab_offset_mobile | default: 16 }}px;
   }
 {% endstyle %}
 
@@ -124,7 +126,7 @@
   </dialog>
 
   {%- if s.show_tab -%}
-    <div class="ed-offer__tab" data-ed-offer-tab>
+    <div class="ed-offer__tab ed-offer__tab--{{ s.tab_position | default: 'bottom' }} ed-offer__tab--{{ s.tab_side | default: 'left' }}" data-ed-offer-tab>
       <button type="button" class="ed-offer__tab-btn" aria-haspopup="dialog" data-ed-offer-open>
         {%- if s.tab_logo != blank -%}
           {{ s.tab_logo | image_url: width: 420 | image_tag: class: 'ed-offer__tab-logo', alt: '', loading: 'lazy', widths: '140, 280, 420', sizes: '140px' }}
@@ -191,7 +193,15 @@
   .ed-offer__close:hover { background: #fff; }
 
   /* Floating button: under the header drawers (40) and the cart drawer (80) */
-  .ed-offer__tab { position: fixed; left: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 35; visibility: hidden; opacity: 0; transform: scale(.6); transform-origin: left bottom; transition: opacity .35s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1), visibility 0s linear .45s; }
+  .ed-offer__tab { position: fixed; z-index: 35; visibility: hidden; opacity: 0; transform: scale(.6); transition: opacity .35s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1), visibility 0s linear .45s; }
+  .ed-offer__tab--bottom { bottom: calc(var(--of-tab-offset) + env(safe-area-inset-bottom)); }
+  .ed-offer__tab--top { top: calc(var(--ed-header-h, 110px) + var(--of-tab-offset)); }
+  .ed-offer__tab--left { left: 16px; }
+  .ed-offer__tab--right { right: 16px; }
+  .ed-offer__tab--bottom.ed-offer__tab--left { transform-origin: left bottom; }
+  .ed-offer__tab--bottom.ed-offer__tab--right { transform-origin: right bottom; }
+  .ed-offer__tab--top.ed-offer__tab--left { transform-origin: left top; }
+  .ed-offer__tab--top.ed-offer__tab--right { transform-origin: right top; }
   .ed-offer__tab.is-visible { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
   .ed-offer__tab-btn { display: flex; flex-direction: column; align-items: center; padding: 0; background: none; transition: transform .2s ease; }
   .ed-offer__tab-btn:hover { transform: scale(1.05); }
@@ -214,8 +224,9 @@
     .ed-offer__text { font-size: 16px; }
     .ed-offer__close { top: 6px; right: auto; left: 9px; background: none; }
     .ed-offer__tab-tag { padding: 5px 10px; font-size: 11px; }
-    /* Stay clear of the product page's sticky add to cart bar */
-    body:has(.ed-pdp__sticky.is-visible) .ed-offer__tab.is-visible { transform: translateY(-140px); }
+    .ed-offer__tab { --of-tab-offset: var(--of-tab-offset-m); }
+    /* Stay clear of the product page's sticky add to cart bar (no extra lift if already above it) */
+    body:has(.ed-pdp__sticky.is-visible) .ed-offer__tab--bottom.is-visible { transform: translateY(min(0px, var(--of-tab-offset) - 156px)); }
   }
   /* Short screens (keyboard open, landscape phones): the form gets the room */
   @media (max-width: 749px) and (max-height: 560px) {
@@ -399,6 +410,10 @@
     { "type": "checkbox", "id": "show_tab", "label": "Show floating button", "default": true },
     { "type": "image_picker", "id": "tab_logo", "label": "Logo image", "info": "Square transparent PNG, at least 300px wide. Leave empty to show only the tag." },
     { "type": "text", "id": "tab_label", "label": "Tag text", "default": "get 10% off" },
+    { "type": "select", "id": "tab_position", "label": "Vertical position", "options": [{ "value": "top", "label": "Top" }, { "value": "bottom", "label": "Bottom" }], "default": "bottom" },
+    { "type": "select", "id": "tab_side", "label": "Side", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "left" },
+    { "type": "range", "id": "tab_offset", "label": "Distance from top or bottom", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 16, "info": "Increase it to move the button clear of app buttons such as Rewards or chat. At the top, it is measured from below the header." },
+    { "type": "range", "id": "tab_offset_mobile", "label": "Distance on mobile", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 16 },
     { "type": "range", "id": "tab_size", "label": "Logo size", "min": 60, "max": 140, "step": 2, "unit": "px", "default": 80 },
     { "type": "color", "id": "tab_bg", "label": "Tag background", "default": "#5A1A6E" },
     { "type": "color", "id": "tab_text", "label": "Tag text color", "default": "#FFFFFF" },
