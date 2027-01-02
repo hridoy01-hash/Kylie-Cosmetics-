@@ -60,7 +60,7 @@
           "type": "drawer_products",
           "settings": {
             "heading": "",
-            "collection": "cosmetics",
+            "collection": "shop-all",
             "limit": 8,
             "variants_label": "Shades",
             "show_rating": true,
@@ -137,7 +137,7 @@
             "height": 150,
             "radius": 15,
             "font_size": 15,
-            "bg_color": "#D4AF37",
+            "bg_color": "#d4af37",
             "text_color": "#ffffff"
           }
         }
