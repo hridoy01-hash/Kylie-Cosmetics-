@@ -94,6 +94,7 @@
   endcomment
   assign rewards_rate = settings.rewards_points_rate | default: 0
   assign rewards_points = cart.total_price | times: rewards_rate | divided_by: 100.0 | floor
+  assign rewards_points_html = rewards_points | prepend: '<strong>' | append: '</strong>'
   assign show_rewards = false
   if settings.rewards_enable and cart.item_count > 0 and rewards_points > 0
     assign show_rewards = true
@@ -122,6 +123,15 @@
     --cd-pad: {{ s.padding }}px;
     --cd-transform: {% if s.uppercase %}uppercase{% else %}none{% endif %};
   }
+
+  /* Rewards message: kept inline so it always loads together with the markup */
+  .ed-cd .ed-cd__head-main.has-rewards { padding-top: 4px; }
+  .ed-cd .ed-cd__rewards { margin: 0 0 20px; padding: 0 0 18px; border-bottom: 1px solid color-mix(in srgb, var(--cd-text) 22%, transparent); }
+  .ed-cd .ed-cd__rewards-title { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--cd-accent); font-size: 14px; font-weight: 700; line-height: 1.3; letter-spacing: .05em; text-transform: var(--cd-transform); }
+  .ed-cd .ed-cd__rewards-title svg { flex: 0 0 auto; }
+  .ed-cd .ed-cd__rewards-text { margin: 8px 0 0; font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .ed-cd .ed-cd__rewards-text strong { font-weight: 700; }
+  .ed-cd .ed-cd__rewards-text a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 {% endstyle %}
 
 <ed-cart-drawer
@@ -142,13 +152,16 @@
           {%- if show_rewards -%}
             <div class="ed-cd__rewards">
               {%- if settings.rewards_title != blank -%}
-                <p class="ed-cd__rewards-title">{{ settings.rewards_title | escape }}</p>
+                <p class="ed-cd__rewards-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.800 12 12-7.200 1.200-10.800 4.800-12 12-1.200-7.200-4.800-10.800-12-12 7.200-1.200 10.800-4.800 12-12Z"/></svg>
+                  <span>{{ settings.rewards_title | escape }}</span>
+                </p>
               {%- endif -%}
               <p class="ed-cd__rewards-text">
                 {%- if customer -%}
-                  {{ settings.rewards_member_message | replace: '[points]', rewards_points }}
+                  {{ settings.rewards_member_message | replace: '[points]', rewards_points_html }}
                 {%- else -%}
-                  <a href="{{ routes.account_login_url }}">{{ settings.rewards_sign_in_label | escape }}</a> {{ settings.rewards_guest_message | replace: '[points]', rewards_points }}
+                  <a href="{{ routes.account_login_url }}">{{ settings.rewards_sign_in_label | escape }}</a> {{ settings.rewards_guest_message | replace: '[points]', rewards_points_html }}
                 {%- endif -%}
               </p>
             </div>
@@ -485,11 +498,6 @@
   /* Header + free shipping bar */
   .ed-cd__head { display: flex; align-items: flex-start; gap: 16px; padding: 22px var(--cd-pad) 0; }
   .ed-cd__head-main { flex: 1; min-width: 0; padding-top: 30px; }
-  .ed-cd__head-main.has-rewards { padding-top: 2px; }
-  .ed-cd__rewards { margin-bottom: 20px; }
-  .ed-cd__rewards-title { font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: .02em; text-transform: var(--cd-transform); }
-  .ed-cd__rewards-text { margin-top: 4px; font-size: 13px; line-height: 1.4; }
-  .ed-cd__rewards-text a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
   .ed-cd__close { flex: 0 0 auto; display: inline-flex; margin-top: 2px; color: var(--cd-text); transition: transform .25s ease; }
   .ed-cd__close:hover { transform: rotate(90deg); }
   .ed-cd__title { font-size: 14px; font-weight: 600; text-transform: var(--cd-transform); letter-spacing: .02em; }
