@@ -17,6 +17,8 @@
     --wl-pt: {{ s.padding_top }}px;
     --wl-pb: {{ s.padding_bottom }}px;
   }
+  /* Inline so the section colors always load together with the button */
+  #shopify-section-{{ section.id }} .ed-wl__btn { background: {{ s.button_bg }}; color: {{ s.button_text }}; }
 {% endstyle %}
 
 <div
@@ -197,8 +199,6 @@
     height: 46px;
     padding: 0 28px;
     border-radius: 3px;
-    background: var(--wl-heading);
-    color: var(--wl-bg);
     text-transform: uppercase;
     letter-spacing: .05em;
     font-size: 13px;
@@ -234,7 +234,9 @@
     { "type": "header", "content": "Colors" },
     { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
     { "type": "color", "id": "heading_color", "label": "Heading", "default": "#333333" },
-    { "type": "color", "id": "text_color", "label": "Text", "default": "#333333" }
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#333333" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#D4AF37" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#330239" }
   ],
   "presets": [{ "name": "ED Favorites" }]
 }
