@@ -79,7 +79,11 @@
             "metafield": "custom.scent_notes",
             "open": false,
             "link_label": "",
-            "link": ""
+            "link": "",
+            "popup_label": "",
+            "popup_title": "",
+            "popup_metafield": "",
+            "popup_text": ""
           }
         },
         "tab_details": {
@@ -90,7 +94,11 @@
             "metafield": "",
             "open": false,
             "link_label": "",
-            "link": ""
+            "link": "",
+            "popup_label": "",
+            "popup_title": "",
+            "popup_metafield": "",
+            "popup_text": ""
           }
         },
         "tab_how_to_use": {
@@ -101,7 +109,11 @@
             "metafield": "custom.how_to_use",
             "open": false,
             "link_label": "",
-            "link": ""
+            "link": "",
+            "popup_label": "",
+            "popup_title": "",
+            "popup_metafield": "",
+            "popup_text": ""
           }
         },
         "tab_ingredients": {
@@ -112,7 +124,26 @@
             "metafield": "custom.ingredients",
             "open": false,
             "link_label": "",
-            "link": ""
+            "link": "",
+            "popup_label": "",
+            "popup_title": "",
+            "popup_metafield": "",
+            "popup_text": ""
+          }
+        },
+        "tab_JqnKhc": {
+          "type": "tab",
+          "settings": {
+            "heading": "Ingredients",
+            "source": "metafield",
+            "metafield": "custom.ingredients",
+            "open": false,
+            "link_label": "",
+            "link": "",
+            "popup_label": "Full Ingredients List",
+            "popup_title": "Ingredients",
+            "popup_metafield": "custom.full_ingredients",
+            "popup_text": ""
           }
         },
         "tab_reviews": {
@@ -124,7 +155,11 @@
             "metafield": "custom.review_highlight",
             "open": true,
             "link_label": "View all reviews",
-            "link": ""
+            "link": "",
+            "popup_label": "",
+            "popup_title": "",
+            "popup_metafield": "",
+            "popup_text": ""
           }
         },
         "image_1": {
@@ -186,6 +221,7 @@
         "tab_details",
         "tab_how_to_use",
         "tab_ingredients",
+        "tab_JqnKhc",
         "tab_reviews",
         "image_1",
         "notes",
@@ -207,7 +243,9 @@
         "button_text": "#330239",
         "line_color": "#555555",
         "border_color": "#d9d9d9",
-        "sticky_bg": "#f4efe6"
+        "sticky_bg": "#f4efe6",
+        "popup_bg": "#f4efe6",
+        "popup_text_color": "#000000"
       }
     },
     "related": {
