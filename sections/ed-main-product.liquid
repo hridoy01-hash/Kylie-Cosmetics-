@@ -158,6 +158,8 @@
         {%- when 'variant_picker' -%}
           {%- unless product.has_only_default_variant -%}
             {%- assign swatch_names = b.swatch_options | downcase | replace: ', ', ',' | split: ',' -%}
+            {%- comment -%} Color or image swatches: the product's own choice (custom.swatch_style), then the block setting {%- endcomment -%}
+            {%- assign swatch_style = product.metafields.custom.swatch_style.value | default: b.swatch_style | default: 'color' | downcase -%}
             <div class="ed-pdp__block ed-pdp__options" {{ block.shopify_attributes }}>
               {%- for option in product.options_with_values -%}
                 {%- liquid
@@ -179,12 +181,34 @@
                         assign input_id = section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0
                       -%}
                       {%- capture swatch_color -%}{%- if is_swatch -%}{%- render 'ed-swatch-color', product: product, value: value -%}{%- endif -%}{%- endcapture -%}
-                      {%- assign swatch_color = swatch_color | strip -%}
+                      {%- liquid
+                        assign swatch_color = swatch_color | strip
+                        assign swatch_image = nil
+                        if is_swatch and swatch_style == 'image'
+                          assign variant_image = nil
+                          for v in product.variants
+                            if v.options[option_index] == value.name
+                              if v.metafields.custom.swatch_image.value != blank
+                                assign swatch_image = v.metafields.custom.swatch_image.value
+                                break
+                              endif
+                              if variant_image == nil and v.featured_image != blank
+                                assign variant_image = v.featured_image
+                              endif
+                            endif
+                          endfor
+                          if swatch_image == nil
+                            assign swatch_image = variant_image
+                          endif
+                        endif
+                      -%}
                       <input class="ed-visually-hidden" type="radio" id="{{ input_id }}" name="option-{{ option_index }}-{{ section.id }}" value="{{ value.name | escape }}" {% if value.selected %}checked{% endif %}>
                       {%- if is_swatch -%}
-                        <label class="ed-pdp__swatch" for="{{ input_id }}" title="{{ value.name | escape }}">
-                          <span class="ed-pdp__swatch-in"{% if swatch_color != '' %} style="background: {{ swatch_color }};"{% endif %}>
-                            {%- if swatch_color == '' -%}
+                        <label class="ed-pdp__swatch{% if swatch_image %} ed-pdp__swatch--image{% endif %}" for="{{ input_id }}" title="{{ value.name | escape }}">
+                          <span class="ed-pdp__swatch-in"{% if swatch_image == nil and swatch_color != '' %} style="background: {{ swatch_color }};"{% endif %}>
+                            {%- if swatch_image -%}
+                              {{ swatch_image | image_url: width: 360, height: 360, crop: 'center' | image_tag: loading: 'lazy', widths: '120, 180, 240, 360', sizes: '110px', alt: '' }}
+                            {%- elsif swatch_color == '' -%}
                               <span class="ed-pdp__swatch-text">{{ value.name }}</span>
                             {%- endif -%}
                           </span>
@@ -509,6 +533,9 @@
   .ed-pdp__swatch:hover { border-color: #999; }
   .ed-pdp__swatch-in { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
   .ed-pdp__swatch-text { padding: 4px; font-size: 13px; line-height: 1.2; text-align: center; }
+  .ed-pdp__swatch--image .ed-pdp__swatch-in { opacity: .55; transition: opacity .2s ease; }
+  .ed-pdp__swatch--image img { width: 100%; height: 100%; object-fit: cover; }
+  .ed-pdp__swatch--image:hover .ed-pdp__swatch-in, input:checked + .ed-pdp__swatch--image .ed-pdp__swatch-in { opacity: 1; }
   input:checked + .ed-pdp__swatch { border-color: #333; box-shadow: inset 0 0 0 1px #333; }
   .ed-pdp__pills { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; }
   .ed-pdp__pill { position: relative; display: inline-flex; align-items: center; min-height: 38px; padding: 6px 18px; border: 1px solid var(--pdp-border); font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: border-color .2s ease; }
@@ -941,7 +968,8 @@
     {
       "type": "variant_picker", "name": "Variant picker", "limit": 1,
       "settings": [
-        { "type": "text", "id": "swatch_options", "label": "Options shown as color swatches", "default": "color,colour,shade,scent", "info": "Comma separated option names. The color comes from the option value's swatch in Shopify; without one, the name is shown." }
+        { "type": "text", "id": "swatch_options", "label": "Options shown as swatches", "default": "color,colour,shade,scent", "info": "Comma separated option names. The color comes from the option value's swatch in Shopify; without one, the name is shown." },
+        { "type": "select", "id": "swatch_style", "label": "Default swatch style", "default": "color", "options": [{ "value": "color", "label": "Color" }, { "value": "image", "label": "Image" }], "info": "For products where the Swatch style metafield (custom.swatch_style) is empty. Images come from each variant's Swatch image metafield, then the variant's own image." }
       ]
     },
     {
