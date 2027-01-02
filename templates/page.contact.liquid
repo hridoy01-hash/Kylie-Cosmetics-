@@ -1,0 +1,45 @@
+<div class="ed-page ed-container">
+  <h1 class="ed-page__title ed-heading">{{ page.title }}</h1>
+  <div class="ed-page__content ed-rte">{{ page.content }}</div>
+
+  {%- form 'contact', id: 'EdContactForm', class: 'ed-contact' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="ed-contact__note" role="status">{{ 'contact.success' | t }}</p>
+    {%- else -%}
+      <h2 class="ed-contact__title">{{ 'contact.title' | t }}</h2>
+      {%- if form.errors -%}
+        <div class="ed-contact__note ed-contact__note--error" role="alert">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+      <div>
+        <label for="EdContactName">{{ 'contact.name' | t }}</label>
+        <input id="EdContactName" type="text" name="contact[name]" value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}" autocomplete="name">
+      </div>
+      <div>
+        <label for="EdContactEmail">{{ 'contact.email' | t }}</label>
+        <input id="EdContactEmail" type="email" name="contact[email]" value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}" autocomplete="email" autocapitalize="off" spellcheck="false" required>
+      </div>
+      <div>
+        <label for="EdContactMessage">{{ 'contact.message' | t }}</label>
+        <textarea id="EdContactMessage" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea>
+      </div>
+      <button type="submit">{{ 'contact.send' | t }}</button>
+    {%- endif -%}
+  {%- endform -%}
+</div>
+
+<style>
+  .ed-page { max-width: 820px; padding-top: 50px; padding-bottom: 80px; }
+  .ed-page__title { color: var(--ed-color-accent); font-size: 36px; text-align: center; margin-bottom: 30px; }
+  .ed-page__content { line-height: 1.7; }
+  .ed-page__content h2, .ed-page__content h3 { margin: 1.4em 0 .5em; }
+  .ed-page__content ul, .ed-page__content ol { padding-left: 1.4em; list-style: revert; }
+  .ed-contact { display: grid; gap: 18px; margin-top: 44px; }
+  .ed-contact label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .ed-contact input, .ed-contact textarea { display: block; width: 100%; padding: 13px 14px; border: 1px solid #8c8c8c; border-radius: 3px; background: #fff; color: #1a1a1a; font-size: 16px; }
+  .ed-contact input[type="hidden"] { display: none; }
+  .ed-contact textarea { resize: vertical; }
+  .ed-contact button { justify-self: start; min-width: 180px; min-height: 48px; padding: 10px 24px; border-radius: 3px; background: #d4af37; color: #330239; font-weight: 700; text-transform: uppercase; }
+  .ed-contact button:hover { opacity: .9; }
+  .ed-contact__note { padding: 14px 16px; border: 1px solid currentColor; border-radius: 3px; }
+  .ed-contact__note--error { color: #b3261e; }
+</style>

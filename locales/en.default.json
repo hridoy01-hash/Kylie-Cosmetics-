@@ -106,6 +106,14 @@
     "phone_label": "Phone number",
     "subscribe": "Subscribe"
   },
+  "contact": {
+    "title": "Send us a message",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send message",
+    "success": "Thank you! Your message was sent. We will reply soon."
+  },
   "offer_popup": {
     "hide_button": "Hide offer button"
   },

@@ -9,4 +9,10 @@
   .ed-page__content { line-height: 1.7; }
   .ed-page__content h2, .ed-page__content h3 { margin: 1.4em 0 .5em; }
   .ed-page__content ul, .ed-page__content ol { padding-left: 1.4em; list-style: revert; }
+  .ed-page__content details { border-bottom: 1px solid var(--ed-color-border); }
+  .ed-page__content summary { position: relative; padding: 16px 34px 16px 0; font-weight: 600; line-height: 1.4; cursor: pointer; list-style: none; }
+  .ed-page__content summary::-webkit-details-marker { display: none; }
+  .ed-page__content summary::after { content: ""; position: absolute; top: 50%; right: 6px; width: 8px; height: 8px; margin-top: -7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s ease; }
+  .ed-page__content details[open] summary::after { margin-top: -2px; transform: rotate(225deg); }
+  .ed-page__content details > :last-child { padding-bottom: 18px; }
 </style>
