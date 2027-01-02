@@ -507,7 +507,7 @@
             {%- when 'drawer_products' -%}
               <div
                 class="ed-dprod"
-                style="--dp-bg: {{ b.bg_color }}; --dp-text: {{ b.text_color }}; --dp-img-bg: {{ b.image_bg }}; --dp-sale: {{ b.sale_color }};"
+                style="--dp-bg: {{ b.bg_color }}; --dp-text: {{ b.text_color }}; --dp-img-bg: {{ b.image_bg }}; --dp-sale: {{ b.sale_color }}; --dp-variant: {{ b.variant_color | default: '#555555' }};"
                 data-ed-drawer-block
                 {{ block.shopify_attributes }}
               >
@@ -1118,7 +1118,8 @@
   /* Drawer products slider */
   .ed-dprod { padding: 0 0 40px; background: var(--dp-bg); color: var(--dp-text); }
   .ed-dprod__heading { padding: 26px 20px 0; font-size: 15px; font-weight: 600; }
-  .ed-dprod__swiper { padding-top: 20px; overflow: hidden; }
+  /* Extra specificity: Swiper's own .swiper { padding: 0 } loads later */
+  .ed-dprod .ed-dprod__swiper { padding-top: 20px; overflow: hidden; }
   .ed-dprod__card { height: auto; }
   .ed-dprod__media { position: relative; aspect-ratio: 1 / 0.84; background: var(--dp-img-bg); overflow: hidden; }
   .ed-dprod__img-link { display: block; width: 100%; height: 100%; }
@@ -1139,7 +1140,7 @@
   }
   .ed-dprod__stars { display: flex; gap: 1px; margin-top: 8px; font-size: 17px; line-height: 1; letter-spacing: 0; }
   .ed-dprod__stars .is-empty { opacity: .25; }
-  .ed-dprod__variant { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 14px; color: #555; }
+  .ed-dprod__variant { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 14px; color: var(--dp-variant, #555); }
   .ed-dprod__variant a { color: var(--dp-text); text-decoration: underline; text-underline-offset: 3px; }
   .ed-dprod__price { margin-top: 10px; font-size: 14px; line-height: 1.4; }
   .ed-dprod__price s { color: var(--dp-sale); }
@@ -2473,6 +2474,12 @@
           "id": "text_color",
           "label": "Text",
           "default": "#222222"
+        },
+        {
+          "type": "color",
+          "id": "variant_color",
+          "label": "Variant name",
+          "default": "#555555"
         },
         {
           "type": "color",

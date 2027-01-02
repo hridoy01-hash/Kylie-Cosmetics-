@@ -69,6 +69,7 @@
             "show_currency_code": true,
             "bg_color": "#330239",
             "text_color": "#d4af37",
+            "variant_color": "#ffffff",
             "image_bg": "#330239",
             "sale_color": "#ffffff"
           }
