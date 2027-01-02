@@ -1,0 +1,131 @@
+{
+  "sections": {
+    "main": {
+      "type": "ed-faq",
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Orders"
+          }
+        },
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I place an order?",
+            "answer": "<p>Add your favorites to your bag, open the bag and choose checkout. You will get a confirmation email as soon as your order is placed.</p>",
+            "open": true
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I change or cancel my order?",
+            "answer": "<p>Email us at <a href=\"mailto:kavodglow@gmail.com\">kavodglow@gmail.com</a> within 2 hours of ordering and we will do our best to help. Once an order is packed, it can no longer be changed.</p>",
+            "open": false
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Shipping"
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Orders are packed in 1–2 business days. Standard US delivery then takes 3–7 business days. See our <a href=\"/pages/shipping-policy\">shipping policy</a> for details.</p>",
+            "open": false
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer free shipping?",
+            "answer": "<p>Yes, standard US shipping is free on orders over $75.</p>",
+            "open": false
+          }
+        },
+        "heading_3": {
+          "type": "heading",
+          "settings": {
+            "heading": "Returns"
+          }
+        },
+        "question_5": {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>You can return unopened, unused items within 30 days of delivery. See our <a href=\"/pages/return-policy\">return policy</a> for the full steps.</p>",
+            "open": false
+          }
+        },
+        "question_6": {
+          "type": "question",
+          "settings": {
+            "question": "My item arrived damaged. What should I do?",
+            "answer": "<p>Send a photo and your order number to <a href=\"mailto:kavodglow@gmail.com\">kavodglow@gmail.com</a> within 7 days of delivery and we will make it right.</p>",
+            "open": false
+          }
+        },
+        "heading_4": {
+          "type": "heading",
+          "settings": {
+            "heading": "Products"
+          }
+        },
+        "question_7": {
+          "type": "question",
+          "settings": {
+            "question": "Where can I find the ingredients?",
+            "answer": "<p>Open the Ingredients tab on the product page. If you have allergies or sensitive skin, read the full list and do a patch test first.</p>",
+            "open": false
+          }
+        },
+        "question_8": {
+          "type": "question",
+          "settings": {
+            "question": "How should I store my products?",
+            "answer": "<p>Keep them closed, in a cool, dry place away from direct sunlight.</p>",
+            "open": false
+          }
+        },
+        "question_9": {
+          "type": "question",
+          "settings": {
+            "question": "Do you sell gift cards?",
+            "answer": "<p>Yes. Our <a href=\"/products/kavod-glow-e-gift-card\">e-gift card</a> is sent by email.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "question_1",
+        "question_2",
+        "heading_2",
+        "question_3",
+        "question_4",
+        "heading_3",
+        "question_5",
+        "question_6",
+        "heading_4",
+        "question_7",
+        "question_8",
+        "question_9"
+      ],
+      "settings": {
+        "title": "",
+        "text": "<p><em>Demo text: check every answer against how your store works before launch.</em></p>",
+        "one_open": true,
+        "footer_text": "<p>Still have a question? We are happy to help.</p>",
+        "button_label": "Contact us",
+        "button_link": "/pages/contact"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,169 @@
+{%- comment -%}
+  ED FAQ — accordion list of questions. Add one "Question" block per question,
+  and "Group heading" blocks to split them into topics.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .ed-faq {
+    --faq-bg: {{ s.bg_color }};
+    --faq-title: {{ s.title_color }};
+    --faq-item-bg: {{ s.item_bg }};
+    --faq-text: {{ s.text_color }};
+    --faq-border: {{ s.border_color }};
+    --faq-icon: {{ s.icon_color }};
+    --faq-width: {{ s.width }}px;
+    --faq-title-size: {{ s.title_size }}px;
+    --faq-q-size: {{ s.question_size }}px;
+    --faq-a-size: {{ s.answer_size }}px;
+    --faq-radius: {{ s.radius }}px;
+    --faq-gap: {{ s.gap }}px;
+    --faq-pad-top: {{ s.padding_top }}px;
+    --faq-pad-bottom: {{ s.padding_bottom }}px;
+  }
+{% endstyle %}
+
+<div class="ed-faq">
+  <div class="ed-faq__in">
+    {%- assign faq_title = s.title -%}
+    {%- if faq_title == blank and template.name == 'page' -%}{%- assign faq_title = page.title -%}{%- endif -%}
+    {%- if faq_title != blank -%}
+      {%- if template.name == 'page' -%}
+        <h1 class="ed-faq__title ed-heading">{{ faq_title | escape }}</h1>
+      {%- else -%}
+        <h2 class="ed-faq__title ed-heading">{{ faq_title | escape }}</h2>
+      {%- endif -%}
+    {%- endif -%}
+    {%- if s.text != blank -%}<div class="ed-faq__intro ed-rte">{{ s.text }}</div>{%- endif -%}
+
+    <div class="ed-faq__list">
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        {%- case block.type -%}
+          {%- when 'heading' -%}
+            {%- if b.heading != blank -%}
+              <h2 class="ed-faq__group" {{ block.shopify_attributes }}>{{ b.heading | escape }}</h2>
+            {%- endif -%}
+          {%- when 'question' -%}
+            {%- if b.question != blank -%}
+              <details class="ed-faq__item" {% if s.one_open %}name="ed-faq-{{ section.id }}"{% endif %} {% if b.open %}open{% endif %} {{ block.shopify_attributes }}>
+                <summary class="ed-faq__q">
+                  <span>{{ b.question | escape }}</span>
+                  <span class="ed-faq__icon" aria-hidden="true"></span>
+                </summary>
+                <div class="ed-faq__a ed-rte">{{ b.answer }}</div>
+              </details>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if s.footer_text != blank -%}<div class="ed-faq__footer ed-rte">{{ s.footer_text }}</div>{%- endif -%}
+    {%- if s.button_label != blank and s.button_link != blank -%}
+      <p class="ed-faq__cta"><a href="{{ s.button_link }}" class="ed-faq__btn">{{ s.button_label | escape }}</a></p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .ed-faq { padding: var(--faq-pad-top) 20px var(--faq-pad-bottom); background: var(--faq-bg); color: var(--faq-text); }
+  .ed-faq__in { max-width: var(--faq-width); margin: 0 auto; }
+  .ed-faq__title { color: var(--faq-title); font-size: var(--faq-title-size); text-align: center; }
+  .ed-faq__intro { max-width: 560px; margin: 14px auto 0; font-size: 16px; line-height: 1.6; text-align: center; }
+  .ed-faq__list { display: grid; gap: var(--faq-gap); margin-top: 34px; }
+  .ed-faq__group { margin-top: 24px; color: var(--faq-title); font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .ed-faq__group:first-child { margin-top: 0; }
+
+  .ed-faq__item { min-width: 0; overflow: hidden; border: 1px solid var(--faq-border); border-radius: var(--faq-radius); background: var(--faq-item-bg); transition: border-color .25s ease; }
+  .ed-faq__item[open] { border-color: var(--faq-icon); }
+  .ed-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 16px 20px; font-size: var(--faq-q-size); font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none; }
+  .ed-faq__q::-webkit-details-marker { display: none; }
+  .ed-faq__q:focus-visible { outline-offset: -3px; border-radius: var(--faq-radius); }
+  .ed-faq__icon { position: relative; flex: 0 0 14px; width: 14px; height: 14px; color: var(--faq-icon); }
+  .ed-faq__icon::before, .ed-faq__icon::after { content: ""; position: absolute; top: 6px; left: 0; width: 14px; height: 2px; background: currentColor; transition: transform .25s ease; }
+  .ed-faq__icon::after { transform: rotate(90deg); }
+  .ed-faq__item[open] .ed-faq__icon::after { transform: rotate(0); }
+  .ed-faq__a { padding: 0 20px 20px; font-size: var(--faq-a-size); line-height: 1.65; overflow-wrap: break-word; }
+  .ed-faq__a ul, .ed-faq__a ol { margin-top: .6em; padding-left: 1.3em; list-style: revert; }
+
+  /* Smooth open and close where the browser supports it */
+  @supports (interpolate-size: allow-keywords) {
+    .ed-faq__item { interpolate-size: allow-keywords; }
+    .ed-faq__item::details-content { height: 0; overflow: clip; transition: height .3s ease, content-visibility .3s allow-discrete; }
+    .ed-faq__item[open]::details-content { height: auto; }
+  }
+
+  .ed-faq__footer { margin-top: 40px; font-size: 16px; line-height: 1.6; text-align: center; }
+  .ed-faq__cta { margin-top: 18px; text-align: center; }
+  .ed-faq__btn { display: inline-flex; align-items: center; justify-content: center; min-width: 180px; min-height: 48px; padding: 10px 24px; border-radius: 3px; background: #d4af37; color: #330239; font-weight: 700; text-transform: uppercase; transition: opacity .2s ease; }
+  .ed-faq__btn:hover { opacity: .9; }
+  @media (max-width: 749px) {
+    .ed-faq__title { font-size: min(var(--faq-title-size), 34px); }
+    .ed-faq__q { padding: 15px 16px; }
+    .ed-faq__a { padding: 0 16px 18px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /* Theme editor: open the question while its block is selected */
+  document.addEventListener('shopify:block:select', (e) => {
+    if (e.target.matches('.ed-faq__item')) e.target.open = true;
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "ED FAQ",
+  "tag": "section",
+  "class": "ed-faq-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "info": "Leave empty to use the page title." },
+    { "type": "richtext", "id": "text", "label": "Intro text" },
+    { "type": "checkbox", "id": "one_open", "label": "Only one question open at a time", "default": true },
+    { "type": "header", "content": "Below the questions" },
+    { "type": "richtext", "id": "footer_text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "width", "label": "Content width", "min": 500, "max": 1200, "step": 20, "unit": "px", "default": 820 },
+    { "type": "range", "id": "gap", "label": "Space between questions", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "radius", "label": "Corner radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 80 },
+    { "type": "header", "content": "Text size" },
+    { "type": "range", "id": "title_size", "label": "Title", "min": 20, "max": 72, "step": 1, "unit": "px", "default": 40 },
+    { "type": "range", "id": "question_size", "label": "Question", "min": 13, "max": 24, "step": 1, "unit": "px", "default": 17 },
+    { "type": "range", "id": "answer_size", "label": "Answer", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F8F1F3" },
+    { "type": "color", "id": "title_color", "label": "Title and group headings", "default": "#330239" },
+    { "type": "color", "id": "item_bg", "label": "Question box", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#330239" },
+    { "type": "color", "id": "border_color", "label": "Box border", "default": "#E7DFE1" },
+    { "type": "color", "id": "icon_color", "label": "Icon and open box border", "default": "#D4AF37" }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Write your question here" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Write the answer here.</p>" },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Group heading",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Orders" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "ED FAQ", "blocks": [{ "type": "question" }, { "type": "question" }, { "type": "question" }] }
+  ]
+}
+{% endschema %}
